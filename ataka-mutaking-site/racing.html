@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Racing &amp; Moto Show — ATAKA RACING × MUTAKIN Official</title>
+  <meta name="description" content="Official ASEAN racing championships, Malaysia 6.76s national drag records, Thailand Buriram NGO series, Philippines TSR podiums, and Moto Show exhibitions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body data-channel="racing">
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-accent-bar"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
+        <span class="nav-logo-divider">×</span>
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="index.html" data-i18n="nav_home">HOME</a>
+        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
+        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
+        <a href="racing.html" class="nav-active" data-i18n="nav_racing">RACING</a>
+        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
+        <a href="support.html#stores" data-i18n="nav_stores">STORES</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="my">MY</button>
+          <button class="lang-btn" data-lang="th">TH</button>
+        </div>
+        <select id="regionSelect" class="region-select" aria-label="Country and Currency">
+          <option value="MY">🇲🇾 MYR (RM)</option>
+          <option value="TH">🇹🇭 THB (฿)</option>
+          <option value="ID">🇮🇩 IDR (Rp)</option>
+          <option value="PH">🇵🇭 PHP (₱)</option>
+          <option value="GLOBAL" selected>🌐 USD ($)</option>
+        </select>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="channel-hero hero-racing">
+    <div class="container">
+      <div class="channel-breadcrumb">
+        <a href="index.html" data-i18n="nav_home">HOME</a>
+        <span>/</span>
+        <span data-i18n="nav_racing">RACING &amp; EXPO</span>
+      </div>
+      <h1 class="channel-h1" data-i18n="race_h1">CHAMPIONSHIP HERITAGE &amp; MOTO SHOWS</h1>
+      <p class="channel-sub" data-i18n="race_sub">
+        Track-validated across Malaysia, Thailand, Indonesia &amp; the Philippines — national drag records, TSR Championship podiums, Buriram Chang International Circuit, and official international exhibitions.
+      </p>
+    </div>
+  </section>
+
+  <!-- Champions & National Records -->
+  <section class="support-section" id="champions">
+    <div class="container">
+      <span class="mini-eyebrow" data-i18n="champ_kicker">NATIONAL RECORDS &amp; FACTORY TEAMS</span>
+      <h2 class="section-condensed" data-i18n="champ_title">ASEAN CHAMPIONSHIP WALL</h2>
+      <div class="champions-grid" id="championsGrid" style="margin-top:22px;"></div>
+    </div>
+  </section>
+
+  <!-- Trackside & Podium Highlights -->
+  <section class="support-section alt-bg" id="track">
+    <div class="container">
+      <span class="mini-eyebrow" data-i18n="track_kicker">ON-TRACK PRESENCE · TSR &amp; NGO SERIES</span>
+      <h2 class="section-condensed" data-i18n="track_title">PODIUMS, STARTING GRIDS &amp; TRACKSIDE FLAGS</h2>
+      <div class="track-grid" id="trackGrid" style="margin-top:22px;"></div>
+    </div>
+  </section>
+
+  <!-- Moto Show & Brand Ambassadors -->
+  <section class="support-section" id="ambassadors">
+    <div class="container">
+      <span class="mini-eyebrow" data-i18n="expo_kicker">LIVE EXHIBITION GALLERY</span>
+      <h2 class="section-condensed" data-i18n="expo_title">MOTO SHOWS &amp; BRAND AMBASSADORS</h2>
+      <div class="ambassador-grid" id="ambassadorGrid" style="margin-top:22px;"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
+      <div class="footer-admin-row">
+        <a href="index.html" class="admin-entry-link" data-i18n="nav_home">HOME</a>
+        <span style="opacity:.4;">|</span>
+        <a href="products.html" class="admin-entry-link" data-i18n="nav_products">PRODUCTS</a>
+        <span style="opacity:.4;">|</span>
+        <a href="admin.html" class="admin-entry-link">CMS 管理后台 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
+    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-i18n="nav_products">PARTS</span></a>
+    <a href="index.html#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="mb_finder">BIKES</span></a>
+    <a href="racing.html" class="mb-item active"><span class="mb-ico">🏆</span><span data-i18n="mb_racing">RACING</span></a>
+    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+  </nav>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="photoLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="Preview" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="cms-data.js"></script>
+  <script src="channel-pages.js"></script>
+</body>
+</html>

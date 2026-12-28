@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — ATAKA RACING × MUTAKIN Official</title>
+  <meta name="description" content="Official product specifications, motorcycle fitment, reference price range, and Southeast Asia flagship store links for ATAKA RACING and MUTAKIN Genuine Parts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-accent-bar"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
+        <span class="nav-logo-divider">×</span>
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="index.html" data-i18n="nav_home">HOME</a>
+        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
+        <a href="products.html" class="nav-active" data-i18n="nav_products">PRODUCTS</a>
+        <a href="racing.html" data-i18n="nav_racing">RACING</a>
+        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
+        <a href="support.html#stores" data-i18n="nav_stores">STORES</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="my">MY</button>
+          <button class="lang-btn" data-lang="th">TH</button>
+        </div>
+        <select id="regionSelect" class="region-select" aria-label="Country and Currency">
+          <option value="MY">🇲🇾 MYR (RM)</option>
+          <option value="TH">🇹🇭 THB (฿)</option>
+          <option value="ID">🇮🇩 IDR (Rp)</option>
+          <option value="PH">🇵🇭 PHP (₱)</option>
+          <option value="GLOBAL" selected>🌐 USD ($)</option>
+        </select>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pdp-shell">
+    <div class="container">
+      <nav class="pdp-crumb" aria-label="Breadcrumb">
+        <a href="index.html" data-i18n="nav_home">HOME</a>
+        <span>/</span>
+        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
+        <span>/</span>
+        <span id="pdpCrumbName">Loading...</span>
+      </nav>
+
+      <div class="pdp-grid" id="pdpContent">
+        <!-- Left Gallery -->
+        <div class="pdp-gallery">
+          <div class="pdp-main-stage" id="pdpMainStage">
+            <img id="pdpMainImg" src="assets/ataka-engine.jpg" alt="" />
+          </div>
+          <div class="pdp-thumbs" id="pdpThumbs"></div>
+        </div>
+
+        <!-- Right Product Details -->
+        <div class="pdp-info">
+          <div class="pdp-badges" id="pdpBadges"></div>
+          <h1 class="pdp-title" id="pdpTitle"></h1>
+
+          <div class="pdp-price-card">
+            <div>
+              <div class="pdp-price-range" id="pdpPriceRange"></div>
+              <span class="pdp-price-note" data-i18n="price_note">Estimated reference range · Visit official store for exact variant &amp; voucher price</span>
+            </div>
+            <span class="pdp-region-pill" id="pdpRegionPill">🌐 USD</span>
+          </div>
+
+          <p class="pdp-desc" id="pdpDesc"></p>
+
+          <div class="pdp-buy-grid">
+            <a id="pdpBuyTk" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-tk" data-i18n="buy_tk">BUY ON TIKTOK SHOP ↗</a>
+            <a id="pdpBuySp" href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-sp" data-i18n="buy_sp">SHOPEE OFFICIAL ↗</a>
+            <a id="pdpBuyLz" href="https://www.lazada.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-lz" data-i18n="buy_lz">LAZADA OFFICIAL ↗</a>
+            <a id="pdpAskWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-wa" data-i18n="ask_wa">WHATSAPP TECH DESK ↗</a>
+          </div>
+
+          <div class="pdp-share-row">
+            <a href="products.html" style="font-size:0.82rem;font-weight:700;color:var(--blue);" data-i18n="back_catalog">← Back to All Products</a>
+            <button type="button" class="pdp-copy-btn" id="pdpCopyLinkBtn" data-i18n="copy_link">🔗 Copy Product Link</button>
+          </div>
+
+          <div class="modal-sec">
+            <h4 data-i18n="modal_specs">TECHNICAL SPECIFICATIONS</h4>
+            <div class="modal-specs-grid" id="pdpSpecs"></div>
+          </div>
+
+          <div class="modal-sec">
+            <h4 data-i18n="modal_fitment">COMPATIBLE MOTORCYCLE PLATFORMS</h4>
+            <div class="modal-fit-tags" id="pdpFitment"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Parts for Same Bike Platform -->
+      <section class="pdp-related" id="pdpRelatedSec" hidden>
+        <span class="mini-eyebrow" data-i18n="rel_kicker">RECOMMENDED PAIRINGS</span>
+        <h2 class="section-condensed" data-i18n="rel_title">MORE PARTS FOR YOUR BUILD</h2>
+        <div class="pdp-related-grid" id="pdpRelatedGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
+      <div class="footer-admin-row">
+        <a href="index.html" class="admin-entry-link" data-i18n="nav_home">HOME</a>
+        <span style="opacity:.4;">|</span>
+        <a href="products.html" class="admin-entry-link" data-i18n="nav_products">PRODUCTS</a>
+        <span style="opacity:.4;">|</span>
+        <a href="admin.html" class="admin-entry-link">CMS 管理后台 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
+    <a href="products.html" class="mb-item active"><span class="mb-ico">📦</span><span data-i18n="nav_products">PARTS</span></a>
+    <a href="index.html#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="mb_finder">BIKES</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-i18n="mb_racing">RACING</span></a>
+    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+  </nav>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="photoLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="Preview" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="cms-data.js"></script>
+  <script src="product-detail.js"></script>
+</body>
+</html>

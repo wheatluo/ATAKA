@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATAKA RACING × MUTAKIN — Engineered to Win. Crafted to Last.</title>
+  <meta name="description" content="Official Southeast Asia brand site for ATAKA RACING and MUTAKIN Genuine Parts — CNC 4V superheads, racing radiators, programmable CDI, forged sport rims, adjustable suspension, and championship-proven motorcycle performance parts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+  <!-- Sticky Motorsport Header (RCB-grade crisp utility bar with REAL PNG brand logos) -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-accent-bar"></div>
+    <div class="container header-inner">
+      <a href="#top" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
+        <span class="nav-logo-divider">×</span>
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-active" data-i18n="nav_home">HOME</a>
+        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
+        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
+        <a href="racing.html" data-i18n="nav_racing">RACING</a>
+        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
+        <a href="#stores" data-i18n="nav_stores">STORES</a>
+      </nav>
+
+      <div class="header-right">
+        <button class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="my">MY</button>
+          <button class="lang-btn" data-lang="th">TH</button>
+        </div>
+        <select id="regionSelect" class="region-select" aria-label="Country and Currency">
+          <option value="MY">🇲🇾 MYR (RM)</option>
+          <option value="TH">🇹🇭 THB (฿)</option>
+          <option value="ID">🇮🇩 IDR (Rp)</option>
+          <option value="PH">🇵🇭 PHP (₱)</option>
+          <option value="GLOBAL" selected>🌐 USD ($)</option>
+        </select>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section 1: RCB-Inspired Diagonal Split Motorsport Hero (Interactive Multi-Slide) -->
+  <section class="hero-split" id="top">
+    <div class="hero-track" id="heroTrack">
+      <!-- Slides dynamically hydrated from CMS data (fallback markup rendered immediately) -->
+      <article class="hero-slide active" data-slide="0">
+        <div class="hero-left-panel">
+          <div class="hero-copy-box">
+            <div class="hero-brand-strip">
+              <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING" class="hero-mini-logo" />
+              <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN" class="hero-mini-logo" />
+            </div>
+            <span class="hero-kicker" data-hero-kicker>ENGINEERED TO WIN · CRAFTED TO LAST</span>
+            <h1 class="hero-h1" data-hero-title>ATAKA &amp; MUTAKIN<br/>BUILT FOR SPEED</h1>
+            <p class="hero-desc" data-hero-desc>
+              Championship-proven CNC 4V superheads, racing radiators, programmable CDI, forged sport rims &amp; adjustable suspension — trusted by drag &amp; circuit winners across Southeast Asia.
+            </p>
+            <div class="hero-btn-row">
+              <a href="#catalog" class="btn-moto btn-red" data-i18n="hero_btn_shop">EXPLORE PRODUCTS</a>
+              <a href="#parts-finder" class="btn-moto btn-outline-white" data-i18n="hero_btn_finder">PARTS FINDER</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-right-visual">
+          <img src="assets/official/racing-posters/racing-poster-12.jpg" alt="ATAKA RACING and MUTAKIN motorsport banner" data-hero-img />
+        </div>
+      </article>
+    </div>
+
+    <!-- Clean Hero Slide Controls -->
+    <div class="hero-controls">
+      <div class="container hero-controls-inner">
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides"></div>
+        <div class="hero-arrows">
+          <button class="hero-arrow-btn" id="heroPrev" aria-label="Previous slide">←</button>
+          <button class="hero-arrow-btn" id="heroNext" aria-label="Next slide">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Chapter Band + Asymmetric Bento Category Showcase (RCB Signature Structure) -->
+  <section class="chapter-section" id="categories">
+    <div class="chapter-band band-blue">
+      <div class="container chapter-band-inner">
+        <h2 class="chapter-heading" data-i18n="cat_band_title">SHOP MOTORCYCLE PARTS BY CATEGORY</h2>
+        <p class="chapter-sub" data-i18n="cat_band_sub">
+          Explore race-proven ATAKA engine power &amp; MUTAKIN CNC chassis upgrades built for Southeast Asia's top platforms.
+        </p>
+        <a href="products.html" class="btn-moto btn-white-solid" id="viewAllCatsBtn" data-i18n="cat_band_btn">VIEW ALL PRODUCTS</a>
+      </div>
+    </div>
+
+    <div class="white-canvas">
+      <div class="container">
+        <!-- Asymmetric 3-Column Bento Grid using User's REAL Official Product Posters -->
+        <div class="bento-cat-grid">
+          <div class="bento-col">
+            <button class="cat-tile" data-cat-jump="engine">
+              <img src="assets/official/product-posters/product-poster-02.jpg" alt="ATAKA Super Head 4V Sniper 135/150" loading="lazy" />
+              <div class="cat-tile-scrim"></div>
+              <div class="cat-tile-label">
+                <span class="cat-tile-brand">ATAKA RACING</span>
+                <strong data-i18n="tile_superhead">4V CNC SUPERHEADS</strong>
+              </div>
+            </button>
+            <button class="cat-tile" data-cat-jump="engine">
+              <img src="assets/official/product-posters/product-poster-05.jpg" alt="ATAKA 21-4N Racing Valves" loading="lazy" />
+              <div class="cat-tile-scrim"></div>
+              <div class="cat-tile-label">
+                <span class="cat-tile-brand">ATAKA RACING</span>
+                <strong data-i18n="tile_valves">21-4N RACING VALVES</strong>
+              </div>
+            </button>
+          </div>
+
+          <div class="bento-col bento-col-center">
+            <button class="cat-tile cat-tile-tall" data-cat-jump="cooling">
+              <img src="assets/official/product-posters/product-poster-03.jpg" alt="ATAKA Racing Radiator Upgrade 2 Rows" loading="lazy" />
+              <div class="cat-tile-scrim"></div>
+              <div class="cat-tile-label">
+                <span class="cat-tile-brand">FLAGSHIP COOLING</span>
+                <strong data-i18n="tile_radiator">2-ROW RACING RADIATORS</strong>
+              </div>
+            </button>
+          </div>
+
+          <div class="bento-col">
+            <button class="cat-tile" data-cat-jump="cooling">
+              <img src="assets/official/product-posters/product-poster-04.jpg" alt="ATAKA Programmable Racing CDI ECU" loading="lazy" />
+              <div class="cat-tile-scrim"></div>
+              <div class="cat-tile-label">
+                <span class="cat-tile-brand">ATAKA RACING</span>
+                <strong data-i18n="tile_cdi">PROGRAMMABLE CDI / ECU</strong>
+              </div>
+            </button>
+            <button class="cat-tile" data-cat-jump="brakes">
+              <img src="assets/official/product-posters/product-poster-06.jpg" alt="ATAKA 7075 Alloy 260mm Disc Brakes" loading="lazy" />
+              <div class="cat-tile-scrim"></div>
+              <div class="cat-tile-label">
+                <span class="cat-tile-brand">7075 ALLOY</span>
+                <strong data-i18n="tile_brakes">260MM FLOATING DISCS</strong>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary 3-Column Feature Row -->
+        <div class="bento-cat-row-2">
+          <button class="cat-tile cat-tile-wide" data-cat-jump="wheels">
+            <img src="assets/mutaking-chassis.jpg" alt="MUTAKIN CNC Forged Sport Alloy Rims" loading="lazy" />
+            <div class="cat-tile-scrim"></div>
+            <div class="cat-tile-label">
+              <span class="cat-tile-brand tag-gold">MUTAKIN GENUINE PARTS</span>
+              <strong data-i18n="tile_rims">CNC SPORT ALLOY RIMS (511 / X5 / 525 / 801)</strong>
+            </div>
+          </button>
+          <button class="cat-tile cat-tile-wide" data-cat-jump="suspension">
+            <img src="assets/brand/ataka-monoshock-poster.jpg" alt="ATAKA Adjustable Nitrogen Monoshock Series" loading="lazy" />
+            <div class="cat-tile-scrim"></div>
+            <div class="cat-tile-label">
+              <span class="cat-tile-brand">ATAKA × MUTAKIN</span>
+              <strong data-i18n="tile_suspension">NITROGEN MONOSHOCKS &amp; 3D CNC FORKS</strong>
+            </div>
+          </button>
+          <button class="cat-tile cat-tile-wide" data-cat-jump="engine">
+            <img src="assets/official/product-posters/product-poster-07.jpg" alt="ATAKA Super Head PCX160 ADV160 Click160 Giorno" loading="lazy" />
+            <div class="cat-tile-scrim"></div>
+            <div class="cat-tile-label">
+              <span class="cat-tile-brand">HONDA 160 eSP+</span>
+              <strong data-i18n="tile_esp160">PCX160 / ADV160 / CLICK160 HEADS</strong>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Parts Finder with REAL Official YAMAHA & HONDA Logos -->
+  <section class="finder-band" id="parts-finder">
+    <div class="container">
+      <div class="finder-shell">
+        <div class="finder-top">
+          <div>
+            <span class="mini-eyebrow" data-i18n="finder_kicker">PRECISION FITMENT FINDER</span>
+            <h2 class="section-condensed" data-i18n="finder_title">SELECT YOUR MOTORCYCLE PLATFORM</h2>
+          </div>
+
+          <div class="bike-make-cards" role="group" aria-label="Select motorcycle make">
+            <button class="make-logo-btn active" data-make="all">
+              <span class="make-all-txt" data-i18n="make_all">ALL MODELS</span>
+            </button>
+            <button class="make-logo-btn" data-make="yamaha" aria-label="Yamaha">
+              <img src="assets/official/bike-logos/yamaha-logo.png" alt="YAMAHA Official Logo" />
+            </button>
+            <button class="make-logo-btn" data-make="honda" aria-label="Honda">
+              <img src="assets/official/bike-logos/honda-logo.png" alt="HONDA Official Logo" />
+            </button>
+          </div>
+        </div>
+
+        <div class="model-pills-bar" id="modelPillsBar">
+          <button class="mpill active" data-model="all" data-make="all" data-i18n="model_all">All SEA Bikes</button>
+          <button class="mpill" data-model="exciter" data-make="yamaha">Exciter 150 / 155 VVA · Y15ZR / Sniper</button>
+          <button class="mpill" data-model="spark" data-make="yamaha">Spark 135 · LC135 · X-1R</button>
+          <button class="mpill" data-model="nmax" data-make="yamaha">NMAX 155 · Aerox 155 / NVX</button>
+          <button class="mpill" data-model="click" data-make="honda">Click 125–160 · Vario</button>
+          <button class="mpill" data-model="pcx" data-make="honda">PCX 150/160 · ADV 150/160</button>
+          <button class="mpill" data-model="sonic" data-make="honda">RS150 · Sonic 150 · CBR150</button>
+          <button class="mpill" data-model="wave" data-make="honda">Wave 110/125i · Giorno · Beat</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Dual-Brand World (REAL Logos + REAL Brand Graffiti Posters) -->
+  <section class="dual-brand-section" id="brands">
+    <div class="container">
+      <div class="dual-brand-grid">
+        <!-- ATAKA RACING -->
+        <article class="db-card db-ataka">
+          <div class="db-poster-wrap">
+            <img src="assets/official/brand-posters/brand-poster-04.jpg" alt="ATAKA RACING official brand poster" loading="lazy" />
+          </div>
+          <div class="db-body">
+            <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="db-logo-img" />
+            <h3 data-i18n="ataka_title">POWERTRAIN, COOLING, CDI &amp; RACING SUSPENSION</h3>
+            <p data-i18n="ataka_desc">
+              Engineered for track podiums and national drag records. CNC 4V superheads, 21-4N racing valves, 2-row racing radiators, programmable CDI-9D, forged connecting rods, and adjustable nitrogen monoshocks.
+            </p>
+            <a href="products.html?brand=ATAKA" class="btn-moto btn-blue-solid" data-i18n="ataka_btn">BROWSE ATAKA RACING (320+ PARTS) →</a>
+          </div>
+        </article>
+
+        <!-- MUTAKIN GENUINE PARTS -->
+        <article class="db-card db-mutakin">
+          <div class="db-poster-wrap">
+            <img src="assets/official/brand-posters/brand-poster-05.jpg" alt="MUTAKIN Genuine Parts official brand poster" loading="lazy" />
+          </div>
+          <div class="db-body">
+            <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="db-logo-img" />
+            <h3 data-i18n="mutakin_title">CNC SPORT RIMS, 3D FORKS, BRAKES &amp; CHASSIS</h3>
+            <p data-i18n="mutakin_desc">
+              Built for sharp cornering control and unmistakable street presence. Signature 511, X5, 525, 801 &amp; 303 CNC alloy sport rims, 3D machined front forks, +2" extended alloy swingarms, floating discs, and steering dampers.
+            </p>
+            <a href="products.html?brand=MUTAKIN" class="btn-moto btn-black-solid" data-i18n="mutakin_btn">BROWSE MUTAKIN PARTS (239+ PARTS) →</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Authentic Full-Width Brand Signage Strip -->
+      <div class="signage-banner" data-lightbox="assets/official/brand-posters/brand-poster-12.jpg">
+        <img src="assets/official/brand-posters/brand-poster-12.jpg" alt="ATAKA RACING and MUTAKIN Genuine Parts — Engineered to Win, Crafted to Last" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Real Flagship Product Catalog (Clean Pure White Gallery, Live Backend Connected) -->
+  <section class="catalog-section" id="catalog">
+    <div class="container">
+      <div class="catalog-head">
+        <div>
+          <span class="mini-eyebrow" data-i18n="catalog_kicker">OFFICIAL FLAGSHIP CATALOG</span>
+          <h2 class="section-condensed" data-i18n="catalog_title">ATAKA &amp; MUTAKIN FEATURED PARTS</h2>
+        </div>
+        <div class="catalog-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="search" id="catalogSearch" placeholder="Search CDI, Superhead, Radiator, 511 Rim, NMAX..." data-i18n-placeholder="search_ph" />
+        </div>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="brand-filter-group" role="tablist" aria-label="Filter by brand">
+          <button class="bf-tab active" data-brand="ALL" data-i18n="tab_all">ALL BRANDS</button>
+          <button class="bf-tab bf-ataka" data-brand="ATAKA">ATAKA RACING</button>
+          <button class="bf-tab bf-mutakin" data-brand="MUTAKIN">MUTAKIN</button>
+        </div>
+
+        <div class="cat-filter-group" role="group" aria-label="Filter by category">
+          <button class="cf-pill active" data-cat="all" data-i18n="cat_all">All</button>
+          <button class="cf-pill" data-cat="engine" data-i18n="cat_engine">Engine &amp; 4V Heads</button>
+          <button class="cf-pill" data-cat="wheels" data-i18n="cat_wheels">Sport Rims</button>
+          <button class="cf-pill" data-cat="suspension" data-i18n="cat_suspension">Suspension</button>
+          <button class="cf-pill" data-cat="brakes" data-i18n="cat_brakes">Brakes &amp; Chassis</button>
+          <button class="cf-pill" data-cat="cooling" data-i18n="cat_cooling">Cooling &amp; CDI</button>
+          <button class="cf-pill" data-cat="gear" data-i18n="cat_gear">Touring &amp; Gear</button>
+        </div>
+      </div>
+
+      <div class="active-filter-bar" id="activeFilterBar" hidden>
+        <span id="activeFilterSummary"></span>
+        <button class="reset-btn" id="resetFiltersBtn" data-i18n="reset_btn">RESET FILTERS</button>
+      </div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+      <div class="section-more-row" id="catalogMoreRow">
+        <a href="products.html" class="btn-moto btn-blue-solid" data-i18n="cat_band_btn">VIEW ALL PRODUCTS →</a>
+      </div>
+
+      <div class="empty-catalog" id="emptyCatalog" hidden>
+        <p data-i18n="empty_msg">No matching products found for this filter.</p>
+        <button class="btn-moto btn-black-solid" id="emptyResetBtn" data-i18n="show_all_btn">SHOW ALL PRODUCTS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Real Studio Hardware Macro Spotlight (ATAKA Monoshock 9 Real Photos) -->
+  <section class="craft-spotlight" id="craftsmanship">
+    <div class="container">
+      <div class="craft-grid">
+        <div class="craft-stage-col">
+          <div class="craft-stage">
+            <span class="studio-tag" data-i18n="craft_tag">GENUINE STUDIO HARDWARE</span>
+            <img id="craftMainImg" src="assets/brand/ataka-monoshock-black.jpg" alt="ATAKA Racing Adjustable Monoshock studio photo" />
+          </div>
+          <div class="craft-swatches">
+            <button class="cswatch active" data-src="assets/brand/ataka-monoshock-black.jpg"><i class="sw-blk"></i><span data-i18n="sw_black">Obsidian Black</span></button>
+            <button class="cswatch" data-src="assets/brand/ataka-monoshock-blue.jpg"><i class="sw-blu"></i><span data-i18n="sw_blue">Cobalt Blue</span></button>
+            <button class="cswatch" data-src="assets/brand/ataka-monoshock-gold.jpg"><i class="sw-gld"></i><span data-i18n="sw_gold">Anodized Gold</span></button>
+            <button class="cswatch" data-src="assets/brand/ataka-monoshock-poster.jpg"><i class="sw-kit"></i><span data-i18n="sw_kit">Boxed Kit</span></button>
+          </div>
+        </div>
+        <div class="craft-copy-col">
+          <span class="mini-eyebrow" data-i18n="craft_kicker">CNC MACRO QUALITY INSPECTION</span>
+          <h2 class="section-condensed" data-i18n="craft_title">PRECISION YOU CAN SEE UP CLOSE</h2>
+          <p class="craft-desc" data-i18n="craft_desc">
+            Every ATAKA RACING &amp; MUTAKIN component undergoes strict dimensional QC — from diamond-cut anodized caps and laser-etched branding to 1200 LBS/IN springs and CNC rebound damping clickers.
+          </p>
+          <div class="macro-strip">
+            <figure class="macro-tile" data-lightbox="assets/brand/ataka-cnc-cap-detail.jpg">
+              <img src="assets/brand/ataka-cnc-cap-detail.jpg" alt="CNC diamond-cut cap with laser-etched ATAKA logo" loading="lazy" />
+              <figcaption data-i18n="mc_1">Diamond-Cut CNC Cap</figcaption>
+            </figure>
+            <figure class="macro-tile" data-lightbox="assets/brand/ataka-rebound-dial-detail.jpg">
+              <img src="assets/brand/ataka-rebound-dial-detail.jpg" alt="CNC Rebound Damping Clicker Dial" loading="lazy" />
+              <figcaption data-i18n="mc_2">Rebound Clicker (+ / −)</figcaption>
+            </figure>
+            <figure class="macro-tile" data-lightbox="assets/brand/ataka-spring-badge-detail.jpg">
+              <img src="assets/brand/ataka-spring-badge-detail.jpg" alt="Holographic authenticity seal and spring rate print" loading="lazy" />
+              <figcaption data-i18n="mc_3">Hologram &amp; 1200LBS</figcaption>
+            </figure>
+            <figure class="macro-tile" data-lightbox="assets/brand/ataka-nitrogen-detail.jpg">
+              <img src="assets/brand/ataka-nitrogen-detail.jpg" alt="High-pressure nitrogen gas shock body" loading="lazy" />
+              <figcaption data-i18n="mc_4">Pressurized N₂ Core</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Photo-Masked Giant Display Statement (RCB Editorial Signature!) -->
+  <section class="masked-divider-section" aria-hidden="true">
+    <div class="container">
+      <div class="masked-display-text"># RIDE ATAKA × MUTAKIN</div>
+    </div>
+  </section>
+
+  <!-- Section 8: Racing Champions & Official Sponsorships (RCB Athletes/Partners Layout using REAL Race Posters!) -->
+  <section class="chapter-section" id="champions">
+    <div class="chapter-band band-red">
+      <div class="container chapter-band-inner">
+        <h2 class="chapter-heading" data-i18n="race_band_title">CHAMPIONSHIP PROVEN ACROSS ASEAN</h2>
+        <p class="chapter-sub" data-i18n="race_band_sub">
+          Official racing partner &amp; national record winner across Malaysia, Thailand &amp; Philippines — from Buriram Chang International Circuit to TSR Championship &amp; NGO Drag Series.
+        </p>
+      </div>
+    </div>
+
+    <div class="white-canvas">
+      <div class="container">
+        <!-- 4-Column Portrait Championship Posters (Rendered dynamically from CMS) -->
+        <div class="champions-grid" id="championsGrid"></div>
+
+        <!-- 4-Column Landscape Trackside & Podium Highlights -->
+        <div class="track-highlights-head">
+          <span class="mini-eyebrow" data-i18n="track_kicker">ON-TRACK PRESENCE · TSR &amp; NGO SERIES</span>
+          <h3 class="section-condensed-sm" data-i18n="track_title">PODIUMS, STARTING GRIDS &amp; TRACKSIDE FLAGS</h3>
+        </div>
+        <div class="track-grid" id="trackGrid"></div>
+
+        <div class="section-more-row">
+          <a href="racing.html" class="btn-moto btn-black-solid" data-i18n="more_racing_btn">VIEW FULL RACING &amp; MOTO SHOW CHANNEL →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 9: Moto Show Booth & Brand Ambassadors (RCB Community Gallery using REAL Model Photos!) -->
+  <section class="chapter-section" id="ambassadors">
+    <div class="chapter-band band-dark">
+      <div class="container chapter-band-inner">
+        <h2 class="chapter-heading" data-i18n="expo_band_title">MOTO SHOW EXHIBITIONS &amp; BRAND AMBASSADORS</h2>
+        <p class="chapter-sub" data-i18n="expo_band_sub">
+          Live from our official ATAKA RACING × MUTAKIN exhibition booth — featuring custom show builds, forged gold rims, racing radiators, and community energy.
+        </p>
+      </div>
+    </div>
+
+    <div class="white-canvas">
+      <div class="container">
+        <div class="ambassador-grid" id="ambassadorGrid"></div>
+        <div class="section-more-row">
+          <a href="racing.html#ambassadors" class="btn-moto btn-outline-dark" data-i18n="more_expo_btn">OPEN MOTO SHOW GALLERY →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 10: Photo-Masked Brand Slogan + 4-Column Bold KPI Strip (RCB Credibility Architecture) -->
+  <section class="kpi-showcase-section">
+    <div class="container">
+      <div class="masked-display-text masked-sm" data-i18n="slogan_masked">ENGINEERED TO WIN · CRAFTED TO LAST</div>
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <strong class="kpi-num" id="statSkuVal">550+</strong>
+          <span class="kpi-lbl" data-i18n="kpi_1">Own-Brand Performance Parts</span>
+        </div>
+        <div class="kpi-item">
+          <strong class="kpi-num" id="statMarketVal">5</strong>
+          <span class="kpi-lbl" data-i18n="kpi_2">Core Southeast Asia Markets</span>
+        </div>
+        <div class="kpi-item">
+          <strong class="kpi-num" id="statRecordVal">6.76s</strong>
+          <span class="kpi-lbl" data-i18n="kpi_3">National Drag Record Proven</span>
+        </div>
+        <div class="kpi-item">
+          <strong class="kpi-num">100%</strong>
+          <span class="kpi-lbl" data-i18n="kpi_4">Genuine Laser-Etched Parts</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 11: Matte-Black 5×2 Technical Trust Matrix (RCB "Why RCB" Engineering Spec Block) -->
+  <section class="why-section">
+    <div class="container">
+      <h2 class="why-title" data-i18n="why_title">WHY ATAKA RACING &amp; MUTAKIN</h2>
+      <div class="why-grid">
+        <div class="why-cell">
+          <span class="why-icon">🏆</span>
+          <h3 data-i18n="w1_t">NATIONAL RECORD PROVEN</h3>
+          <p data-i18n="w1_d">Validated by double-champion drag &amp; circuit teams in Malaysia, Thailand &amp; Philippines.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">⚙️</span>
+          <h3 data-i18n="w2_t">CNC 6061-T6 &amp; 7075</h3>
+          <p data-i18n="w2_d">Aerospace-grade billet aluminum alloys machined to strict racing tolerances.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">🔥</span>
+          <h3 data-i18n="w3_t">21-4N HEAT-RESISTANT</h3>
+          <p data-i18n="w3_d">High-RPM valves, forged rods &amp; 2-row radiators engineered for tropical heat.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">🔧</span>
+          <h3 data-i18n="w4_t">DIRECT BOLT-ON FIT</h3>
+          <p data-i18n="w4_d">Tailored specifically for Yamaha Exciter/NMAX/LC135 &amp; Honda Click/PCX/RS150.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">🛡️</span>
+          <h3 data-i18n="w5_t">GENUINE HOLOGRAM QC</h3>
+          <p data-i18n="w5_d">Laser-etched hardware, authenticity badges &amp; boxed kits with tuning tools.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">⚡</span>
+          <h3 data-i18n="w6_t">PROGRAMMABLE POWER</h3>
+          <p data-i18n="w6_d">9-mode CDI ignition curves &amp; 19/22 to 30/33mm superhead bore matching.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">🛞</span>
+          <h3 data-i18n="w7_t">LIGHTWEIGHT FORGED RIMS</h3>
+          <p data-i18n="w7_d">MUTAKIN 511, X5, 525, 801 &amp; 303 rims pre-fitted with bearings and bushings.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">🌏</span>
+          <h3 data-i18n="w8_t">ASEAN REGIONAL STOCK</h3>
+          <p data-i18n="w8_d">Fast local fulfillment across MY, TH, ID, PH &amp; VN official flagship stores.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">💬</span>
+          <h3 data-i18n="w9_t">FITMENT TECH SUPPORT</h3>
+          <p data-i18n="w9_d">Direct WhatsApp sizing advice for valve/block pairs, rim offsets &amp; shock lengths.</p>
+        </div>
+        <div class="why-cell">
+          <span class="why-icon">✅</span>
+          <h3 data-i18n="w10_t">OFFICIAL DIRECT CHANNELS</h3>
+          <p data-i18n="w10_d">100% authentic purchase via verified TikTok Shop, Shopee &amp; Lazada storefronts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 12: Clean White FAQ Accordion (RCB Pattern) -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="faq-layout">
+        <div>
+          <span class="mini-eyebrow" data-i18n="faq_kicker">RIDER SUPPORT</span>
+          <h2 class="section-condensed" data-i18n="faq_title">FREQUENTLY ASKED QUESTIONS</h2>
+          <div style="margin-top:18px;">
+            <a href="support.html" class="btn-moto btn-outline-dark" data-i18n="more_support_btn">AUTHENTICITY &amp; SIZING GUIDE →</a>
+          </div>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 13: Official Retail Channels (NO B2B/Dealer Form!) -->
+  <section class="stores-section" id="stores">
+    <div class="container">
+      <div class="stores-head">
+        <span class="mini-eyebrow" data-i18n="store_kicker">OFFICIAL DIRECT STORES</span>
+        <h2 class="section-condensed" data-i18n="store_title">SHOP AUTHENTIC PARTS ACROSS SOUTHEAST ASIA</h2>
+        <span class="active-region-badge" id="storesRegionBadge">🌐 International · USD ($)</span>
+      </div>
+      <div class="stores-grid">
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="store-card st-tiktok">
+          <span class="st-badge">TT</span>
+          <div>
+            <h3 data-i18n="st_tk_t">TikTok Shop Flagship</h3>
+            <p data-i18n="st_tk_d">550+ live products, track clips &amp; official bundles</p>
+          </div>
+          <span class="st-go">↗</span>
+        </a>
+        <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="store-card st-shopee">
+          <span class="st-badge">SP</span>
+          <div>
+            <h3 data-i18n="st_sp_t">Shopee Official Store</h3>
+            <p data-i18n="st_sp_d">Express shipping across TH, MY, ID, PH &amp; VN</p>
+          </div>
+          <span class="st-go">↗</span>
+        </a>
+        <a href="https://www.lazada.com/" target="_blank" rel="noopener noreferrer" class="store-card st-lazada">
+          <span class="st-badge">LZ</span>
+          <div>
+            <h3 data-i18n="st_lz_t">Lazada Official Mall</h3>
+            <p data-i18n="st_lz_d">100% genuine warranty &amp; buyer protection</p>
+          </div>
+          <span class="st-go">↗</span>
+        </a>
+        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="store-card st-wa">
+          <span class="st-badge">WA</span>
+          <div>
+            <h3 data-i18n="st_wa_t">WhatsApp Tech Desk</h3>
+            <p data-i18n="st_wa_d">Ask about valve/block sizing &amp; bike fitment</p>
+          </div>
+          <span class="st-go">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 14: Bold Motorsport Brand Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col-brand">
+        <div class="footer-logos">
+          <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING" />
+          <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts" />
+        </div>
+        <p data-i18n="footer_about">
+          ATAKA RACING &amp; MUTAKIN Genuine Parts — dual-brand motorcycle performance engineering built for Southeast Asian track racers and street builders.
+        </p>
+        <div class="footer-flags">🇲🇾 MY · 🇹🇭 TH · 🇵🇭 PH · 🇮🇩 ID · 🇻🇳 VN</div>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="ft_nav">EXPLORE</h4>
+        <a href="#categories" data-i18n="nav_categories">CATEGORIES</a>
+        <a href="#parts-finder" data-i18n="nav_finder">PARTS FINDER</a>
+        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
+        <a href="#champions" data-i18n="nav_racing">RACING</a>
+        <a href="#ambassadors" data-i18n="nav_expo">MOTO SHOW</a>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="ft_lines">PRODUCT LINES</h4>
+        <a href="products.html?cat=engine" data-i18n="cat_engine">Engine &amp; 4V Heads</a>
+        <a href="products.html?cat=wheels" data-i18n="cat_wheels">Sport Rims</a>
+        <a href="products.html?cat=suspension" data-i18n="cat_suspension">Suspension</a>
+        <a href="products.html?cat=brakes" data-i18n="cat_brakes">Brakes &amp; Chassis</a>
+        <a href="products.html?cat=cooling" data-i18n="cat_cooling">Cooling &amp; CDI</a>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="ft_channels">OFFICIAL CHANNELS</h4>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="ft-link-tk">TikTok Shop Official</a>
+        <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="ft-link-sp">Shopee Official Store</a>
+        <a href="https://www.lazada.com/" target="_blank" rel="noopener noreferrer" class="ft-link-lz">Lazada Official Mall</a>
+        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="ft-link-wa">WhatsApp Support</a>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
+      <div class="footer-admin-row">
+        <span id="backendModePill" class="mode-pill">Static Mode</span>
+        <a href="admin.html" class="admin-entry-link">CMS 管理后台 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom App Bar (Only shown on Mobile <= 820px) -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <a href="#top" class="mb-item active"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
+    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-i18n="nav_products">PRODUCTS</span></a>
+    <a href="#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="nav_finder">BIKES</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-i18n="nav_racing">RACING</span></a>
+    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+  </nav>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop" id="productModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <div class="modal-main-wrap"><img id="modalMainImg" src="" alt="" /></div>
+          <div class="modal-thumbs" id="modalThumbs"></div>
+        </div>
+        <div class="modal-body">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-sku" id="modalSku"></p>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-sec">
+            <h4 data-i18n="modal_specs">TECHNICAL SPECIFICATIONS</h4>
+            <div class="modal-specs-grid" id="modalSpecs"></div>
+          </div>
+
+          <div class="modal-sec">
+            <h4 data-i18n="modal_fitment">COMPATIBLE PLATFORMS</h4>
+            <div class="modal-fit-tags" id="modalFitment"></div>
+          </div>
+
+          <div class="modal-actions">
+            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-black-solid" id="modalBuyTk" data-i18n="buy_tk">BUY ON TIKTOK SHOP</a>
+            <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-red" id="modalBuySp" data-i18n="buy_sp">SHOPEE OFFICIAL</a>
+            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-outline-dark" id="modalAskWa" data-i18n="ask_wa">WHATSAPP</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Resolution Lightbox -->
+  <div class="lightbox" id="photoLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="Preview" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="cms-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

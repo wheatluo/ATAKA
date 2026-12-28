@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATAKA RACING × MUTAKIN — 官网全栈内容管理后台 (CMS Studio)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Left Sidebar with REAL Official Brand Logos -->
+    <aside class="studio-sidebar">
+      <div class="sidebar-brand">
+        <div class="sb-logos">
+          <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING" class="sb-logo-img" />
+          <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN" class="sb-logo-img sb-logo-mtk" />
+        </div>
+        <span class="sb-badge">Full-Stack CMS · 运营后台</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="后台模块导航">
+        <button class="nav-item active" data-panel="overview">
+          <span class="nav-ico">📊</span>
+          <span>后台总览</span>
+        </button>
+        <button class="nav-item" data-panel="products">
+          <span class="nav-ico">📦</span>
+          <span>产品库管理</span>
+          <span class="nav-count" id="navProdCount">28</span>
+        </button>
+        <button class="nav-item" data-panel="hero">
+          <span class="nav-ico">🖼️</span>
+          <span>首页轮播海报</span>
+          <span class="nav-count" id="navHeroCount">3</span>
+        </button>
+        <button class="nav-item" data-panel="racing">
+          <span class="nav-ico">🏆</span>
+          <span>赛事冠军与赛场</span>
+          <span class="nav-count" id="navRaceCount">8</span>
+        </button>
+        <button class="nav-item" data-panel="ambassadors">
+          <span class="nav-ico">📸</span>
+          <span>摩展模特大片</span>
+          <span class="nav-count" id="navAmbCount">6</span>
+        </button>
+        <button class="nav-item" data-panel="settings">
+          <span class="nav-ico">⚙️</span>
+          <span>店铺链接与 FAQ</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sync-card" id="backendStatusCard">
+          <div class="sync-status">
+            <span class="dot-live" id="backendDot"></span>
+            <strong id="backendStatusTitle">检测后端连接中...</strong>
+          </div>
+          <p id="backendStatusDesc">运行 <code>start-server.bat</code> 可启用真实文件上传与持久化数据库 <code>data/cms.json</code>。</p>
+          <button class="btn-auth-mini" id="openLoginBtn" hidden>🔐 管理员登录</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="studio-main">
+      <header class="studio-topbar">
+        <div class="topbar-left">
+          <h1 id="panelTitle">后台总览</h1>
+          <span class="last-saved" id="lastSavedText">上次发布：刚刚</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-subtle" id="exportJsonBtn">导出 JSON</button>
+          <button class="btn-subtle" id="resetDefaultBtn">重置默认</button>
+          <a href="index.html" target="_blank" class="btn-outline">官网首页 ↗</a>
+          <a href="products.html" target="_blank" class="btn-outline">产品中心 ↗</a>
+          <button class="btn-publish" id="publishAllBtn">保存并发布到官网</button>
+        </div>
+      </header>
+
+      <main class="studio-content">
+        <!-- Panel 1: Overview -->
+        <section class="panel active" id="panel-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">官网已上架产品</span>
+              <strong class="kpi-val" id="kpiPublished">28</strong>
+              <span class="kpi-sub">仅限自有品牌正品</span>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <span class="kpi-label">ATAKA RACING 产品</span>
+              <strong class="kpi-val" id="kpiAtaka">16</strong>
+              <span class="kpi-sub">缸头 · 水箱 · CDI · 减震</span>
+            </div>
+            <div class="kpi-card kpi-red">
+              <span class="kpi-label">MUTAKIN 产品</span>
+              <strong class="kpi-val" id="kpiMutakin">12</strong>
+              <span class="kpi-sub">轮毂 · 3D 前叉 · 刹车与平叉</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">已下架 / 草稿</span>
+              <strong class="kpi-val" id="kpiDraft">0</strong>
+              <span class="kpi-sub">暂不在前台显示</span>
+            </div>
+          </div>
+
+          <div class="overview-cards">
+            <div class="info-panel">
+              <h3>🚀 前后端一体化管理说明</h3>
+              <ol class="guide-steps">
+                <li><strong>启动真实后端服务</strong>：双击项目目录内的 <code>start-server.bat</code>（或运行 <code>python server.py 8080</code>），所有产品修改自动写入服务器文件 <code>data/cms.json</code>，上传的新图片会真实保存到 <code>assets/uploads/</code> 文件夹。</li>
+                <li><strong>管理全部核心内容</strong>：左侧可随时编辑 <strong>28+ 产品库</strong>、<strong>首页轮播大图</strong>、<strong>马来西亚/泰国/菲律宾赛事冠军海报</strong>、<strong>摩展模特实拍</strong>、<strong>FAQ 问答</strong> 以及 <strong>TikTok / Shopee / Lazada / WhatsApp 链接</strong>。</li>
+                <li><strong>实时生效</strong>：点击右上角「保存并发布到官网」即可立即更新，不依赖外部收费建站平台。</li>
+              </ol>
+              <div class="quick-jump-row">
+                <button class="btn-dark-sm" data-goto-panel="products">管理产品库 →</button>
+                <button class="btn-outline-sm" data-goto-panel="hero">换首页海报</button>
+                <button class="btn-outline-sm" data-goto-panel="racing">更新赛事冠军</button>
+                <button class="btn-outline-sm" data-goto-panel="ambassadors">管理摩展模特</button>
+              </div>
+            </div>
+
+            <div class="info-panel cloud-panel">
+              <span class="cloud-pill">后端 API 架构已就绪</span>
+              <h3>内置 REST API 接口清单</h3>
+              <ul class="cloud-list">
+                <li><code>GET /api/cms</code> — 前台实时拉取官网全部产品与海报数据</li>
+                <li><code>GET /api/region</code> — 按访客 IP 自动识别国家与本土币种（支持 <code>?country=MY|TH|ID|PH</code> 模拟）</li>
+                <li><code>POST /api/products/import</code> — Excel (.xlsx) / CSV 批量导入产品（自动过滤杂牌）</li>
+                <li><code>PUT /api/cms</code> — 后台鉴权保存并原子写入 <code>data/cms.json</code></li>
+                <li><code>POST /api/upload</code> — 真实图片上传至服务器 <code>assets/uploads/</code></li>
+                <li><code>POST /api/auth/login</code> — 后台管理员安全登录（默认 <code>admin / ataka2026</code>）</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 2: Products Manager -->
+        <section class="panel" id="panel-products">
+          <div class="panel-toolbar">
+            <div class="toolbar-filters">
+              <input type="search" id="adminProdSearch" class="input-search" placeholder="搜索产品名称、SKU ID、适配车型..." />
+              <select id="adminBrandFilter" class="select-input">
+                <option value="ALL">全部品牌</option>
+                <option value="ATAKA">ATAKA RACING</option>
+                <option value="MUTAKIN">MUTAKIN</option>
+              </select>
+              <select id="adminCatFilter" class="select-input">
+                <option value="all">全部分类</option>
+                <option value="engine">引擎与四气门缸头</option>
+                <option value="wheels">CNC 运动轮毂</option>
+                <option value="suspension">前后减震系统</option>
+                <option value="brakes">刹车与底盘平叉</option>
+                <option value="cooling">散热与 CDI 电控</option>
+                <option value="gear">尾箱与骑行装备</option>
+              </select>
+              <select id="adminModelFilter" class="select-input">
+                <option value="all">全部摩托车型</option>
+                <option value="exciter">Exciter 150/155 (Y15ZR)</option>
+                <option value="spark">Spark 135 / LC135</option>
+                <option value="nmax">NMAX 155 / Aerox 155</option>
+                <option value="click">Click 125–160 / Vario</option>
+                <option value="pcx">PCX / ADV 150–160</option>
+                <option value="sonic">RS150 / Sonic 150</option>
+                <option value="wave">Wave / Giorno / Beat</option>
+              </select>
+              <select id="adminPriceFilter" class="select-input">
+                <option value="all">全部价格</option>
+                <option value="0-45">$45 以下</option>
+                <option value="45-90">$45 – $90</option>
+                <option value="90-140">$90 – $140</option>
+                <option value="140-99999">$140 以上</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline-sm" id="openImportBtn">📥 批量导入 Excel / CSV</button>
+              <button class="btn-publish" id="addNewProdBtn">+ 新增产品</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="prod-table">
+              <thead>
+                <tr>
+                  <th style="width:68px;">主图</th>
+                  <th>产品名称 / SKU</th>
+                  <th style="width:125px;">品牌</th>
+                  <th style="width:125px;">分类</th>
+                  <th style="width:90px;">价格 (USD)</th>
+                  <th style="width:170px;">适配车型</th>
+                  <th style="width:92px;">上架状态</th>
+                  <th style="width:120px;text-align:right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminProdTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel 3: Hero Banners -->
+        <section class="panel" id="panel-hero">
+          <p class="panel-hint">管理首页顶部斜切分屏轮播的 3 组视觉与中英文标语，支持直接上传新海报。</p>
+          <div class="editor-stack" id="heroEditorList"></div>
+        </section>
+
+        <!-- Panel 4: Racing Champions & Track Highlights -->
+        <section class="panel" id="panel-racing">
+          <div class="subsec-bar">
+            <h3>🏆 冠军与国家纪录海报（竖版 3:4）</h3>
+            <button class="btn-dark-sm" id="addChampBtn">+ 新增冠军海报</button>
+          </div>
+          <div class="editor-stack" id="champEditorList"></div>
+
+          <div class="subsec-bar" style="margin-top:32px;">
+            <h3>🏁 赛场实拍与领奖台（横版 16:10）</h3>
+            <button class="btn-dark-sm" id="addTrackBtn">+ 新增赛场实拍</button>
+          </div>
+          <div class="editor-stack" id="trackEditorList"></div>
+        </section>
+
+        <!-- Panel 5: Moto Show Ambassadors -->
+        <section class="panel" id="panel-ambassadors">
+          <div class="subsec-bar">
+            <h3>📸 国际摩展与品牌大使图集（竖版 2:3）</h3>
+            <button class="btn-dark-sm" id="addAmbBtn">+ 新增展会大片</button>
+          </div>
+          <div class="amb-admin-grid" id="ambEditorList"></div>
+        </section>
+
+        <!-- Panel 6: Store Links, Stats & FAQs -->
+        <section class="panel" id="panel-settings">
+          <div class="settings-card">
+            <div class="subsec-bar" style="margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">🌏 分国家官方直营店铺与本土币种汇率配置</h3>
+                <p class="panel-hint" style="margin:4px 0 0;">前台按访客 IP（Cloudflare <code>CF-IPCountry</code>）自动识别国家并切换对应币种与店铺链接；其他国家自动兜底为 <strong>USD ($)</strong>。</p>
+              </div>
+            </div>
+
+            <div class="region-tabs" id="regionTabs">
+              <button type="button" class="region-tab active" data-region="MY">🇲🇾 马来西亚 (MYR)</button>
+              <button type="button" class="region-tab" data-region="TH">🇹🇭 泰国 (THB)</button>
+              <button type="button" class="region-tab" data-region="ID">🇮🇩 印尼 (IDR)</button>
+              <button type="button" class="region-tab" data-region="PH">🇵🇭 菲律宾 (PHP)</button>
+              <button type="button" class="region-tab" data-region="GLOBAL">🌐 其他 / 国际 (USD)</button>
+            </div>
+
+            <div class="region-editor-box" id="regionEditorBox">
+              <div class="region-editor-head">
+                <strong id="regionEditorTitle">🇲🇾 马来西亚（MYR · RM）</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a id="regionTestHomeLink" href="index.html?country=MY" target="_blank" class="btn-outline-sm">测试首页效果 ↗</a>
+                  <a id="regionTestShopLink" href="products.html?country=MY" target="_blank" class="btn-outline-sm">测试产品中心 ↗</a>
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="regCurrency">货币代码</label>
+                  <input type="text" id="regCurrency" />
+                </div>
+                <div class="field">
+                  <label for="regSymbol">货币符号</label>
+                  <input type="text" id="regSymbol" />
+                </div>
+                <div class="field">
+                  <label for="regRate">相对 1 USD 汇率（例如 4.45）</label>
+                  <input type="number" id="regRate" step="0.01" min="0.01" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="regTiktok">该国 TikTok Shop 官方旗舰店链接</label>
+                  <input type="url" id="regTiktok" />
+                </div>
+                <div class="field">
+                  <label for="regShopee">该国 Shopee 官方店铺链接</label>
+                  <input type="url" id="regShopee" />
+                </div>
+                <div class="field">
+                  <label for="regLazada">该国 Lazada 官方商城链接</label>
+                  <input type="url" id="regLazada" />
+                </div>
+                <div class="field">
+                  <label for="regWhatsapp">该国 WhatsApp 技术客服链接</label>
+                  <input type="url" id="regWhatsapp" />
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h3>品牌核心数据指标（官网 KPI 展示条）</h3>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="setSkuStat">自有品牌 SKU 数</label>
+                <input type="text" id="setSkuStat" />
+              </div>
+              <div class="field">
+                <label for="setMarketsStat">核心东南亚市场数</label>
+                <input type="text" id="setMarketsStat" />
+              </div>
+              <div class="field">
+                <label for="setRecordStat">国家直线加速纪录</label>
+                <input type="text" id="setRecordStat" />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="subsec-bar">
+              <h3>❓ 常见问题 (FAQ) 管理</h3>
+              <button class="btn-dark-sm" id="addFaqBtn">+ 新增一条 FAQ</button>
+            </div>
+            <div class="editor-stack" id="faqEditorList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Product Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="prodDrawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 id="drawerTitle">编辑产品</h2>
+        <button class="drawer-close" id="drawerCloseBtn" aria-label="关闭">✕</button>
+      </div>
+      <form class="drawer-body" id="prodForm">
+        <input type="hidden" id="pfIndex" value="-1" />
+        <div class="drawer-img-row">
+          <div class="drawer-img-preview">
+            <img id="pfImgPreview" src="assets/ataka-engine.jpg" alt="预览图" />
+          </div>
+          <div class="drawer-img-controls">
+            <label class="field-lbl">产品主图（支持粘贴 URL 或上传本地文件）</label>
+            <input type="text" id="pfImgUrl" placeholder="输入图片路径或 https://..." />
+            <div class="upload-row">
+              <label class="upload-btn">
+                📁 上传产品图片
+                <input type="file" id="pfImgFile" accept="image/*" hidden />
+              </label>
+              <label class="mcheck"><input type="checkbox" id="pfIsPoster" /> 海报满铺模式</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pfBrand">所属品牌</label>
+            <select id="pfBrand">
+              <option value="ATAKA">ATAKA RACING</option>
+              <option value="MUTAKIN">MUTAKIN</option>
+              <option value="COLLAB">ATAKA × MUTAKIN（联名）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pfCategory">产品分类</label>
+            <select id="pfCategory">
+              <option value="engine">引擎与四气门缸头</option>
+              <option value="wheels">CNC 运动轮毂</option>
+              <option value="suspension">前后减震系统</option>
+              <option value="brakes">刹车与底盘平叉</option>
+              <option value="cooling">散热与 CDI 电控</option>
+              <option value="gear">尾箱与骑行装备</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pfId">产品编号 (ID)</label>
+            <input type="text" id="pfId" required />
+          </div>
+          <div class="field">
+            <label for="pfPrice">参考价格 (USD $)</label>
+            <input type="number" id="pfPrice" min="0" step="1" required placeholder="例如 68" />
+          </div>
+          <div class="field">
+            <label for="pfBadge">核心规格角标</label>
+            <input type="text" id="pfBadge" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pfNameZh">产品中文名称</label>
+          <input type="text" id="pfNameZh" required />
+        </div>
+        <div class="field">
+          <label for="pfNameEn">产品英文名称（国际默认）</label>
+          <input type="text" id="pfNameEn" required />
+        </div>
+        <div class="field">
+          <label for="pfDescZh">中文卖点简介</label>
+          <textarea id="pfDescZh" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="pfDescEn">英文卖点简介</label>
+          <textarea id="pfDescEn" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+          <label>车型查找器关联平台</label>
+          <div class="model-check-grid" id="pfModelsGrid">
+            <label class="mcheck"><input type="checkbox" value="exciter" /> Exciter 150/155 (Y15ZR)</label>
+            <label class="mcheck"><input type="checkbox" value="spark" /> Spark 135 / LC135</label>
+            <label class="mcheck"><input type="checkbox" value="nmax" /> NMAX 155 / Aerox 155</label>
+            <label class="mcheck"><input type="checkbox" value="click" /> Click 125–160 / Vario</label>
+            <label class="mcheck"><input type="checkbox" value="pcx" /> PCX / ADV 150–160</label>
+            <label class="mcheck"><input type="checkbox" value="sonic" /> Sonic 150 / RS150</label>
+            <label class="mcheck"><input type="checkbox" value="wave" /> Wave 110/125i / Giorno</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pfFitment">适配车型标签（逗号分隔）</label>
+          <input type="text" id="pfFitment" />
+        </div>
+
+        <div class="field">
+          <label for="pfSpecs">核心技术参数（每行一条，`参数名: 参数值`）</label>
+          <textarea id="pfSpecs" rows="4"></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pfTiktok">单品 TikTok Shop 链接（可选）</label>
+            <input type="url" id="pfTiktok" />
+          </div>
+          <div class="field">
+            <label for="pfShopee">单品 Shopee 链接（可选）</label>
+            <input type="url" id="pfShopee" />
+          </div>
+        </div>
+
+        <label class="publish-check">
+          <input type="checkbox" id="pfPublished" checked />
+          <span>立即上架并在官网前台展示</span>
+        </label>
+
+        <div class="drawer-footer">
+          <button type="button" class="btn-subtle" id="drawerCancelBtn">取消</button>
+          <button type="submit" class="btn-publish">保存该产品</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Excel / CSV Product Import Modal -->
+  <div class="login-backdrop" id="importModal" aria-hidden="true">
+    <div class="import-modal-box">
+      <div class="drawer-header">
+        <h2>📥 批量导入产品表格（.xlsx / .csv）</h2>
+        <button class="drawer-close" id="importCloseBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="import-modal-body">
+        <div class="import-notice">
+          🛡️ <strong>自有品牌防火墙已开启</strong>：系统将自动识别并<strong>严格过滤所有第三方杂牌</strong>（如 Enkei / Ohlins / YSS / Arai / Givi / Brembo / RCB / UMA 等），仅导入 <strong>ATAKA</strong> 与 <strong>MUTAKIN</strong> 自有品牌产品，并自动提取分类、适配车型与主图。
+        </div>
+
+        <div class="form-grid-3" style="margin-top:14px;">
+          <div class="field">
+            <label for="importFileInput">选择 TikTok / Shopee 导出表格</label>
+            <input type="file" id="importFileInput" accept=".xlsx,.csv" />
+          </div>
+          <div class="field">
+            <label for="importCurrency">表格内价格币种（自动折算 USD）</label>
+            <select id="importCurrency">
+              <option value="USD">USD ($) — 美元</option>
+              <option value="MYR">MYR (RM) — 马来西亚林吉特</option>
+              <option value="THB">THB (฿) — 泰铢</option>
+              <option value="IDR">IDR (Rp) — 印尼盾</option>
+              <option value="PHP">PHP (₱) — 菲律宾比索</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="importDupStrategy">重复产品 ID 处理方式</label>
+            <select id="importDupStrategy">
+              <option value="skip">跳过已存在产品</option>
+              <option value="update">覆盖更新已存在产品</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap;">
+          <button type="button" class="btn-dark-sm" id="importPreviewBtn">🔍 解析表格并预览</button>
+          <button type="button" class="btn-subtle" id="downloadSampleCsvBtn">⬇ 下载标准 CSV 模板</button>
+          <span id="importStatusHint" style="font-size:0.8rem;color:#64748b;"></span>
+        </div>
+
+        <!-- Preview Results Area -->
+        <div id="importResultArea" hidden style="margin-top:16px;">
+          <div class="import-kpi-row" id="importKpiRow"></div>
+
+          <div id="importPreviewWrap" style="margin-top:12px;">
+            <h4 style="margin:0 0 8px;font-size:0.88rem;">✅ 待导入自有品牌产品预览（最多展示前 50 条）</h4>
+            <div class="import-table-scroll">
+              <table class="prod-table import-mini-tbl">
+                <thead>
+                  <tr>
+                    <th style="width:52px;">主图</th>
+                    <th>产品名称 / ID</th>
+                    <th style="width:92px;">品牌</th>
+                    <th style="width:110px;">自动分类</th>
+                    <th style="width:80px;">USD 价</th>
+                    <th style="width:140px;">适配车型</th>
+                  </tr>
+                </thead>
+                <tbody id="importPreviewTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <details id="importSkippedDetails" class="import-skipped-box" style="margin-top:12px;">
+            <summary id="importSkippedSummary">🚫 查看已自动拦截的杂牌/非自有品牌明细</summary>
+            <ul id="importSkippedList" class="import-skipped-list"></ul>
+          </details>
+        </div>
+      </div>
+      <div class="drawer-header" style="border-top:1px solid var(--border);border-bottom:0;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn-subtle" id="importCancelBtn">取消</button>
+        <button type="button" class="btn-publish" id="importCommitBtn" disabled>✅ 确认导入到产品库</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend Admin Login Modal -->
+  <div class="login-backdrop" id="loginModal" aria-hidden="true">
+    <form class="login-box" id="loginForm">
+      <div class="sb-logos" style="justify-content:center;margin-bottom:14px;">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA" class="sb-logo-img" />
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN" class="sb-logo-img sb-logo-mtk" />
+      </div>
+      <h2>管理员安全登录</h2>
+      <p class="login-hint">已连接到 Python 持久化后端，登录后可保存修改与上传图片。<br/>默认账号：<code>admin</code> &nbsp; 密码：<code>ataka2026</code></p>
+      <div class="field">
+        <label for="loginUser">管理员账号</label>
+        <input type="text" id="loginUser" value="admin" required />
+      </div>
+      <div class="field">
+        <label for="loginPass">密码</label>
+        <input type="password" id="loginPass" value="ataka2026" required />
+      </div>
+      <p class="login-err" id="loginErr" hidden></p>
+      <button type="submit" class="btn-publish" style="width:100%;">登录 CMS 后台</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="cms-data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products Catalog — ATAKA RACING × MUTAKIN Official Storefront</title>
+  <meta name="description" content="Browse ATAKA RACING and MUTAKIN Genuine Parts by motorcycle model, parts category, and price range." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="products.css" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body class="catalog-page">
+  <!-- Same Apple-Style Frosted Glass Header -->
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-accent-bar"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
+        <span class="nav-logo-divider">×</span>
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="index.html" data-i18n="nav_home">HOME</a>
+        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
+        <a href="products.html" class="nav-active" data-i18n="nav_products">PRODUCTS</a>
+        <a href="racing.html" data-i18n="nav_racing">RACING</a>
+        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
+        <a href="support.html#stores" data-i18n="nav_stores">STORES</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="my">MY</button>
+          <button class="lang-btn" data-lang="th">TH</button>
+        </div>
+        <select id="regionSelect" class="region-select" aria-label="Country and Currency">
+          <option value="MY">🇲🇾 MYR (RM)</option>
+          <option value="TH">🇹🇭 THB (฿)</option>
+          <option value="ID">🇮🇩 IDR (Rp)</option>
+          <option value="PH">🇵🇭 PHP (₱)</option>
+          <option value="GLOBAL" selected>🌐 USD ($)</option>
+        </select>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact Catalog Hero Strip -->
+  <section class="shop-banner">
+    <div class="container shop-banner-inner">
+      <div>
+        <div class="shop-breadcrumb">
+          <a href="index.html" data-i18n="nav_home">HOME</a>
+          <span>/</span>
+          <span data-i18n="nav_products">PRODUCTS</span>
+        </div>
+        <h1 class="shop-h1" data-i18n="shop_title">PERFORMANCE PARTS CATALOG</h1>
+      </div>
+      <p class="shop-banner-sub" data-i18n="shop_sub">
+        Filter genuine ATAKA RACING &amp; MUTAKIN components by motorcycle model, parts category, and price range.
+      </p>
+    </div>
+  </section>
+
+  <!-- E-Commerce 2-Column Layout: Left Faceted Sidebar + Right 4x6 Product Grid -->
+  <main class="shop-shell">
+    <div class="container shop-layout">
+      <!-- Mobile Filter Toggle -->
+      <button class="mobile-filter-toggle" id="mobileFilterToggle">
+        <span>☰</span>
+        <span data-i18n="btn_filters">Filters &amp; Bike Model</span>
+      </button>
+
+      <!-- Left E-Commerce Sidebar -->
+      <aside class="shop-sidebar" id="shopSidebar" aria-label="Product Filters">
+        <div class="sidebar-top-row">
+          <strong data-i18n="sidebar_title">FILTER PARTS</strong>
+          <button class="clear-all-link" id="sidebarClearBtn" data-i18n="clear_all">Reset All</button>
+        </div>
+
+        <!-- 1. Brand Filter -->
+        <div class="filter-group">
+          <h3 class="fg-title" data-i18n="fg_brand">BRAND</h3>
+          <div class="brand-radio-list" id="brandFilterList">
+            <button class="brand-pill-opt active" data-brand="ALL">
+              <span data-i18n="tab_all">All Brands</span>
+              <em id="cntBrandAll">28</em>
+            </button>
+            <button class="brand-pill-opt opt-ataka" data-brand="ATAKA">
+              <span>ATAKA RACING</span>
+              <em id="cntBrandAtaka">16</em>
+            </button>
+            <button class="brand-pill-opt opt-mutakin" data-brand="MUTAKIN">
+              <span>MUTAKIN</span>
+              <em id="cntBrandMutakin">12</em>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Motorcycle Model Filter (Yamaha + Honda with real mini logos) -->
+        <div class="filter-group">
+          <h3 class="fg-title" data-i18n="fg_model">MOTORCYCLE MODEL</h3>
+
+          <div class="make-subhead">
+            <img src="assets/official/bike-logos/yamaha-logo.png" alt="Yamaha" />
+          </div>
+          <div class="check-list" id="modelFilterList">
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="exciter" />
+              <span>Exciter 150 / 155 (Y15ZR / Sniper)</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="spark" />
+              <span>Spark 135 / LC135 / X-1R</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="nmax" />
+              <span>NMAX 155 / Aerox 155 (NVX)</span>
+            </label>
+
+            <div class="make-subhead" style="margin-top:10px;">
+              <img src="assets/official/bike-logos/honda-logo.png" alt="Honda" />
+            </div>
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="click" />
+              <span>Click 125–160 / Vario</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="pcx" />
+              <span>PCX 150/160 / ADV 150/160</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="sonic" />
+              <span>RS150 / Sonic 150 / CBR150</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="model" value="wave" />
+              <span>Wave 110/125i / Giorno / Beat</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Parts Category Filter -->
+        <div class="filter-group">
+          <h3 class="fg-title" data-i18n="fg_category">PARTS CATEGORY</h3>
+          <div class="check-list" id="catFilterList">
+            <label class="chk-row">
+              <input type="checkbox" name="category" value="engine" />
+              <span data-i18n="cat_engine">Engine &amp; 4V Heads</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="category" value="wheels" />
+              <span data-i18n="cat_wheels">Sport Rims</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="category" value="suspension" />
+              <span data-i18n="cat_suspension">Suspension &amp; Forks</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="category" value="brakes" />
+              <span data-i18n="cat_brakes">Brakes &amp; Chassis</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="category" value="cooling" />
+              <span data-i18n="cat_cooling">Cooling &amp; CDI</span>
+            </label>
+            <label class="chk-row">
+              <input type="checkbox" name="category" value="gear" />
+              <span data-i18n="cat_gear">Touring &amp; Gear</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Price Range Filter -->
+        <div class="filter-group">
+          <h3 class="fg-title" id="fgPriceTitle" data-i18n="fg_price">PRICE RANGE (USD)</h3>
+          <div class="price-presets" id="pricePresets">
+            <button class="price-chip active" data-min="" data-max="" data-i18n="price_all">All Prices</button>
+            <button class="price-chip" data-min="0" data-max="45">Under $45</button>
+            <button class="price-chip" data-min="45" data-max="90">$45 – $90</button>
+            <button class="price-chip" data-min="90" data-max="140">$90 – $140</button>
+            <button class="price-chip" data-min="140" data-max="">$140+</button>
+          </div>
+          <div class="price-inputs-row">
+            <input type="number" id="priceMin" min="0" placeholder="Min" />
+            <span>—</span>
+            <input type="number" id="priceMax" min="0" placeholder="Max" />
+            <button class="price-apply-btn" id="priceApplyBtn" data-i18n="btn_go">OK</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right / Center Product Area -->
+      <section class="shop-main">
+        <!-- Search & Sort Toolbar -->
+        <div class="shop-toolbar">
+          <div class="shop-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="shopSearch" placeholder="Search Superhead, 511 Rim, Radiator, CDI, NMAX..." data-i18n-placeholder="search_ph" />
+          </div>
+
+          <div class="shop-toolbar-right">
+            <span class="shop-result-meta" id="resultMeta">Showing 1–24 of 28 products</span>
+            <select id="shopSort" class="shop-sort-select" aria-label="Sort products">
+              <option value="featured" data-i18n="sort_featured">Featured</option>
+              <option value="price_asc" data-i18n="sort_asc">Price: Low to High</option>
+              <option value="price_desc" data-i18n="sort_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div class="active-chips" id="activeChips" hidden></div>
+
+        <!-- 4-Column Product Grid (24 items per page) -->
+        <div class="shop-grid" id="shopGrid" aria-live="polite"></div>
+
+        <!-- Empty State -->
+        <div class="empty-catalog" id="shopEmpty" hidden>
+          <p data-i18n="empty_msg">No matching products found for your current filters.</p>
+          <button class="btn-moto btn-black-solid" id="shopEmptyReset" data-i18n="clear_all">Reset All Filters</button>
+        </div>
+
+        <!-- Pagination Bar (24 items / page) -->
+        <nav class="pagination-bar" id="paginationBar" aria-label="Catalog pagination"></nav>
+      </section>
+    </div>
+  </main>
+
+  <!-- Compact Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
+      <div class="footer-admin-row">
+        <a href="index.html" class="admin-entry-link" data-i18n="back_home">← Back to Brand Home</a>
+        <span style="opacity:.4;">|</span>
+        <a href="admin.html" class="admin-entry-link">CMS 管理后台 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
+    <a href="products.html" class="mb-item active"><span class="mb-ico">📦</span><span data-i18n="nav_products">PRODUCTS</span></a>
+    <a href="index.html#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="nav_finder">BIKES</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-i18n="nav_racing">RACING</span></a>
+    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+  </nav>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop" id="productModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <div class="modal-main-wrap"><img id="modalMainImg" src="" alt="" /></div>
+          <div class="modal-thumbs" id="modalThumbs"></div>
+        </div>
+        <div class="modal-body">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-price-big" id="modalPrice"></p>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-sec">
+            <h4 data-i18n="modal_specs">TECHNICAL SPECIFICATIONS</h4>
+            <div class="modal-specs-grid" id="modalSpecs"></div>
+          </div>
+
+          <div class="modal-sec">
+            <h4 data-i18n="modal_fitment">COMPATIBLE PLATFORMS</h4>
+            <div class="modal-fit-tags" id="modalFitment"></div>
+          </div>
+
+          <div class="modal-actions">
+            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-black-solid" id="modalBuyTk" data-i18n="buy_tk">BUY ON TIKTOK SHOP</a>
+            <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-red" id="modalBuySp" data-i18n="buy_sp">SHOPEE OFFICIAL</a>
+            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-outline-dark" id="modalAskWa" data-i18n="ask_wa">WHATSAPP</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="cms-data.js"></script>
+  <script src="products.js"></script>
+</body>
+</html>

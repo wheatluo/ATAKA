@@ -1,0 +1,779 @@
+/* ==========================================================================
+   ATAKA RACING × MUTAKIN — Dedicated E-Commerce Catalog Logic (products.js)
+   Left Faceted Filters (Brand, Bike Model, Category, Price) + 4/Row + 24/Page
+   ========================================================================== */
+
+const PAGE_SIZE = 24;
+
+const SHOP_I18N = {
+  en: {
+    nav_home: "HOME",
+    nav_categories: "CATEGORIES",
+    nav_finder: "FINDER",
+    nav_products: "PRODUCTS",
+    nav_racing: "RACING",
+    nav_support: "SUPPORT",
+    nav_expo: "MOTO SHOW",
+    nav_stores: "STORES",
+    shop_title: "PERFORMANCE PARTS CATALOG",
+    shop_sub: "Filter genuine ATAKA RACING & MUTAKIN components by motorcycle model, parts category, and price range.",
+    btn_filters: "Filters & Bike Model",
+    sidebar_title: "FILTER PARTS",
+    clear_all: "Reset All",
+    fg_brand: "BRAND",
+    fg_model: "MOTORCYCLE MODEL",
+    fg_category: "PARTS CATEGORY",
+    fg_price: "PRICE RANGE (USD)",
+    tab_all: "All Brands",
+    cat_engine: "Engine & 4V Heads",
+    cat_wheels: "Sport Rims",
+    cat_suspension: "Suspension & Forks",
+    cat_brakes: "Brakes & Chassis",
+    cat_cooling: "Cooling & CDI",
+    cat_gear: "Touring & Gear",
+    price_all: "All Prices",
+    price_u45: "Under $45",
+    price_140p: "$140+",
+    btn_go: "OK",
+    search_ph: "Search Superhead, 511 Rim, Radiator, CDI, NMAX...",
+    sort_featured: "Sort: Featured",
+    sort_asc: "Price: Low to High",
+    sort_desc: "Price: High to Low",
+    empty_msg: "No matching products found for your current filters.",
+    view_specs: "DETAILS →",
+    modal_specs: "TECHNICAL SPECIFICATIONS",
+    modal_fitment: "COMPATIBLE PLATFORMS",
+    buy_tk: "BUY ON TIKTOK SHOP",
+    buy_sp: "SHOPEE OFFICIAL",
+    ask_wa: "WHATSAPP",
+    footer_rights: "All rights reserved.",
+    back_home: "← Back to Brand Home",
+    prev_page: "← Prev",
+    next_page: "Next →",
+    meta_fmt: (s, e, tot) => (tot ? `Showing ${s}–${e} of ${tot} products` : "0 products found")
+  },
+  zh: {
+    nav_home: "首页",
+    nav_categories: "产品分类",
+    nav_finder: "车型匹配",
+    nav_products: "产品中心",
+    nav_racing: "赛事摩展",
+    nav_support: "防伪支持",
+    nav_expo: "摩展大片",
+    nav_stores: "官方店铺",
+    shop_title: "全系性能改装产品中心",
+    shop_sub: "支持按摩托车型号、配件大类、品牌及价格区间快速筛选 ATAKA RACING 与 MUTAKIN 正品改件。",
+    btn_filters: "筛选车型与配件",
+    sidebar_title: "筛选条件",
+    clear_all: "重置全部",
+    fg_brand: "品牌筛选",
+    fg_model: "摩托车型号",
+    fg_category: "配件大类",
+    fg_price: "价格区间 (USD)",
+    tab_all: "全部品牌",
+    cat_engine: "引擎与四气门缸头",
+    cat_wheels: "CNC 运动轮毂",
+    cat_suspension: "前后减震系统",
+    cat_brakes: "刹车与底盘平叉",
+    cat_cooling: "散热与 CDI 电控",
+    cat_gear: "尾箱与骑行装备",
+    price_all: "全部价格",
+    price_u45: "$45 以下",
+    price_140p: "$140 以上",
+    btn_go: "确定",
+    search_ph: "搜索大缸头、511轮毂、双排水箱、CDI、NMAX...",
+    sort_featured: "默认推荐",
+    sort_asc: "价格：从低到高",
+    sort_desc: "价格：从高到低",
+    empty_msg: "当前筛选条件下暂无匹配商品，请尝试放宽筛选。",
+    view_specs: "查看详情 →",
+    modal_specs: "核心技术参数",
+    modal_fitment: "适配摩托车车型",
+    buy_tk: "前往 TIKTOK SHOP",
+    buy_sp: "SHOPEE 官方店",
+    ask_wa: "WHATSAPP 咨询",
+    footer_rights: "保留所有权利。",
+    back_home: "← 返回品牌首页",
+    prev_page: "← 上一页",
+    next_page: "下一页 →",
+    meta_fmt: (s, e, tot) => (tot ? `显示第 ${s}–${e} 款，共 ${tot} 款产品` : "共找到 0 款产品")
+  },
+  id: {
+    nav_home: "BERANDA",
+    nav_categories: "KATEGORI",
+    nav_finder: "MOTOR",
+    nav_products: "PRODUK",
+    nav_racing: "BALAP",
+    nav_support: "BANTUAN",
+    nav_expo: "PAMERAN",
+    nav_stores: "TOKO",
+    shop_title: "KATALOG SUKU CADANG PERFORMA",
+    shop_sub: "Saring suku cadang asli ATAKA RACING & MUTAKIN berdasarkan model motor, kategori & harga.",
+    btn_filters: "Filter & Model Motor",
+    sidebar_title: "FILTER PRODUK",
+    clear_all: "Reset Semua",
+    fg_brand: "MEREK",
+    fg_model: "MODEL MOTOR",
+    fg_category: "KATEGORI PART",
+    fg_price: "RENTANG HARGA (USD)",
+    tab_all: "Semua Merek",
+    cat_engine: "Mesin & Head 4V",
+    cat_wheels: "Velg Sport CNC",
+    cat_suspension: "Suspensi & Sok",
+    cat_brakes: "Rem & Sasis",
+    cat_cooling: "Radiator & CDI",
+    cat_gear: "Touring & Gear",
+    price_all: "Semua Harga",
+    price_u45: "Di bawah $45",
+    price_140p: "$140+",
+    btn_go: "OK",
+    search_ph: "Cari Superhead, Velg 511, Radiator, CDI, NMAX...",
+    sort_featured: "Urutkan: Unggulan",
+    sort_asc: "Harga: Termurah",
+    sort_desc: "Harga: Termahal",
+    empty_msg: "Tidak ada produk yang cocok dengan filter ini.",
+    view_specs: "DETAIL →",
+    modal_specs: "SPESIFIKASI TEKNIS",
+    modal_fitment: "MODEL MOTOR COCOK",
+    buy_tk: "BELI DI TIKTOK SHOP",
+    buy_sp: "SHOPEE RESMI",
+    ask_wa: "WHATSAPP",
+    footer_rights: "Hak cipta dilindungi.",
+    back_home: "← Kembali ke Beranda",
+    prev_page: "← Sebelumnya",
+    next_page: "Berikutnya →",
+    meta_fmt: (s, e, tot) => (tot ? `Menampilkan ${s}–${e} dari ${tot} produk` : "0 produk ditemukan")
+  },
+  my: {
+    nav_home: "UTAMA",
+    nav_categories: "KATEGORI",
+    nav_finder: "MODEL",
+    nav_products: "PRODUK",
+    nav_racing: "LUMBA",
+    nav_support: "SOKONGAN",
+    nav_expo: "EKSPO MOTO",
+    nav_stores: "KEDAI",
+    shop_title: "KATALOG ALAT GANTI PRESTASI",
+    shop_sub: "Tapis alat ganti tulen ATAKA RACING & MUTAKIN mengikut model motosikal, kategori & harga.",
+    btn_filters: "Penapis & Model",
+    sidebar_title: "PENAPIS PRODUK",
+    clear_all: "Tetap Semula",
+    fg_brand: "JENAMA",
+    fg_model: "MODEL MOTOSIKAL",
+    fg_category: "KATEGORI ALAT GANTI",
+    fg_price: "JULAT HARGA (USD)",
+    tab_all: "Semua Jenama",
+    cat_engine: "Enjin & Superhead 4V",
+    cat_wheels: "Sport Rim CNC",
+    cat_suspension: "Suspensi & Fork",
+    cat_brakes: "Brek & Casis",
+    cat_cooling: "Radiator & CDI",
+    cat_gear: "Touring & Pakaian",
+    price_all: "Semua Harga",
+    price_u45: "Bawah $45",
+    price_140p: "$140+",
+    btn_go: "OK",
+    search_ph: "Cari Superhead, Rim 511, Radiator, CDI, Y15ZR...",
+    sort_featured: "Susun: Pilihan",
+    sort_asc: "Harga: Rendah ke Tinggi",
+    sort_desc: "Harga: Tinggi ke Rendah",
+    empty_msg: "Tiada produk sepadan dengan penapis semasa.",
+    view_specs: "BUTIRAN →",
+    modal_specs: "SPESIFIKASI TEKNIKAL",
+    modal_fitment: "MODEL MOTOSIKAL SERASI",
+    buy_tk: "BELI DI TIKTOK SHOP",
+    buy_sp: "SHOPEE RASMI",
+    ask_wa: "WHATSAPP",
+    footer_rights: "Hak cipta terpelihara.",
+    back_home: "← Kembali ke Utama",
+    prev_page: "← Sebelum",
+    next_page: "Seterusnya →",
+    meta_fmt: (s, e, tot) => (tot ? `Memaparkan ${s}–${e} daripada ${tot} produk` : "0 produk ditemui")
+  },
+  th: {
+    nav_home: "หน้าแรก",
+    nav_categories: "หมวดหมู่",
+    nav_finder: "รุ่นรถ",
+    nav_products: "สินค้า",
+    nav_racing: "สนามแข่ง",
+    nav_support: "ช่วยเหลือ",
+    nav_expo: "งานมอเตอร์โชว์",
+    nav_stores: "ร้านค้า",
+    shop_title: "แคตตาล็อกอะไหล่แต่งสมรรถนะสูง",
+    shop_sub: "กรองสินค้าแท้ ATAKA RACING & MUTAKIN ตามรุ่นรถจักรยานยนต์ หมวดหมู่อะไหล่ และช่วงราคา",
+    btn_filters: "ตัวกรอง & รุ่นรถ",
+    sidebar_title: "ตัวกรองสินค้า",
+    clear_all: "ล้างทั้งหมด",
+    fg_brand: "แบรนด์",
+    fg_model: "รุ่นรถจักรยานยนต์",
+    fg_category: "หมวดหมู่อะไหล่",
+    fg_price: "ช่วงราคา (USD)",
+    tab_all: "ทุกแบรนด์",
+    cat_engine: "เครื่องยนต์ & ฝาสูบ 4V",
+    cat_wheels: "ล้อแม็กสปอร์ต CNC",
+    cat_suspension: "โช้คอัพหน้า-หลัง",
+    cat_brakes: "เบรก & ช่วงล่าง",
+    cat_cooling: "หม้อน้ำ & กล่องไฟ CDI",
+    cat_gear: "กล่องท้าย & อุปกรณ์ขี่",
+    price_all: "ทุกราคา",
+    price_u45: "ต่ำกว่า $45",
+    price_140p: "$140 ขึ้นไป",
+    btn_go: "ตกลง",
+    search_ph: "ค้นหา ฝาสูบ 4V, ล้อ 511, หม้อน้ำ, CDI, NMAX...",
+    sort_featured: "เรียงตาม: แนะนำ",
+    sort_asc: "ราคา: ต่ำไปสูง",
+    sort_desc: "ราคา: สูงไปต่ำ",
+    empty_msg: "ไม่พบสินค้าที่ตรงกับตัวกรองของคุณ",
+    view_specs: "ดูสเปก →",
+    modal_specs: "ข้อมูลทางเทคนิค",
+    modal_fitment: "รุ่นรถที่รองรับ",
+    buy_tk: "ซื้อที่ TIKTOK SHOP",
+    buy_sp: "SHOPEE ทางการ",
+    ask_wa: "WHATSAPP",
+    footer_rights: "สงวนลิขสิทธิ์",
+    back_home: "← กลับหน้าแรก",
+    prev_page: "← ก่อนหน้า",
+    next_page: "ถัดไป →",
+    meta_fmt: (s, e, tot) => (tot ? `แสดง ${s}–${e} จากทั้งหมด ${tot} รายการ` : "ไม่พบสินค้า")
+  }
+};
+
+let CMS = window.loadCMSDataSync();
+
+const state = {
+  lang: "en",
+  region: "GLOBAL",
+  brand: "ALL",
+  models: new Set(),
+  categories: new Set(),
+  minPrice: null,
+  maxPrice: null,
+  search: "",
+  sort: "featured",
+  page: 1
+};
+
+const el = {
+  mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+  mainNav: document.getElementById("mainNav"),
+  regionSelect: document.getElementById("regionSelect"),
+  fgPriceTitle: document.getElementById("fgPriceTitle"),
+  mobileFilterToggle: document.getElementById("mobileFilterToggle"),
+  shopSidebar: document.getElementById("shopSidebar"),
+  sidebarClearBtn: document.getElementById("sidebarClearBtn"),
+  brandOpts: document.querySelectorAll(".brand-pill-opt"),
+  modelChecks: document.querySelectorAll('input[name="model"]'),
+  catChecks: document.querySelectorAll('input[name="category"]'),
+  pricePresets: document.querySelectorAll(".price-chip"),
+  priceMin: document.getElementById("priceMin"),
+  priceMax: document.getElementById("priceMax"),
+  priceApplyBtn: document.getElementById("priceApplyBtn"),
+  shopSearch: document.getElementById("shopSearch"),
+  shopSort: document.getElementById("shopSort"),
+  resultMeta: document.getElementById("resultMeta"),
+  activeChips: document.getElementById("activeChips"),
+  shopGrid: document.getElementById("shopGrid"),
+  shopEmpty: document.getElementById("shopEmpty"),
+  shopEmptyReset: document.getElementById("shopEmptyReset"),
+  paginationBar: document.getElementById("paginationBar"),
+  modal: document.getElementById("productModal"),
+  modalCloseBtn: document.getElementById("modalCloseBtn"),
+  modalMainImg: document.getElementById("modalMainImg"),
+  modalThumbs: document.getElementById("modalThumbs"),
+  modalBadges: document.getElementById("modalBadges"),
+  modalTitle: document.getElementById("modalTitle"),
+  modalPrice: document.getElementById("modalPrice"),
+  modalDesc: document.getElementById("modalDesc"),
+  modalSpecs: document.getElementById("modalSpecs"),
+  modalFitment: document.getElementById("modalFitment"),
+  modalBuyTk: document.getElementById("modalBuyTk"),
+  modalBuySp: document.getElementById("modalBuySp"),
+  modalAskWa: document.getElementById("modalAskWa")
+};
+
+function t(k) {
+  return (SHOP_I18N[state.lang] && SHOP_I18N[state.lang][k]) || SHOP_I18N.en[k] || k;
+}
+
+function getCatLabel(cat) {
+  const m = {
+    engine: "cat_engine",
+    wheels: "cat_wheels",
+    suspension: "cat_suspension",
+    brakes: "cat_brakes",
+    cooling: "cat_cooling",
+    gear: "cat_gear"
+  };
+  return t(m[cat] || cat);
+}
+
+function updateBrandCounts() {
+  const pub = (CMS.products || []).filter((p) => p.published !== false);
+  document.getElementById("cntBrandAll").textContent = pub.length;
+  document.getElementById("cntBrandAtaka").textContent = pub.filter((p) => p.brand === "ATAKA").length;
+  document.getElementById("cntBrandMutakin").textContent = pub.filter((p) => p.brand === "MUTAKIN" || p.isCollab).length;
+}
+
+function getCurrentRegionCfg() {
+  return window.getRegionConfig(CMS, state.region);
+}
+
+function updatePriceFilterLabels() {
+  const cfg = getCurrentRegionCfg();
+  const baseLabel = t("fg_price").replace(/\s*\([^)]*\)/, "");
+  if (el.fgPriceTitle) {
+    el.fgPriceTitle.textContent = `${baseLabel} (${cfg.currency})`;
+  }
+  el.priceMin.placeholder = `Min ${cfg.symbol.trim()}`;
+  el.priceMax.placeholder = `Max ${cfg.symbol.trim()}`;
+
+  const fmt = (usd) => window.formatLocalPrice(usd, cfg);
+  el.pricePresets.forEach((btn) => {
+    const mn = btn.dataset.min;
+    const mx = btn.dataset.max;
+    if (mn === "" && mx === "") {
+      btn.textContent = t("price_all");
+    } else if (mn === "0" && mx === "45") {
+      btn.textContent = state.lang === "zh" ? `${fmt(45)} 以下` : `< ${fmt(45)}`;
+    } else if (mn === "45" && mx === "90") {
+      btn.textContent = `${fmt(45)} – ${fmt(90)}`;
+    } else if (mn === "90" && mx === "140") {
+      btn.textContent = `${fmt(90)} – ${fmt(140)}`;
+    } else if (mn === "140" && mx === "") {
+      btn.textContent = state.lang === "zh" ? `${fmt(140)} 以上` : `${fmt(140)}+`;
+    }
+  });
+}
+
+function getFilteredProducts() {
+  const q = state.search.trim().toLowerCase();
+  const cfg = getCurrentRegionCfg();
+  let list = (CMS.products || []).filter((p) => p.published !== false);
+
+  list = list.filter((p) => {
+    if (state.brand !== "ALL") {
+      if (state.brand === "ATAKA" && p.brand !== "ATAKA") return false;
+      if (state.brand === "MUTAKIN" && p.brand !== "MUTAKIN" && !p.isCollab) return false;
+    }
+    if (state.models.size > 0) {
+      const pModels = p.models || [];
+      if (!Array.from(state.models).some((m) => pModels.includes(m))) return false;
+    }
+    if (state.categories.size > 0 && !state.categories.has(p.category)) return false;
+
+    const price = Number(p.price || 0);
+    if (state.minPrice !== null && price < state.minPrice) return false;
+    if (state.maxPrice !== null && price > state.maxPrice) return false;
+
+    if (q) {
+      const hay = [
+        p.id,
+        p.brand,
+        p.badge,
+        p.name?.en,
+        p.name?.zh,
+        (p.fitment || []).join(" "),
+        Object.values(p.specs || {}).join(" ")
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === "price_asc") {
+    list = [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+  } else if (state.sort === "price_desc") {
+    list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+  }
+
+  return list;
+}
+
+function renderActiveChips() {
+  const chips = [];
+  if (state.brand !== "ALL") {
+    chips.push({ label: state.brand, clear: () => { state.brand = "ALL"; } });
+  }
+  state.models.forEach((m) => {
+    chips.push({ label: m.toUpperCase(), clear: () => { state.models.delete(m); } });
+  });
+  state.categories.forEach((c) => {
+    chips.push({ label: getCatLabel(c), clear: () => { state.categories.delete(c); } });
+  });
+  if (state.minPrice !== null || state.maxPrice !== null) {
+    const cfg = getCurrentRegionCfg();
+    const minLbl = state.minPrice !== null ? window.formatLocalPrice(state.minPrice, cfg) : `${cfg.symbol}0`;
+    const maxLbl = state.maxPrice !== null ? window.formatLocalPrice(state.maxPrice, cfg) : "∞";
+    const lbl = `${minLbl} – ${maxLbl}`;
+    chips.push({
+      label: lbl,
+      clear: () => {
+        state.minPrice = null;
+        state.maxPrice = null;
+        el.priceMin.value = "";
+        el.priceMax.value = "";
+      }
+    });
+  }
+
+  if (!chips.length) {
+    el.activeChips.hidden = true;
+    el.activeChips.innerHTML = "";
+    return;
+  }
+
+  el.activeChips.hidden = false;
+  el.activeChips.innerHTML = chips
+    .map((c, i) => `<span class="achip">${c.label} <button data-chip-idx="${i}" aria-label="Remove">×</button></span>`)
+    .join("");
+
+  el.activeChips.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      chips[Number(btn.dataset.chipIdx)].clear();
+      state.page = 1;
+      syncSidebarUI();
+      renderCatalog();
+    });
+  });
+}
+
+function renderPagination(totalItems) {
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  if (state.page > totalPages) state.page = totalPages;
+
+  if (totalPages <= 1) {
+    el.paginationBar.innerHTML = "";
+    return;
+  }
+
+  let html = `<button class="page-btn" data-p="${state.page - 1}" ${state.page <= 1 ? "disabled" : ""}>${t("prev_page")}</button>`;
+  for (let p = 1; p <= totalPages; p++) {
+    html += `<button class="page-btn ${p === state.page ? "active" : ""}" data-p="${p}">${p}</button>`;
+  }
+  html += `<button class="page-btn" data-p="${state.page + 1}" ${state.page >= totalPages ? "disabled" : ""}>${t("next_page")}</button>`;
+  el.paginationBar.innerHTML = html;
+}
+
+function renderCatalog() {
+  const all = getFilteredProducts();
+  const total = all.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (state.page > totalPages) state.page = 1;
+
+  const startIdx = (state.page - 1) * PAGE_SIZE;
+  const pageItems = all.slice(startIdx, startIdx + PAGE_SIZE);
+
+  const fmt = SHOP_I18N[state.lang]?.meta_fmt || SHOP_I18N.en.meta_fmt;
+  el.resultMeta.textContent = fmt(total ? startIdx + 1 : 0, Math.min(startIdx + PAGE_SIZE, total), total);
+
+  renderActiveChips();
+  renderPagination(total);
+
+  if (!pageItems.length) {
+    el.shopGrid.innerHTML = "";
+    el.shopEmpty.hidden = false;
+    return;
+  }
+
+  el.shopEmpty.hidden = true;
+  const regionCfg = getCurrentRegionCfg();
+  el.shopGrid.innerHTML = pageItems
+    .map((p) => {
+      const title = (p.name && (p.name[state.lang] || p.name.en)) || p.id;
+      const bCls = p.isCollab ? "collab" : p.brand === "MUTAKIN" ? "mutakin" : "ataka";
+      const bLbl = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
+      const fits = (p.fitment || [])
+        .slice(0, 2)
+        .map((f) => `<span class="fit-tag">${f}</span>`)
+        .join("");
+      const priceText = p.price ? window.formatPriceRange(p.price, regionCfg, p) : "";
+
+      return `
+        <article class="product-card ${p.brand === "MUTAKIN" ? "is-mutakin" : ""}" data-pid="${p.id}" tabindex="0" role="button">
+          <div class="p-thumb ${p.isPoster ? "is-poster" : ""}">
+            <span class="p-brand ${bCls}">${bLbl}</span>
+            <img src="${p.img}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${p.fallback || "assets/ataka-engine.jpg"}';" />
+            <span class="p-badge">${p.badge || ""}</span>
+          </div>
+          <div class="p-info">
+            <span class="p-cat">${getCatLabel(p.category)}</span>
+            <h3 class="p-name">${title}</h3>
+            <div class="p-fits">${fits}</div>
+            <div class="p-price-row">
+              <strong class="p-price-val">${priceText}</strong>
+              <span class="p-view-lbl">${t("view_specs")}</span>
+            </div>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+function syncSidebarUI() {
+  el.brandOpts.forEach((b) => b.classList.toggle("active", b.dataset.brand === state.brand));
+  el.modelChecks.forEach((c) => { c.checked = state.models.has(c.value); });
+  el.catChecks.forEach((c) => { c.checked = state.categories.has(c.value); });
+  el.pricePresets.forEach((btn) => {
+    const mn = btn.dataset.min === "" ? null : Number(btn.dataset.min);
+    const mx = btn.dataset.max === "" ? null : Number(btn.dataset.max);
+    btn.classList.toggle("active", mn === state.minPrice && mx === state.maxPrice);
+  });
+}
+
+function resetAll() {
+  state.brand = "ALL";
+  state.models.clear();
+  state.categories.clear();
+  state.minPrice = null;
+  state.maxPrice = null;
+  state.search = "";
+  state.sort = "featured";
+  state.page = 1;
+  el.shopSearch.value = "";
+  el.shopSort.value = "featured";
+  el.priceMin.value = "";
+  el.priceMax.value = "";
+  syncSidebarUI();
+  renderCatalog();
+}
+
+function applyLanguage(lang) {
+  state.lang = SHOP_I18N[lang] ? lang : "en";
+  document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+  document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
+  document.querySelectorAll("[data-i18n]").forEach((n) => {
+    n.textContent = t(n.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => {
+    n.placeholder = t(n.dataset.i18nPlaceholder);
+  });
+  updatePriceFilterLabels();
+  renderCatalog();
+}
+
+function openProductModal(pid) {
+  const p = (CMS.products || []).find((x) => x.id === pid);
+  if (!p) return;
+
+  const title = (p.name && (p.name[state.lang] || p.name.en)) || p.id;
+  const desc = (p.desc && (p.desc[state.lang] || p.desc.en)) || "";
+  const bCls = p.isCollab ? "collab" : p.brand === "MUTAKIN" ? "mutakin" : "ataka";
+  const bLbl = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
+
+  el.modalMainImg.src = p.img;
+  el.modalMainImg.alt = title;
+  el.modalMainImg.onerror = function () {
+    this.onerror = null;
+    this.src = p.fallback || "assets/ataka-engine.jpg";
+  };
+
+  const gallery = p.gallery && p.gallery.length ? p.gallery : [p.img];
+  el.modalThumbs.innerHTML =
+    gallery.length > 1
+      ? gallery
+          .map((src, i) => `<button class="mthumb ${i === 0 ? "active" : ""}" data-src="${src}"><img src="${src}" alt="" /></button>`)
+          .join("")
+      : "";
+
+  el.modalBadges.innerHTML = `
+    <span class="p-brand ${bCls}" style="position:static;">${bLbl}</span>
+    <span class="fit-tag">${getCatLabel(p.category)}</span>
+    <span class="fit-tag">${p.badge || ""}</span>
+  `;
+  const regionCfg = getCurrentRegionCfg();
+  el.modalTitle.textContent = title;
+  el.modalPrice.textContent = p.price
+    ? `${window.formatLocalPrice(p.price, regionCfg, p)} ${regionCfg.currency}`
+    : "";
+  el.modalDesc.textContent = desc;
+
+  el.modalSpecs.innerHTML = Object.entries(p.specs || {})
+    .map(([k, v]) => `<div class="spec-item"><span>${k}</span><strong>${v}</strong></div>`)
+    .join("");
+  el.modalFitment.innerHTML = (p.fitment || []).map((f) => `<span class="fit-tag">${f}</span>`).join("");
+
+  const links = window.getRegionStoreLinks(CMS, state.region, p);
+  el.modalBuyTk.href = links.tiktokUrl;
+  el.modalBuySp.href = links.shopeeUrl;
+  el.modalAskWa.href = links.whatsappUrl;
+
+  el.modal.classList.add("open");
+  el.modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  el.modal.classList.remove("open");
+  el.modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+async function initShop() {
+  window.applyDeviceModeClass();
+  window.addEventListener("resize", window.applyDeviceModeClass);
+
+  // Parse optional URL params (?brand=ATAKA&cat=wheels&model=nmax&q=...)
+  const params = new URLSearchParams(location.search);
+  if (params.get("brand")) state.brand = params.get("brand").toUpperCase();
+  if (params.get("cat")) state.categories.add(params.get("cat"));
+  if (params.get("model")) state.models.add(params.get("model"));
+  if (params.get("q")) {
+    state.search = params.get("q");
+    el.shopSearch.value = state.search;
+  }
+
+  // Mobile nav & sidebar
+  el.mobileMenuBtn.addEventListener("click", () => {
+    const open = el.mainNav.classList.toggle("open");
+    el.mobileMenuBtn.setAttribute("aria-expanded", String(open));
+  });
+  el.mobileFilterToggle.addEventListener("click", () => {
+    el.shopSidebar.classList.toggle("open");
+  });
+
+  // Language switcher
+  document.querySelectorAll(".lang-btn").forEach((b) =>
+    b.addEventListener("click", () => {
+      window.setManualLang(b.dataset.lang);
+      applyLanguage(b.dataset.lang);
+    })
+  );
+
+  // Region / Currency manual switcher
+  if (el.regionSelect) {
+    el.regionSelect.addEventListener("change", (e) => {
+      state.region = window.setManualRegion(e.target.value);
+      const nextLang = window.getDefaultLangForRegion(state.region);
+      applyLanguage(nextLang);
+    });
+  }
+
+  // Brand filter
+  el.brandOpts.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.brand = btn.dataset.brand;
+      state.page = 1;
+      syncSidebarUI();
+      renderCatalog();
+    });
+  });
+
+  // Model checkboxes
+  el.modelChecks.forEach((cb) => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.models.add(cb.value);
+      else state.models.delete(cb.value);
+      state.page = 1;
+      renderCatalog();
+    });
+  });
+
+  // Category checkboxes
+  el.catChecks.forEach((cb) => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.categories.add(cb.value);
+      else state.categories.delete(cb.value);
+      state.page = 1;
+      renderCatalog();
+    });
+  });
+
+  // Price presets
+  el.pricePresets.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.minPrice = btn.dataset.min === "" ? null : Number(btn.dataset.min);
+      state.maxPrice = btn.dataset.max === "" ? null : Number(btn.dataset.max);
+      const cfg = getCurrentRegionCfg();
+      el.priceMin.value = state.minPrice !== null ? window.convertPrice(state.minPrice, cfg) : "";
+      el.priceMax.value = state.maxPrice !== null ? window.convertPrice(state.maxPrice, cfg) : "";
+      state.page = 1;
+      syncSidebarUI();
+      renderCatalog();
+    });
+  });
+
+  el.priceApplyBtn.addEventListener("click", () => {
+    const cfg = getCurrentRegionCfg();
+    const rate = Number(cfg.rate || 1);
+    state.minPrice = el.priceMin.value.trim() === "" ? null : Number(el.priceMin.value) / rate;
+    state.maxPrice = el.priceMax.value.trim() === "" ? null : Number(el.priceMax.value) / rate;
+    state.page = 1;
+    syncSidebarUI();
+    renderCatalog();
+  });
+
+  // Search & Sort
+  el.shopSearch.addEventListener("input", (e) => {
+    state.search = e.target.value;
+    state.page = 1;
+    renderCatalog();
+  });
+  el.shopSort.addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    state.page = 1;
+    renderCatalog();
+  });
+
+  el.sidebarClearBtn.addEventListener("click", resetAll);
+  el.shopEmptyReset.addEventListener("click", resetAll);
+
+  // Pagination
+  el.paginationBar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".page-btn");
+    if (!btn || btn.disabled) return;
+    state.page = Number(btn.dataset.p);
+    renderCatalog();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Product click -> Dedicated Product Detail Page (product.html?id=...)
+  el.shopGrid.addEventListener("click", (e) => {
+    const card = e.target.closest(".product-card");
+    if (card) location.href = `product.html?id=${encodeURIComponent(card.dataset.pid)}`;
+  });
+  el.shopGrid.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      const card = e.target.closest(".product-card");
+      if (card) {
+        e.preventDefault();
+        location.href = `product.html?id=${encodeURIComponent(card.dataset.pid)}`;
+      }
+    }
+  });
+
+  el.modalThumbs.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mthumb");
+    if (!btn) return;
+    el.modalThumbs.querySelectorAll(".mthumb").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    el.modalMainImg.src = btn.dataset.src;
+  });
+  el.modalCloseBtn.addEventListener("click", closeModal);
+  el.modal.addEventListener("click", (e) => { if (e.target === el.modal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === window.CMS_STORAGE_KEY) {
+      CMS = window.loadCMSDataSync();
+      updateBrandCounts();
+      renderCatalog();
+    }
+  });
+
+  syncSidebarUI();
+  updateBrandCounts();
+  applyLanguage("en");
+
+  // Fetch live backend API + IP region if online
+  CMS = await window.loadCMSDataAsync();
+  const regInfo = await window.detectRegionAsync(CMS);
+  state.region = regInfo.regionCode;
+  if (el.regionSelect) el.regionSelect.value = state.region;
+  updateBrandCounts();
+  const autoLang = window.resolveLangForRegion(regInfo.regionCode, regInfo.source);
+  applyLanguage(autoLang);
+}
+
+document.addEventListener("DOMContentLoaded", initShop);
