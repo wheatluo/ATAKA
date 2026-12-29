@@ -1271,12 +1271,53 @@ window.buildWhatsAppProductUrl = function (baseWaUrl, productName, badge) {
   return `${base}${sep}text=${encodeURIComponent(msg)}`;
 };
 
+window.initMobileNavExtras = function () {
+  const nav = document.getElementById("mainNav");
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const origSwitcher = document.querySelector(".header-right > .lang-switcher");
+  if (!nav || nav.dataset.mobileEnhanced === "1") return;
+  nav.dataset.mobileEnhanced = "1";
+
+  if (origSwitcher) {
+    const wrap = document.createElement("div");
+    wrap.className = "mobile-drawer-lang";
+    const clone = origSwitcher.cloneNode(true);
+    clone.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = origSwitcher.querySelector(`.lang-btn[data-lang="${btn.dataset.lang}"]`);
+        if (target) target.click();
+        nav.classList.remove("open");
+        if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+    wrap.appendChild(clone);
+    nav.appendChild(wrap);
+  }
+
+  nav.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", () => {
+      nav.classList.remove("open");
+      if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!nav.classList.contains("open")) return;
+    if (nav.contains(e.target) || (menuBtn && menuBtn.contains(e.target))) return;
+    nav.classList.remove("open");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+  });
+};
+
 window.applyDeviceModeClass = function () {
   const isTouchMobile =
     /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent || "") ||
     window.innerWidth <= 820;
   document.documentElement.classList.toggle("is-mobile-device", isTouchMobile);
   document.documentElement.classList.toggle("is-desktop-device", !isTouchMobile);
+  if (typeof window.initMobileNavExtras === "function") {
+    window.initMobileNavExtras();
+  }
   return isTouchMobile;
 };
 
