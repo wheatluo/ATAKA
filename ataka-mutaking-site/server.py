@@ -42,46 +42,29 @@ ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "ataka2026")
 ACTIVE_TOKENS = set()
 
-SUPPORTED_REGION_CODES = ("MY", "TH", "ID", "PH")
+ALL_REGION_CODES = ("TH", "PH", "ID", "BR", "VN", "CN", "GLOBAL", "MY")
 
 DEFAULT_REGIONS = {
-    "MY": {
-        "code": "MY",
-        "nameZh": "马来西亚",
-        "nameEn": "Malaysia",
-        "flag": "🇲🇾",
-        "currency": "MYR",
-        "symbol": "RM ",
-        "rate": 4.45,
-        "tiktokUrl": "https://www.tiktok.com/",
-        "shopeeUrl": "https://shopee.com.my/",
-        "lazadaUrl": "https://www.lazada.com.my/",
-        "whatsappUrl": "https://wa.me/",
-    },
     "TH": {
         "code": "TH",
         "nameZh": "泰国",
         "nameEn": "Thailand",
         "flag": "🇹🇭",
+        "defaultLang": "th",
+        "frontendEnabled": True,
         "currency": "THB",
         "symbol": "฿",
         "rate": 34.0,
+        "channelOrder": ["tiktok", "shopee", "lazada", "whatsapp"],
+        "channels": {
+            "tiktok": {"enabled": True, "url": "https://www.tiktok.com/"},
+            "shopee": {"enabled": True, "url": "https://shopee.co.th/"},
+            "lazada": {"enabled": True, "url": "https://www.lazada.co.th/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
         "tiktokUrl": "https://www.tiktok.com/",
         "shopeeUrl": "https://shopee.co.th/",
         "lazadaUrl": "https://www.lazada.co.th/",
-        "whatsappUrl": "https://wa.me/",
-    },
-    "ID": {
-        "code": "ID",
-        "nameZh": "印度尼西亚",
-        "nameEn": "Indonesia",
-        "flag": "🇮🇩",
-        "currency": "IDR",
-        "symbol": "Rp ",
-        "rate": 16000,
-        "tiktokUrl": "https://www.tiktok.com/",
-        "shopeeUrl": "https://shopee.co.id/",
-        "lazadaUrl": "https://www.lazada.co.id/",
         "whatsappUrl": "https://wa.me/",
     },
     "PH": {
@@ -89,25 +72,149 @@ DEFAULT_REGIONS = {
         "nameZh": "菲律宾",
         "nameEn": "Philippines",
         "flag": "🇵🇭",
+        "defaultLang": "en",
+        "frontendEnabled": True,
         "currency": "PHP",
         "symbol": "₱",
         "rate": 57.0,
+        "channelOrder": ["tiktok", "shopee", "lazada", "whatsapp"],
+        "channels": {
+            "tiktok": {"enabled": True, "url": "https://www.tiktok.com/"},
+            "shopee": {"enabled": True, "url": "https://shopee.ph/"},
+            "lazada": {"enabled": True, "url": "https://www.lazada.com.ph/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
         "tiktokUrl": "https://www.tiktok.com/",
         "shopeeUrl": "https://shopee.ph/",
         "lazadaUrl": "https://www.lazada.com.ph/",
         "whatsappUrl": "https://wa.me/",
     },
+    "ID": {
+        "code": "ID",
+        "nameZh": "印度尼西亚",
+        "nameEn": "Indonesia",
+        "flag": "🇮🇩",
+        "defaultLang": "id",
+        "frontendEnabled": True,
+        "currency": "IDR",
+        "symbol": "Rp ",
+        "rate": 16000,
+        "channelOrder": ["tiktok", "shopee", "lazada", "whatsapp"],
+        "channels": {
+            "tiktok": {"enabled": True, "url": "https://www.tiktok.com/"},
+            "shopee": {"enabled": True, "url": "https://shopee.co.id/"},
+            "lazada": {"enabled": True, "url": "https://www.lazada.co.id/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
+        "tiktokUrl": "https://www.tiktok.com/",
+        "shopeeUrl": "https://shopee.co.id/",
+        "lazadaUrl": "https://www.lazada.co.id/",
+        "whatsappUrl": "https://wa.me/",
+    },
+    "BR": {
+        "code": "BR",
+        "nameZh": "巴西",
+        "nameEn": "Brazil",
+        "flag": "🇧🇷",
+        "defaultLang": "pt",
+        "frontendEnabled": True,
+        "currency": "BRL",
+        "symbol": "R$ ",
+        "rate": 5.8,
+        "channelOrder": ["shopee", "aliexpress", "tiktok", "whatsapp"],
+        "channels": {
+            "shopee": {"enabled": True, "url": "https://shopee.com.br/"},
+            "aliexpress": {"enabled": True, "url": "https://www.aliexpress.com/"},
+            "tiktok": {"enabled": True, "url": "https://www.tiktok.com/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
+        "tiktokUrl": "https://www.tiktok.com/",
+        "shopeeUrl": "https://shopee.com.br/",
+        "aliexpressUrl": "https://www.aliexpress.com/",
+        "whatsappUrl": "https://wa.me/",
+    },
+    "VN": {
+        "code": "VN",
+        "nameZh": "越南",
+        "nameEn": "Vietnam",
+        "flag": "🇻🇳",
+        "defaultLang": "vi",
+        "frontendEnabled": True,
+        "currency": "VND",
+        "symbol": "₫",
+        "rate": 25400,
+        "channelOrder": ["tiktok", "shopee", "lazada", "whatsapp"],
+        "channels": {
+            "tiktok": {"enabled": True, "url": "https://www.tiktok.com/"},
+            "shopee": {"enabled": True, "url": "https://shopee.vn/"},
+            "lazada": {"enabled": True, "url": "https://www.lazada.vn/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
+        "tiktokUrl": "https://www.tiktok.com/",
+        "shopeeUrl": "https://shopee.vn/",
+        "lazadaUrl": "https://www.lazada.vn/",
+        "whatsappUrl": "https://wa.me/",
+    },
+    "CN": {
+        "code": "CN",
+        "nameZh": "中国大陆",
+        "nameEn": "Mainland China",
+        "flag": "🇨🇳",
+        "defaultLang": "zh",
+        "frontendEnabled": True,
+        "currency": "CNY",
+        "symbol": "¥",
+        "rate": 7.25,
+        "channelOrder": ["taobao", "pinduoduo", "douyin", "wechat"],
+        "channels": {
+            "taobao": {"enabled": True, "url": "https://www.taobao.com/"},
+            "pinduoduo": {"enabled": True, "url": "https://www.pinduoduo.com/"},
+            "douyin": {"enabled": True, "url": "https://www.douyin.com/"},
+            "wechat": {"enabled": True, "url": "https://weixin.qq.com/"},
+        },
+        "taobaoUrl": "https://www.taobao.com/",
+        "pinduoduoUrl": "https://www.pinduoduo.com/",
+        "douyinUrl": "https://www.douyin.com/",
+        "wechatUrl": "https://weixin.qq.com/",
+    },
     "GLOBAL": {
         "code": "GLOBAL",
-        "nameZh": "国际 / 其他国家",
+        "nameZh": "国际 / 其他地区",
         "nameEn": "International (USD)",
         "flag": "🌐",
+        "defaultLang": "en",
+        "frontendEnabled": True,
         "currency": "USD",
         "symbol": "$",
         "rate": 1.0,
+        "channelOrder": ["aliexpress", "whatsapp"],
+        "channels": {
+            "aliexpress": {"enabled": True, "url": "https://www.aliexpress.com/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
+        "aliexpressUrl": "https://www.aliexpress.com/",
+        "whatsappUrl": "https://wa.me/",
+    },
+    "MY": {
+        "code": "MY",
+        "nameZh": "马来西亚（代理预留）",
+        "nameEn": "Malaysia (Reserved)",
+        "flag": "🇲🇾",
+        "defaultLang": "my",
+        "frontendEnabled": False,
+        "currency": "MYR",
+        "symbol": "RM ",
+        "rate": 4.45,
+        "channelOrder": ["tiktok", "shopee", "lazada", "whatsapp"],
+        "channels": {
+            "tiktok": {"enabled": True, "url": "https://www.tiktok.com/"},
+            "shopee": {"enabled": True, "url": "https://shopee.com.my/"},
+            "lazada": {"enabled": True, "url": "https://www.lazada.com.my/"},
+            "whatsapp": {"enabled": True, "url": "https://wa.me/"},
+        },
         "tiktokUrl": "https://www.tiktok.com/",
-        "shopeeUrl": "https://shopee.com/",
-        "lazadaUrl": "https://www.lazada.com/",
+        "shopeeUrl": "https://shopee.com.my/",
+        "lazadaUrl": "https://www.lazada.com.my/",
         "whatsappUrl": "https://wa.me/",
     },
 }
@@ -137,13 +244,49 @@ def ensure_regions_in_db(db: dict) -> dict:
     saved_regions = settings.get("regions") if isinstance(settings.get("regions"), dict) else {}
     merged = {}
     for code, default_cfg in DEFAULT_REGIONS.items():
-        cfg = dict(default_cfg)
+        cfg = json.loads(json.dumps(default_cfg))
+        saved_cfg = saved_regions.get(code) if isinstance(saved_regions.get(code), dict) else {}
+
+        # Merge scalar fields except nested channels
+        for k, v in saved_cfg.items():
+            if k != "channels" and v is not None:
+                cfg[k] = v
+
+        # Always keep GLOBAL enabled on storefront
         if code == "GLOBAL":
-            for k in ("tiktokUrl", "shopeeUrl", "lazadaUrl", "whatsappUrl"):
-                if settings.get(k):
-                    cfg[k] = settings[k]
-        if isinstance(saved_regions.get(code), dict):
-            cfg.update({k: v for k, v in saved_regions[code].items() if v is not None})
+            cfg["frontendEnabled"] = True
+        elif "frontendEnabled" not in saved_cfg:
+            cfg["frontendEnabled"] = bool(default_cfg.get("frontendEnabled", True))
+
+        # Deep-merge channels dictionary & migrate legacy flat URLs
+        saved_channels = saved_cfg.get("channels") if isinstance(saved_cfg.get("channels"), dict) else {}
+        channels_out = {}
+        flat_map = {
+            "tiktok": "tiktokUrl",
+            "shopee": "shopeeUrl",
+            "lazada": "lazadaUrl",
+            "aliexpress": "aliexpressUrl",
+            "taobao": "taobaoUrl",
+            "pinduoduo": "pinduoduoUrl",
+            "douyin": "douyinUrl",
+            "whatsapp": "whatsappUrl",
+            "wechat": "wechatUrl",
+        }
+        for ch_key, ch_def in default_cfg.get("channels", {}).items():
+            ch_saved = saved_channels.get(ch_key) if isinstance(saved_channels.get(ch_key), dict) else {}
+            flat_key = flat_map.get(ch_key)
+            migrated_url = saved_cfg.get(flat_key) if (flat_key and saved_cfg.get(flat_key)) else ch_def["url"]
+            if code == "GLOBAL" and flat_key and settings.get(flat_key) and ch_key == "whatsapp":
+                migrated_url = settings.get(flat_key)
+            channels_out[ch_key] = {
+                "enabled": bool(ch_saved["enabled"]) if "enabled" in ch_saved else bool(ch_def["enabled"]),
+                "url": str(ch_saved.get("url") or migrated_url),
+            }
+            if flat_key:
+                cfg[flat_key] = channels_out[ch_key]["url"]
+
+        cfg["channels"] = channels_out
+        cfg["channelOrder"] = list(default_cfg.get("channelOrder", []))
         merged[code] = cfg
     settings["regions"] = merged
     return db
@@ -519,6 +662,8 @@ def process_bulk_import(
                 "id": title,
                 "my": title,
                 "th": title,
+                "vi": title,
+                "pt": title,
             },
             "desc": {
                 "en": desc[:320],
@@ -526,6 +671,8 @@ def process_bulk_import(
                 "id": desc[:320],
                 "my": desc[:320],
                 "th": desc[:320],
+                "vi": desc[:320],
+                "pt": desc[:320],
             },
             "img": img_url,
             "fallback": fallback_img,
@@ -634,6 +781,7 @@ class CMSHandler(SimpleHTTPRequestHandler):
             regions = db.get("settings", {}).get("regions", DEFAULT_REGIONS)
             qs = parse_qs(parsed.query)
             query_cc = (qs.get("country", [""])[0] or "").strip().upper()
+            preview_hidden = (qs.get("preview_hidden", [""])[0] or "").strip() == "1"
             header_cc = (
                 self.headers.get("CF-IPCountry")
                 or self.headers.get("X-Country-Code")
@@ -652,13 +800,27 @@ class CMSHandler(SimpleHTTPRequestHandler):
                 detected = "GLOBAL"
                 source = "fallback"
 
-            region_code = detected if detected in SUPPORTED_REGION_CODES else "GLOBAL"
+            if detected in regions and (regions[detected].get("frontendEnabled", True) or preview_hidden):
+                region_code = detected
+            else:
+                region_code = "GLOBAL"
+
+            active_codes = [
+                code for code in ALL_REGION_CODES
+                if code != "GLOBAL" and regions.get(code, {}).get("frontendEnabled", False)
+            ]
+            public_regions = {
+                code: cfg for code, cfg in regions.items()
+                if cfg.get("frontendEnabled", True) or preview_hidden or code == "GLOBAL"
+            }
+
             return self._send_json({
                 "detectedCountry": detected,
                 "regionCode": region_code,
                 "source": source,
+                "activeRegionCodes": active_codes,
                 "region": regions.get(region_code, DEFAULT_REGIONS["GLOBAL"]),
-                "regions": regions,
+                "regions": public_regions,
             })
 
         if path == "/api/auth/check":

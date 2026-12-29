@@ -34,17 +34,11 @@
         <div class="lang-switcher" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
-          <button class="lang-btn" data-lang="id">ID</button>
-          <button class="lang-btn" data-lang="my">MY</button>
           <button class="lang-btn" data-lang="th">TH</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="pt">PT</button>
         </div>
-        <select id="regionSelect" class="region-select" aria-label="Country and Currency">
-          <option value="MY">🇲🇾 MYR (RM)</option>
-          <option value="TH">🇹🇭 THB (฿)</option>
-          <option value="ID">🇮🇩 IDR (Rp)</option>
-          <option value="PH">🇵🇭 PHP (₱)</option>
-          <option value="GLOBAL" selected>🌐 USD ($)</option>
-        </select>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -86,11 +80,9 @@
 
           <p class="pdp-desc" id="pdpDesc"></p>
 
-          <div class="pdp-buy-grid">
-            <a id="pdpBuyTk" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-tk" data-i18n="buy_tk">BUY ON TIKTOK SHOP ↗</a>
-            <a id="pdpBuySp" href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-sp" data-i18n="buy_sp">SHOPEE OFFICIAL ↗</a>
-            <a id="pdpBuyLz" href="https://www.lazada.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-lz" data-i18n="buy_lz">LAZADA OFFICIAL ↗</a>
-            <a id="pdpAskWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-wa" data-i18n="ask_wa">WHATSAPP TECH DESK ↗</a>
+          <div class="pdp-buy-grid" id="pdpBuyGrid">
+            <a id="pdpBuyTk" href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-ae">AliExpress Global Store ↗</a>
+            <a id="pdpAskWa" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn pdp-buy-wa">WhatsApp Tech Desk ↗</a>
           </div>
 
           <div class="pdp-share-row">
@@ -126,8 +118,6 @@
         <a href="index.html" class="admin-entry-link" data-i18n="nav_home">HOME</a>
         <span style="opacity:.4;">|</span>
         <a href="products.html" class="admin-entry-link" data-i18n="nav_products">PRODUCTS</a>
-        <span style="opacity:.4;">|</span>
-        <a href="admin.html" class="admin-entry-link">CMS 管理后台 ↗</a>
       </div>
     </div>
   </footer>

@@ -193,7 +193,23 @@
 .pdp-buy-tk { background: #0a0d14; color: #ffffff; }
 .pdp-buy-sp { background: #ee4d2d; color: #ffffff; }
 .pdp-buy-lz { background: #0b28b8; color: #ffffff; }
+.pdp-buy-ae { background: #e62e04; color: #ffffff; }
+.pdp-buy-tb { background: #ff5000; color: #ffffff; }
+.pdp-buy-pdd { background: #e02e24; color: #ffffff; }
+.pdp-buy-dy { background: #111827; color: #ffffff; }
 .pdp-buy-wa { background: #16a34a; color: #ffffff; }
+.pdp-buy-wx { background: #07c160; color: #ffffff; }
+
+.pdp-buy-btn.is-channel-disabled {
+  opacity: 0.38;
+  filter: grayscale(1);
+  background: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
 
 .pdp-share-row {
   display: flex;

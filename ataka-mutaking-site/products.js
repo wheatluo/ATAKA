@@ -235,6 +235,98 @@ const SHOP_I18N = {
     prev_page: "← ก่อนหน้า",
     next_page: "ถัดไป →",
     meta_fmt: (s, e, tot) => (tot ? `แสดง ${s}–${e} จากทั้งหมด ${tot} รายการ` : "ไม่พบสินค้า")
+  },
+  vi: {
+    nav_home: "TRANG CHỦ",
+    nav_categories: "DANH MỤC",
+    nav_finder: "DÒNG XE",
+    nav_products: "SẢN PHẨM",
+    nav_racing: "ĐUA XE",
+    nav_support: "HỖ TRỢ",
+    nav_expo: "TRIỂN LÃM",
+    nav_stores: "CỬA HÀNG",
+    shop_title: "DANH MỤC PHỤ TÙNG HIỆU NĂNG CAO",
+    shop_sub: "Lọc phụ tùng chính hãng ATAKA RACING & MUTAKIN theo dòng xe, danh mục và khoảng giá.",
+    btn_filters: "Bộ lọc & Dòng xe",
+    sidebar_title: "BỘ LỌC SẢN PHẨM",
+    clear_all: "Đặt lại",
+    fg_brand: "THƯƠNG HIỆU",
+    fg_model: "DÒNG XE MÁY",
+    fg_category: "DANH MỤC PHỤ TÙNG",
+    fg_price: "KHOẢNG GIÁ",
+    tab_all: "Tất cả",
+    cat_engine: "Động cơ & Đầu 4V",
+    cat_wheels: "Mâm CNC",
+    cat_suspension: "Phuộc trước/sau",
+    cat_brakes: "Phanh & Gắp",
+    cat_cooling: "Két nước & CDI",
+    cat_gear: "Thùng & Đồ bảo hộ",
+    price_all: "Mọi mức giá",
+    price_u45: "Dưới $45",
+    price_140p: "$140+",
+    btn_go: "Lọc",
+    search_ph: "Tìm đầu bò 4V, mâm 511, két nước, CDI, Exciter...",
+    sort_featured: "Sắp xếp: Nổi bật",
+    sort_asc: "Giá: Thấp đến Cao",
+    sort_desc: "Giá: Cao đến Thấp",
+    empty_msg: "Không có sản phẩm phù hợp tại khu vực này.",
+    view_specs: "CHI TIẾT →",
+    modal_specs: "THÔNG SỐ KỸ THUẬT",
+    modal_fitment: "DÒNG XE TƯƠNG THÍCH",
+    buy_tk: "MUA TRÊN TIKTOK SHOP",
+    buy_sp: "SHOPEE CHÍNH HÃNG",
+    ask_wa: "WHATSAPP",
+    footer_rights: "Bảo lưu mọi quyền.",
+    back_home: "← Về trang chủ",
+    prev_page: "← Trước",
+    next_page: "Sau →",
+    meta_fmt: (s, e, tot) => (tot ? `Hiển thị ${s}–${e} / ${tot} sản phẩm` : "0 sản phẩm")
+  },
+  pt: {
+    nav_home: "INÍCIO",
+    nav_categories: "CATEGORIAS",
+    nav_finder: "MOTOS",
+    nav_products: "PRODUTOS",
+    nav_racing: "CORRIDAS",
+    nav_support: "SUPORTE",
+    nav_expo: "EVENTOS",
+    nav_stores: "LOJAS",
+    shop_title: "CATÁLOGO DE PEÇAS DE PERFORMANCE",
+    shop_sub: "Filtre peças originais ATAKA RACING & MUTAKIN por modelo de moto, categoria e faixa de preço.",
+    btn_filters: "Filtros & Moto",
+    sidebar_title: "FILTRAR PEÇAS",
+    clear_all: "Limpar Tudo",
+    fg_brand: "MARCA",
+    fg_model: "MODELO DA MOTO",
+    fg_category: "CATEGORIA",
+    fg_price: "FAIXA DE PREÇO",
+    tab_all: "Todas",
+    cat_engine: "Motor & Cabeçotes 4V",
+    cat_wheels: "Rodas CNC",
+    cat_suspension: "Suspensão & Bengalas",
+    cat_brakes: "Freios & Balança",
+    cat_cooling: "Radiador & CDI",
+    cat_gear: "Baús & Acessórios",
+    price_all: "Todos os Preços",
+    price_u45: "Abaixo de $45",
+    price_140p: "$140+",
+    btn_go: "OK",
+    search_ph: "Buscar cabeçote, roda 511, radiador, CDI, NMAX...",
+    sort_featured: "Ordenar: Destaques",
+    sort_asc: "Preço: Menor para Maior",
+    sort_desc: "Preço: Maior para Menor",
+    empty_msg: "Nenhum produto disponível para este filtro na sua região.",
+    view_specs: "DETALHES →",
+    modal_specs: "ESPECIFICAÇÕES TÉCNICAS",
+    modal_fitment: "MOTOS COMPATÍVEIS",
+    buy_tk: "TIKTOK SHOP",
+    buy_sp: "SHOPEE OFICIAL",
+    ask_wa: "WHATSAPP",
+    footer_rights: "Todos os direitos reservados.",
+    back_home: "← Voltar ao Início",
+    prev_page: "← Anterior",
+    next_page: "Próxima →",
+    meta_fmt: (s, e, tot) => (tot ? `Exibindo ${s}–${e} de ${tot} produtos` : "0 produtos")
   }
 };
 
@@ -256,7 +348,6 @@ const state = {
 const el = {
   mobileMenuBtn: document.getElementById("mobileMenuBtn"),
   mainNav: document.getElementById("mainNav"),
-  regionSelect: document.getElementById("regionSelect"),
   fgPriceTitle: document.getElementById("fgPriceTitle"),
   mobileFilterToggle: document.getElementById("mobileFilterToggle"),
   shopSidebar: document.getElementById("shopSidebar"),
@@ -308,7 +399,9 @@ function getCatLabel(cat) {
 }
 
 function updateBrandCounts() {
-  const pub = (CMS.products || []).filter((p) => p.published !== false);
+  const pub = (CMS.products || []).filter(
+    (p) => p.published !== false && window.isProductAvailableInRegion(p, state.region)
+  );
   document.getElementById("cntBrandAll").textContent = pub.length;
   document.getElementById("cntBrandAtaka").textContent = pub.filter((p) => p.brand === "ATAKA").length;
   document.getElementById("cntBrandMutakin").textContent = pub.filter((p) => p.brand === "MUTAKIN" || p.isCollab).length;
@@ -348,7 +441,10 @@ function updatePriceFilterLabels() {
 function getFilteredProducts() {
   const q = state.search.trim().toLowerCase();
   const cfg = getCurrentRegionCfg();
-  let list = (CMS.products || []).filter((p) => p.published !== false);
+  const rate = Number(cfg.rate || 1);
+  let list = (CMS.products || []).filter(
+    (p) => p.published !== false && window.isProductAvailableInRegion(p, state.region)
+  );
 
   list = list.filter((p) => {
     if (state.brand !== "ALL") {
@@ -361,9 +457,10 @@ function getFilteredProducts() {
     }
     if (state.categories.size > 0 && !state.categories.has(p.category)) return false;
 
-    const price = Number(p.price || 0);
-    if (state.minPrice !== null && price < state.minPrice) return false;
-    if (state.maxPrice !== null && price > state.maxPrice) return false;
+    const localPrice = window.getProductLocalBasePrice(p, cfg);
+    const usdEquiv = rate > 0 ? localPrice / rate : Number(p.price || 0);
+    if (state.minPrice !== null && usdEquiv < state.minPrice) return false;
+    if (state.maxPrice !== null && usdEquiv > state.maxPrice) return false;
 
     if (q) {
       const hay = [
@@ -383,9 +480,9 @@ function getFilteredProducts() {
   });
 
   if (state.sort === "price_asc") {
-    list = [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    list = [...list].sort((a, b) => window.getProductLocalBasePrice(a, cfg) - window.getProductLocalBasePrice(b, cfg));
   } else if (state.sort === "price_desc") {
-    list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    list = [...list].sort((a, b) => window.getProductLocalBasePrice(b, cfg) - window.getProductLocalBasePrice(a, cfg));
   }
 
   return list;
@@ -641,15 +738,6 @@ async function initShop() {
     })
   );
 
-  // Region / Currency manual switcher
-  if (el.regionSelect) {
-    el.regionSelect.addEventListener("change", (e) => {
-      state.region = window.setManualRegion(e.target.value);
-      const nextLang = window.getDefaultLangForRegion(state.region);
-      applyLanguage(nextLang);
-    });
-  }
-
   // Brand filter
   el.brandOpts.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -770,7 +858,6 @@ async function initShop() {
   CMS = await window.loadCMSDataAsync();
   const regInfo = await window.detectRegionAsync(CMS);
   state.region = regInfo.regionCode;
-  if (el.regionSelect) el.regionSelect.value = state.region;
   updateBrandCounts();
   const autoLang = window.resolveLangForRegion(regInfo.regionCode, regInfo.source);
   applyLanguage(autoLang);

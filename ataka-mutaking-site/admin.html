@@ -173,6 +173,17 @@
                 <option value="90-140">$90 – $140</option>
                 <option value="140-99999">$140 以上</option>
               </select>
+              <select id="adminMarketFilter" class="select-input">
+                <option value="all">全部售卖国家</option>
+                <option value="TH">🇹🇭 泰国</option>
+                <option value="PH">🇵🇭 菲律宾</option>
+                <option value="ID">🇮🇩 印尼</option>
+                <option value="BR">🇧🇷 巴西</option>
+                <option value="VN">🇻🇳 越南</option>
+                <option value="CN">🇨🇳 中国大陆</option>
+                <option value="GLOBAL">🌐 其他/速卖通</option>
+                <option value="MY">🇲🇾 马来西亚 (预留)</option>
+              </select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-outline-sm" id="openImportBtn">📥 批量导入 Excel / CSV</button>
@@ -188,8 +199,9 @@
                   <th>产品名称 / SKU</th>
                   <th style="width:125px;">品牌</th>
                   <th style="width:125px;">分类</th>
-                  <th style="width:90px;">价格 (USD)</th>
-                  <th style="width:170px;">适配车型</th>
+                  <th style="width:95px;">价格</th>
+                  <th style="width:155px;">售卖国家</th>
+                  <th style="width:150px;">适配车型</th>
                   <th style="width:92px;">上架状态</th>
                   <th style="width:120px;text-align:right;">操作</th>
                 </tr>
@@ -234,26 +246,36 @@
           <div class="settings-card">
             <div class="subsec-bar" style="margin-bottom:10px;">
               <div>
-                <h3 style="margin:0;">🌏 分国家官方直营店铺与本土币种汇率配置</h3>
-                <p class="panel-hint" style="margin:4px 0 0;">前台按访客 IP（Cloudflare <code>CF-IPCountry</code>）自动识别国家并切换对应币种与店铺链接；其他国家自动兜底为 <strong>USD ($)</strong>。</p>
+                <h3 style="margin:0;">🌏 分国家官方店铺与电商平台开关配置</h3>
+                <p class="panel-hint" style="margin:4px 0 0;">前台根据访客 IP（Cloudflare <code>CF-IPCountry</code>）自动识别国家并加载对应语言与店铺；关闭某个平台开关后，前台对应按钮将变灰不可点击。马来西亚默认前台隐藏（仅保留后台接口与价格）。</p>
               </div>
             </div>
 
             <div class="region-tabs" id="regionTabs">
-              <button type="button" class="region-tab active" data-region="MY">🇲🇾 马来西亚 (MYR)</button>
-              <button type="button" class="region-tab" data-region="TH">🇹🇭 泰国 (THB)</button>
-              <button type="button" class="region-tab" data-region="ID">🇮🇩 印尼 (IDR)</button>
+              <button type="button" class="region-tab active" data-region="TH">🇹🇭 泰国 (THB)</button>
               <button type="button" class="region-tab" data-region="PH">🇵🇭 菲律宾 (PHP)</button>
-              <button type="button" class="region-tab" data-region="GLOBAL">🌐 其他 / 国际 (USD)</button>
+              <button type="button" class="region-tab" data-region="ID">🇮🇩 印尼 (IDR)</button>
+              <button type="button" class="region-tab" data-region="BR">🇧🇷 巴西 (BRL)</button>
+              <button type="button" class="region-tab" data-region="VN">🇻🇳 越南 (VND)</button>
+              <button type="button" class="region-tab" data-region="CN">🇨🇳 中国大陆 (CNY)</button>
+              <button type="button" class="region-tab" data-region="GLOBAL">🌐 其他/速卖通 (USD)</button>
+              <button type="button" class="region-tab region-tab-reserved" data-region="MY">🇲🇾 马来西亚 (预留)</button>
             </div>
 
             <div class="region-editor-box" id="regionEditorBox">
               <div class="region-editor-head">
-                <strong id="regionEditorTitle">🇲🇾 马来西亚（MYR · RM）</strong>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <a id="regionTestHomeLink" href="index.html?country=MY" target="_blank" class="btn-outline-sm">测试首页效果 ↗</a>
-                  <a id="regionTestShopLink" href="products.html?country=MY" target="_blank" class="btn-outline-sm">测试产品中心 ↗</a>
+                <strong id="regionEditorTitle">🇹🇭 泰国（THB · ฿）</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label class="reg-master-toggle" id="regFrontendToggleWrap">
+                    <input type="checkbox" id="regFrontendEnabled" />
+                    <span>前台启用该国家站点</span>
+                  </label>
+                  <a id="regionTestHomeLink" href="index.html?country=TH" target="_blank" class="btn-outline-sm">测试首页效果 ↗</a>
+                  <a id="regionTestShopLink" href="products.html?country=TH" target="_blank" class="btn-outline-sm">测试产品中心 ↗</a>
                 </div>
+              </div>
+              <div class="reg-reserved-note" id="regReservedNote" hidden>
+                ⚠️ 当前国家处于<strong>代理预留模式</strong>：关闭「前台启用该国家站点」后，前台所有页面均不展示该国家，马来西亚 IP 访客将自动兜底至英语/速卖通；但后台接口与单品价格均完整保留，随时开启即可启用。
               </div>
               <div class="form-grid-3">
                 <div class="field">
@@ -265,27 +287,13 @@
                   <input type="text" id="regSymbol" />
                 </div>
                 <div class="field">
-                  <label for="regRate">相对 1 USD 汇率（例如 4.45）</label>
+                  <label for="regRate">相对 1 USD 汇率</label>
                   <input type="number" id="regRate" step="0.01" min="0.01" />
                 </div>
               </div>
-              <div class="form-grid-2">
-                <div class="field">
-                  <label for="regTiktok">该国 TikTok Shop 官方旗舰店链接</label>
-                  <input type="url" id="regTiktok" />
-                </div>
-                <div class="field">
-                  <label for="regShopee">该国 Shopee 官方店铺链接</label>
-                  <input type="url" id="regShopee" />
-                </div>
-                <div class="field">
-                  <label for="regLazada">该国 Lazada 官方商城链接</label>
-                  <input type="url" id="regLazada" />
-                </div>
-                <div class="field">
-                  <label for="regWhatsapp">该国 WhatsApp 技术客服链接</label>
-                  <input type="url" id="regWhatsapp" />
-                </div>
+              <div class="field" style="margin-top:8px;">
+                <label>该国电商平台通道开关与链接（关闭开关后，前台对应平台将变灰不可点击）</label>
+                <div class="reg-channels-list" id="regChannelsEditor"></div>
               </div>
             </div>
 
@@ -429,6 +437,18 @@
           </div>
         </div>
 
+        <div class="field">
+          <div class="subsec-bar" style="margin-bottom:6px;">
+            <label style="margin:0;">🌏 分国家售卖开关与独立定价（留空则按 USD 基准价自动折算）</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-outline-sm" id="mkSelectAllBtn" style="padding:3px 8px;font-size:0.72rem;">全选</button>
+              <button type="button" class="btn-outline-sm" id="mkSelectSeaBtn" style="padding:3px 8px;font-size:0.72rem;">仅出海市场</button>
+              <button type="button" class="btn-outline-sm" id="mkClearAllBtn" style="padding:3px 8px;font-size:0.72rem;">全不选</button>
+            </div>
+          </div>
+          <div class="pf-markets-grid" id="pfMarketsGrid"></div>
+        </div>
+
         <label class="publish-check">
           <input type="checkbox" id="pfPublished" checked />
           <span>立即上架并在官网前台展示</span>
@@ -463,10 +483,13 @@
             <label for="importCurrency">表格内价格币种（自动折算 USD）</label>
             <select id="importCurrency">
               <option value="USD">USD ($) — 美元</option>
-              <option value="MYR">MYR (RM) — 马来西亚林吉特</option>
               <option value="THB">THB (฿) — 泰铢</option>
-              <option value="IDR">IDR (Rp) — 印尼盾</option>
               <option value="PHP">PHP (₱) — 菲律宾比索</option>
+              <option value="IDR">IDR (Rp) — 印尼盾</option>
+              <option value="BRL">BRL (R$) — 巴西雷亚尔</option>
+              <option value="VND">VND (₫) — 越南盾</option>
+              <option value="CNY">CNY (¥) — 人民币</option>
+              <option value="MYR">MYR (RM) — 马来西亚林吉特</option>
             </select>
           </div>
           <div class="field">

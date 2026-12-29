@@ -152,6 +152,66 @@ const PDP_I18N = {
     cat_brakes: "เบรก & ช่วงล่าง",
     cat_cooling: "หม้อน้ำ & กล่องไฟ CDI",
     cat_gear: "กล่องท้าย & อุปกรณ์ขี่"
+  },
+  vi: {
+    nav_home: "TRANG CHỦ",
+    nav_finder: "DÒNG XE",
+    nav_products: "SẢN PHẨM",
+    nav_racing: "ĐUA XE",
+    nav_support: "HỖ TRỢ",
+    nav_stores: "CỬA HÀNG",
+    mb_finder: "XE",
+    mb_racing: "ĐUA XE",
+    price_note: "Khoảng giá tham khảo · Xem giá chính xác và ưu đãi tại cửa hàng chính hãng",
+    buy_tk: "TIKTOK SHOP ↗",
+    buy_sp: "SHOPEE ↗",
+    buy_lz: "LAZADA ↗",
+    ask_wa: "WHATSAPP ↗",
+    back_catalog: "← Quay lại danh mục",
+    copy_link: "🔗 Sao chép link sản phẩm",
+    copied: "✅ Đã sao chép!",
+    modal_specs: "THÔNG SỐ KỸ THUẬT",
+    modal_fitment: "DÒNG XE TƯƠNG THÍCH",
+    rel_kicker: "GỢI Ý PHỐI ĐỒ",
+    rel_title: "PHỤ TÙNG KHÁC CHO XE CỦA BẠN",
+    view_specs: "CHI TIẾT →",
+    footer_rights: "Bảo lưu mọi quyền.",
+    cat_engine: "Động cơ & Đầu 4V",
+    cat_wheels: "Mâm CNC",
+    cat_suspension: "Phuộc trước/sau",
+    cat_brakes: "Phanh & Gắp",
+    cat_cooling: "Két nước & CDI",
+    cat_gear: "Thùng & Đồ bảo hộ"
+  },
+  pt: {
+    nav_home: "INÍCIO",
+    nav_finder: "MOTOS",
+    nav_products: "PRODUTOS",
+    nav_racing: "CORRIDAS",
+    nav_support: "SUPORTE",
+    nav_stores: "LOJAS",
+    mb_finder: "MOTOS",
+    mb_racing: "PISTA",
+    price_note: "Faixa de preço estimada · Confira o valor exato e cupons na loja oficial",
+    buy_tk: "TIKTOK SHOP ↗",
+    buy_sp: "SHOPEE ↗",
+    buy_lz: "LAZADA ↗",
+    ask_wa: "WHATSAPP ↗",
+    back_catalog: "← Voltar ao Catálogo",
+    copy_link: "🔗 Copiar Link do Produto",
+    copied: "✅ Link Copiado!",
+    modal_specs: "ESPECIFICAÇÕES TÉCNICAS",
+    modal_fitment: "MOTOS COMPATÍVEIS",
+    rel_kicker: "COMBINAÇÕES RECOMENDADAS",
+    rel_title: "MAIS PEÇAS PARA SUA MOTO",
+    view_specs: "DETALHES →",
+    footer_rights: "Todos os direitos reservados.",
+    cat_engine: "Motor & Cabeçotes 4V",
+    cat_wheels: "Rodas CNC",
+    cat_suspension: "Suspensão & Bengalas",
+    cat_brakes: "Freios & Balança",
+    cat_cooling: "Radiador & CDI",
+    cat_gear: "Baús & Acessórios"
   }
 };
 
@@ -167,10 +227,13 @@ function getCatLabel(cat) {
 }
 
 function renderProduct() {
-  const prods = (CMS.products || []).filter((p) => p.published !== false);
+  const prods = (CMS.products || []).filter(
+    (p) => p.published !== false && window.isProductAvailableInRegion(p, state.region)
+  );
+  const allPub = (CMS.products || []).filter((p) => p.published !== false);
   const params = new URLSearchParams(location.search);
   const pid = params.get("id");
-  const p = prods.find((x) => x.id === pid) || prods[0];
+  const p = prods.find((x) => x.id === pid) || allPub.find((x) => x.id === pid) || prods[0] || allPub[0];
   if (!p) return;
   state.product = p;
 
@@ -219,15 +282,10 @@ function renderProduct() {
   const rName = state.lang === "zh" ? cfg.nameZh : cfg.nameEn;
   document.getElementById("pdpRegionPill").textContent = `${cfg.flag} ${rName} · ${cfg.currency}`;
 
-  const links = window.getRegionStoreLinks(CMS, state.region, p);
-  document.getElementById("pdpBuyTk").href = links.tiktokUrl;
-  document.getElementById("pdpBuySp").href = links.shopeeUrl;
-  document.getElementById("pdpBuyLz").href = links.lazadaUrl;
-  document.getElementById("pdpAskWa").href = window.buildWhatsAppProductUrl(
-    links.whatsappUrl,
-    p.name?.en || title,
-    p.badge || ""
-  );
+  const buyGrid = document.getElementById("pdpBuyGrid");
+  if (buyGrid && typeof window.renderProductBuyButtonsHtml === "function") {
+    buyGrid.innerHTML = window.renderProductBuyButtonsHtml(CMS, state.region, state.lang, p);
+  }
 
   document.getElementById("pdpSpecs").innerHTML = Object.entries(p.specs || {})
     .map(([k, v]) => `<div class="spec-item"><span>${k}</span><strong>${v}</strong></div>`)
@@ -286,8 +344,6 @@ function applyLanguage(lang) {
   document.querySelectorAll("[data-i18n]").forEach((n) => {
     n.textContent = t(n.dataset.i18n);
   });
-  const regSel = document.getElementById("regionSelect");
-  if (regSel) regSel.value = state.region;
   renderProduct();
 }
 
@@ -310,14 +366,6 @@ async function initPDP() {
       applyLanguage(b.dataset.lang);
     })
   );
-
-  const regSel = document.getElementById("regionSelect");
-  if (regSel) {
-    regSel.addEventListener("change", (e) => {
-      state.region = window.setManualRegion(e.target.value);
-      applyLanguage(window.getDefaultLangForRegion(state.region));
-    });
-  }
 
   document.getElementById("pdpThumbs").addEventListener("click", (e) => {
     const btn = e.target.closest(".pdp-thumb");

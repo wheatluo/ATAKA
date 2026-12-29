@@ -41,17 +41,11 @@
         <div class="lang-switcher" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
-          <button class="lang-btn" data-lang="id">ID</button>
-          <button class="lang-btn" data-lang="my">MY</button>
           <button class="lang-btn" data-lang="th">TH</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="pt">PT</button>
         </div>
-        <select id="regionSelect" class="region-select" aria-label="Country and Currency">
-          <option value="MY">🇲🇾 MYR (RM)</option>
-          <option value="TH">🇹🇭 THB (฿)</option>
-          <option value="ID">🇮🇩 IDR (Rp)</option>
-          <option value="PH">🇵🇭 PHP (₱)</option>
-          <option value="GLOBAL" selected>🌐 USD ($)</option>
-        </select>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -539,36 +533,20 @@
         <h2 class="section-condensed" data-i18n="store_title">SHOP AUTHENTIC PARTS ACROSS SOUTHEAST ASIA</h2>
         <span class="active-region-badge" id="storesRegionBadge">🌐 International · USD ($)</span>
       </div>
-      <div class="stores-grid">
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="store-card st-tiktok">
-          <span class="st-badge">TT</span>
+      <div class="stores-grid" id="storesGrid">
+        <a href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer" class="store-card st-aliexpress">
+          <span class="st-badge">AE</span>
           <div>
-            <h3 data-i18n="st_tk_t">TikTok Shop Flagship</h3>
-            <p data-i18n="st_tk_d">550+ live products, track clips &amp; official bundles</p>
-          </div>
-          <span class="st-go">↗</span>
-        </a>
-        <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="store-card st-shopee">
-          <span class="st-badge">SP</span>
-          <div>
-            <h3 data-i18n="st_sp_t">Shopee Official Store</h3>
-            <p data-i18n="st_sp_d">Express shipping across TH, MY, ID, PH &amp; VN</p>
-          </div>
-          <span class="st-go">↗</span>
-        </a>
-        <a href="https://www.lazada.com/" target="_blank" rel="noopener noreferrer" class="store-card st-lazada">
-          <span class="st-badge">LZ</span>
-          <div>
-            <h3 data-i18n="st_lz_t">Lazada Official Mall</h3>
-            <p data-i18n="st_lz_d">100% genuine warranty &amp; buyer protection</p>
+            <h3>AliExpress Global Store</h3>
+            <p>Worldwide shipping with buyer protection</p>
           </div>
           <span class="st-go">↗</span>
         </a>
         <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="store-card st-wa">
           <span class="st-badge">WA</span>
           <div>
-            <h3 data-i18n="st_wa_t">WhatsApp Tech Desk</h3>
-            <p data-i18n="st_wa_d">Ask about valve/block sizing &amp; bike fitment</p>
+            <h3>WhatsApp Tech Desk</h3>
+            <p>Ask about valve/block sizing &amp; bike fitment</p>
           </div>
           <span class="st-go">↗</span>
         </a>
@@ -587,7 +565,7 @@
         <p data-i18n="footer_about">
           ATAKA RACING &amp; MUTAKIN Genuine Parts — dual-brand motorcycle performance engineering built for Southeast Asian track racers and street builders.
         </p>
-        <div class="footer-flags">🇲🇾 MY · 🇹🇭 TH · 🇵🇭 PH · 🇮🇩 ID · 🇻🇳 VN</div>
+        <div class="footer-flags" id="footerFlags">🇹🇭 TH · 🇵🇭 PH · 🇮🇩 ID · 🇧🇷 BR · 🇻🇳 VN · 🇨🇳 CN</div>
       </div>
 
       <div class="footer-col">
@@ -610,19 +588,15 @@
 
       <div class="footer-col">
         <h4 data-i18n="ft_channels">OFFICIAL CHANNELS</h4>
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="ft-link-tk">TikTok Shop Official</a>
-        <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="ft-link-sp">Shopee Official Store</a>
-        <a href="https://www.lazada.com/" target="_blank" rel="noopener noreferrer" class="ft-link-lz">Lazada Official Mall</a>
-        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="ft-link-wa">WhatsApp Support</a>
+        <div id="footerChannels" style="display:flex;flex-direction:column;gap:9px;">
+          <a href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer">AliExpress Global Store</a>
+          <a href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp Tech Desk</a>
+        </div>
       </div>
     </div>
 
     <div class="container footer-bottom">
       <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
-      <div class="footer-admin-row">
-        <span id="backendModePill" class="mode-pill">Static Mode</span>
-        <a href="admin.html" class="admin-entry-link">CMS 管理后台 ↗</a>
-      </div>
     </div>
   </footer>
 

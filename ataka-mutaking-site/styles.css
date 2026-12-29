@@ -1577,7 +1577,43 @@ html[lang="zh-CN"] .why-title {
 .st-tiktok .st-badge { background: #111827; }
 .st-shopee .st-badge { background: #ee4d2d; }
 .st-lazada .st-badge { background: #0f146d; }
+.st-aliexpress .st-badge { background: #e62e04; }
+.st-taobao .st-badge { background: #ff5000; }
+.st-pinduoduo .st-badge { background: #e02e24; }
+.st-douyin .st-badge { background: #111827; }
 .st-wa .st-badge { background: #16a34a; }
+.st-wechat .st-badge { background: #07c160; }
+
+/* Disabled / dimmed platform channel state */
+.store-card.is-channel-disabled {
+  opacity: 0.42;
+  filter: grayscale(0.9);
+  background: #f1f5f9;
+  cursor: not-allowed;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: none;
+  transform: none;
+}
+.st-off-tag {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #475569;
+  background: #e2e8f0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ft-channel-disabled {
+  opacity: 0.42;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  pointer-events: none;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.65);
+}
 
 .store-card h3 { margin: 0 0 3px; font-size: 0.96rem; font-weight: 800; }
 .store-card p { margin: 0; font-size: 0.78rem; color: var(--body); }
@@ -1900,7 +1936,8 @@ html[lang="zh-CN"] .why-title {
   }
   .mobile-drawer-lang .lang-switcher {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
     width: 100%;
   }
   .mobile-drawer-lang .lang-btn {

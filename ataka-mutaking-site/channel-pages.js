@@ -252,6 +252,106 @@ const CH_I18N = {
     st_wa_t: "ปรึกษาช่าง WhatsApp",
     st_wa_d: "สอบถามการจับคู่ลูกสูบ-วาล์วและรุ่นรถ",
     footer_rights: "สงวนลิขสิทธิ์"
+  },
+  vi: {
+    nav_home: "TRANG CHỦ",
+    nav_finder: "DÒNG XE",
+    nav_products: "SẢN PHẨM",
+    nav_racing: "ĐUA XE",
+    nav_support: "HỖ TRỢ",
+    nav_stores: "CỬA HÀNG",
+    mb_finder: "XE",
+    mb_racing: "ĐUA XE",
+    race_h1: "THÀNH TÍCH ĐƯỜNG ĐUA & TRIỂN LÃM",
+    race_sub: "Khẳng định trên các đường đua tại Thái Lan, Philippines, Indonesia và Việt Nam.",
+    champ_kicker: "KỶ LỤC & ĐỘI ĐUA CHÍNH HÃNG",
+    champ_title: "BẢNG VÀNG VÔ ĐỊCH ASEAN",
+    track_kicker: "THỰC TẾ ĐƯỜNG ĐUA · TSR & NGO",
+    track_title: "PODIUM, VẠCH XUẤT PHÁT & CỜ GIẢI ĐUA",
+    expo_kicker: "THƯ VIỆN TRIỂN LÃM",
+    expo_title: "MOTO SHOW & ĐẠI SỨ THƯƠNG HIỆU",
+    sup_h1: "XÁC MINH CHÍNH HÃNG & HỖ TRỢ KỸ THUẬT",
+    sup_sub: "Cách phân biệt hàng thật ATAKA & MUTAKIN, bảng chọn cỡ xupap đầu bò 4V, FAQ và cửa hàng chính hãng.",
+    auth_kicker: "CHỐNG HÀNG GIẢ",
+    auth_title: "3 BƯỚC NHẬN BIẾT HÀNG THẬT 100%",
+    auth_1_t: "1. Khắc laser CNC sắc nét",
+    auth_1_d: "Logo ATAKA & MUTAKIN được khắc laser vĩnh viễn trên mọi chi tiết CNC.",
+    auth_2_t: "2. Tem hologram & thông số in rõ",
+    auth_2_d: "Kiểm tra tem chống giả óng ánh và thông số (như 1200 LBS/IN).",
+    auth_3_t: "3. Hộp chính hãng & đại lý xác thực",
+    auth_3_d: "Đóng hộp chính hãng kèm dụng cụ. Chỉ mua tại kênh chính thức bên dưới.",
+    size_kicker: "BẢNG TRA CỨU NHANH",
+    size_title: "BẢNG CHỌN CỠ XUPAP ĐẦU BÒ 4V ATAKA",
+    sz_col1: "Cỡ lòng (Bore)",
+    sz_col2: "Cỡ xupap 4V khuyến nghị",
+    sz_col3: "Họng xăng gợi ý",
+    sz_col4: "Mục đích sử dụng",
+    sz_use1: "Đi phố & Touring",
+    sz_use2: "Chạy phố mạnh / Track Day",
+    sz_use3: "Đua Drag & Sân đua",
+    faq_kicker: "HỖ TRỢ BIKER",
+    faq_title: "CÂU HỎI THƯỜNG GẶP (FAQ)",
+    store_kicker: "CỬA HÀNG CHÍNH HÃNG",
+    store_title: "MUA PHỤ TÙNG CHÍNH HÃNG TẠI ĐỊA PHƯƠNG",
+    st_tk_t: "TikTok Shop Chính Hãng",
+    st_tk_d: "Hơn 550 sản phẩm & video thực tế",
+    st_sp_t: "Shopee Chính Hãng",
+    st_sp_d: "Giao nhanh & mã giảm giá",
+    st_lz_t: "Lazada Mall",
+    st_lz_d: "Bảo hành chính hãng 100%",
+    st_wa_t: "Tư vấn WhatsApp",
+    st_wa_d: "Hỏi size xupap & lắp đặt",
+    footer_rights: "Bảo lưu mọi quyền."
+  },
+  pt: {
+    nav_home: "INÍCIO",
+    nav_finder: "MOTOS",
+    nav_products: "PRODUTOS",
+    nav_racing: "CORRIDAS",
+    nav_support: "SUPORTE",
+    nav_stores: "LOJAS",
+    mb_finder: "MOTOS",
+    mb_racing: "PISTA",
+    race_h1: "CONQUISTAS NAS PISTAS & EVENTOS",
+    race_sub: "Validado em circuitos internacionais e exposições oficiais.",
+    champ_kicker: "RECORDES & EQUIPES OFICIAIS",
+    champ_title: "MURAL DE CAMPEÕES",
+    track_kicker: "NAS PISTAS · TSR & NGO",
+    track_title: "PÓDIOS, GRID E BANDEIRAS",
+    expo_kicker: "GALERIA DE FEIRAS",
+    expo_title: "MOTO SHOW & EMBAIXADORES",
+    sup_h1: "AUTENTICIDADE & SUPORTE TÉCNICO",
+    sup_sub: "Como identificar peças originais ATAKA & MUTAKIN, tabela de medidas 4V, FAQ e lojas oficiais.",
+    auth_kicker: "GUIA ANTI-FALSIFICAÇÃO",
+    auth_title: "3 FORMAS DE VERIFICAR PEÇAS 100% ORIGINAIS",
+    auth_1_t: "1. Gravação a laser CNC de precisão",
+    auth_1_d: "Marcação permanente e nítida em todas as peças de alumínio CNC.",
+    auth_2_t: "2. Selo holográfico e especificação",
+    auth_2_d: "Confira o selo holográfico e gravação de medidas (como 1200 LBS/IN).",
+    auth_3_t: "3. Embalagem oficial e lojas verificadas",
+    auth_3_d: "Acompanha caixa oficial e acessórios. Compre apenas nos canais abaixo.",
+    size_kicker: "TABELA RÁPIDA",
+    size_title: "CABEÇOTE 4V ATAKA: CILINDRO × VÁLVULAS",
+    sz_col1: "Diâmetro do Cilindro",
+    sz_col2: "Válvula 4V Recomendada",
+    sz_col3: "Corpo de Borboleta",
+    sz_col4: "Uso Ideal",
+    sz_use1: "Rua & Viagem",
+    sz_use2: "Rua Forte / Track Day",
+    sz_use3: "Arrancada & Competição",
+    faq_kicker: "SUPORTE",
+    faq_title: "PERGUNTAS FREQUENTES (FAQ)",
+    store_kicker: "LOJAS OFICIAIS",
+    store_title: "COMPRE PEÇAS ORIGINAIS NA SUA REGIÃO",
+    st_tk_t: "TikTok Shop Oficial",
+    st_tk_d: "Mais de 550 peças e vídeos reais",
+    st_sp_t: "Shopee Loja Oficial",
+    st_sp_d: "Envio rápido e cupons",
+    st_lz_t: "Lazada Oficial",
+    st_lz_d: "Garantia original",
+    st_wa_t: "WhatsApp Técnico",
+    st_wa_d: "Dúvidas sobre aplicação",
+    footer_rights: "Todos os direitos reservados."
   }
 };
 
@@ -329,14 +429,12 @@ function renderChannelContent() {
       .join("");
   }
 
-  // Regional store links
+  // Regional store links & disabled channel states
   const cfg = window.getRegionConfig(CMS, state.region);
-  const links = window.getRegionStoreLinks(CMS, state.region);
-  const setLinks = (sel, url) => document.querySelectorAll(sel).forEach((a) => (a.href = url));
-  setLinks(".st-tiktok", links.tiktokUrl);
-  setLinks(".st-shopee", links.shopeeUrl);
-  setLinks(".st-lazada", links.lazadaUrl);
-  setLinks(".st-wa", links.whatsappUrl);
+  const storesGrid = document.getElementById("storesGrid");
+  if (storesGrid && typeof window.renderStoreCardsHtml === "function") {
+    storesGrid.innerHTML = window.renderStoreCardsHtml(CMS, state.region, state.lang);
+  }
 
   const badge = document.getElementById("storesRegionBadge");
   if (badge) {
@@ -352,8 +450,6 @@ function applyLanguage(lang) {
   document.querySelectorAll("[data-i18n]").forEach((n) => {
     n.textContent = t(n.dataset.i18n);
   });
-  const regSel = document.getElementById("regionSelect");
-  if (regSel) regSel.value = state.region;
   renderChannelContent();
 }
 
@@ -376,14 +472,6 @@ async function initChannel() {
       applyLanguage(b.dataset.lang);
     })
   );
-
-  const regSel = document.getElementById("regionSelect");
-  if (regSel) {
-    regSel.addEventListener("change", (e) => {
-      state.region = window.setManualRegion(e.target.value);
-      applyLanguage(window.getDefaultLangForRegion(state.region));
-    });
-  }
 
   const faqList = document.getElementById("faqList");
   if (faqList) {

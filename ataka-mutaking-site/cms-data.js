@@ -6,16 +6,252 @@
 
 window.CMS_STORAGE_KEY = "ataka_mutakin_cms_v3";
 window.CMS_TOKEN_KEY = "ataka_mutakin_admin_token";
-window.REGION_STORAGE_KEY = "ataka_mutakin_region_override";
+window.REGION_PREVIEW_KEY = "ataka_mutakin_preview_country";
+window.REGION_PREVIEW_HIDDEN_KEY = "ataka_mutakin_preview_hidden";
 window.LANG_STORAGE_KEY = "ataka_mutakin_lang_override";
 window.CMS_BACKEND_ONLINE = false;
 
+window.ALL_REGION_CODES = ["TH", "PH", "ID", "BR", "VN", "CN", "GLOBAL", "MY"];
+window.ACTIVE_STOREFRONT_LANGS = ["en", "zh", "th", "id", "vi", "pt"];
+
 window.REGION_DEFAULT_LANG = {
-  MY: "my",
   TH: "th",
-  ID: "id",
   PH: "en",
-  GLOBAL: "en"
+  ID: "id",
+  BR: "pt",
+  VN: "vi",
+  CN: "zh",
+  GLOBAL: "en",
+  MY: "my"
+};
+
+window.CHANNEL_META = {
+  tiktok: {
+    key: "tiktok",
+    badge: "TT",
+    storeCls: "st-tiktok",
+    btnCls: "pdp-buy-tk",
+    names: {
+      en: "TikTok Shop Flagship",
+      zh: "TikTok Shop 官方旗舰店",
+      th: "TikTok Shop ทางการ",
+      id: "TikTok Shop Resmi",
+      vi: "TikTok Shop Chính Hãng",
+      pt: "TikTok Shop Oficial",
+      my: "TikTok Shop Rasmi"
+    },
+    descs: {
+      en: "Official products, track clips & bundles",
+      zh: "官方直营改件、赛道实拍与套装",
+      th: "อะไหล่แท้และคลิปทดสอบจริง",
+      id: "Produk resmi & video pemasangan",
+      vi: "Sản phẩm chính hãng & video thực tế",
+      pt: "Peças oficiais e vídeos de pista",
+      my: "Produk rasmi & video litar"
+    }
+  },
+  shopee: {
+    key: "shopee",
+    badge: "SP",
+    storeCls: "st-shopee",
+    btnCls: "pdp-buy-sp",
+    names: {
+      en: "Shopee Official Store",
+      zh: "Shopee 官方旗舰店",
+      th: "Shopee Official Store",
+      id: "Shopee Official Store",
+      vi: "Shopee Chính Hãng",
+      pt: "Shopee Loja Oficial",
+      my: "Kedai Rasmi Shopee"
+    },
+    descs: {
+      en: "Fast local warehouse dispatch & vouchers",
+      zh: "本地仓库极速直发与优惠券",
+      th: "ส่งด่วนจากคลังในไทย พร้อมโค้ดส่วนลด",
+      id: "Pengiriman cepat lokal & voucher",
+      vi: "Giao nhanh kho nội địa & mã giảm giá",
+      pt: "Envio rápido e cupons oficiais",
+      my: "Penghantaran pantas tempatan & baucar"
+    }
+  },
+  lazada: {
+    key: "lazada",
+    badge: "LZ",
+    storeCls: "st-lazada",
+    btnCls: "pdp-buy-lz",
+    names: {
+      en: "Lazada Official Mall",
+      zh: "Lazada 官方商城",
+      th: "Lazada Official Mall",
+      id: "Lazada Official Mall",
+      vi: "Lazada Mall Chính Hãng",
+      pt: "Lazada Oficial",
+      my: "Lazada Official Mall"
+    },
+    descs: {
+      en: "100% genuine warranty & buyer protection",
+      zh: "100% 原厂正品与平台售后保障",
+      th: "รับประกันของแท้ 100% คุ้มครองผู้ซื้อ",
+      id: "Jaminan asli 100% & perlindungan pembeli",
+      vi: "Bảo hành chính hãng 100%",
+      pt: "Garantia 100% original",
+      my: "Jaminan tulen 100% & perlindungan pembeli"
+    }
+  },
+  aliexpress: {
+    key: "aliexpress",
+    badge: "AE",
+    storeCls: "st-aliexpress",
+    btnCls: "pdp-buy-ae",
+    names: {
+      en: "AliExpress Global Store",
+      zh: "速卖通官方国际店 (AliExpress)",
+      th: "AliExpress Official Global",
+      id: "AliExpress Global Store",
+      vi: "AliExpress Quốc Tế",
+      pt: "AliExpress Loja Oficial",
+      my: "AliExpress Global"
+    },
+    descs: {
+      en: "Worldwide shipping with buyer protection",
+      zh: "全球直邮与平台正品担保",
+      th: "จัดส่งทั่วโลก พร้อมคุ้มครองผู้ซื้อ",
+      id: "Pengiriman global terjamin",
+      vi: "Giao hàng toàn cầu an toàn",
+      pt: "Envio internacional com proteção",
+      my: "Penghantaran seluruh dunia"
+    }
+  },
+  taobao: {
+    key: "taobao",
+    badge: "TB",
+    storeCls: "st-taobao",
+    btnCls: "pdp-buy-tb",
+    names: {
+      en: "Taobao Official Store",
+      zh: "淘宝官方企业店",
+      th: "Taobao Official",
+      id: "Taobao Resmi",
+      vi: "Taobao Chính Hãng",
+      pt: "Taobao Oficial",
+      my: "Taobao Rasmi"
+    },
+    descs: {
+      en: "Direct Mainland China storefront",
+      zh: "中国大陆直营正品发货 · 支持售后保障",
+      th: "ร้านทางการในจีน",
+      id: "Toko resmi Tiongkok",
+      vi: "Cửa hàng chính hãng Trung Quốc",
+      pt: "Loja oficial na China",
+      my: "Kedai rasmi China"
+    }
+  },
+  pinduoduo: {
+    key: "pinduoduo",
+    badge: "PDD",
+    storeCls: "st-pinduoduo",
+    btnCls: "pdp-buy-pdd",
+    names: {
+      en: "Pinduoduo Official Store",
+      zh: "拼多多官方旗舰店",
+      th: "Pinduoduo Official",
+      id: "Pinduoduo Resmi",
+      vi: "Pinduoduo Chính Hãng",
+      pt: "Pinduoduo Oficial",
+      my: "Pinduoduo Rasmi"
+    },
+    descs: {
+      en: "Factory-direct value in Mainland China",
+      zh: "原厂直发实惠优选 · 假一赔十",
+      th: "ราคาโรงงานส่งตรง",
+      id: "Harga langsung pabrik",
+      vi: "Giá gốc từ nhà máy",
+      pt: "Direto da fábrica",
+      my: "Harga terus dari kilang"
+    }
+  },
+  douyin: {
+    key: "douyin",
+    badge: "DY",
+    storeCls: "st-douyin",
+    btnCls: "pdp-buy-dy",
+    names: {
+      en: "Douyin Shop Official",
+      zh: "抖音小店官方号",
+      th: "Douyin Official",
+      id: "Douyin Resmi",
+      vi: "Douyin Chính Hãng",
+      pt: "Douyin Oficial",
+      my: "Douyin Rasmi"
+    },
+    descs: {
+      en: "Live demos & track testing videos",
+      zh: "直播讲解与赛道实测视频同步购",
+      th: "คลิปทดสอบและไลฟ์สด",
+      id: "Live demo & video tes",
+      vi: "Video test thực tế & livestream",
+      pt: "Lives e vídeos de teste",
+      my: "Demo langsung & video ujian"
+    }
+  },
+  whatsapp: {
+    key: "whatsapp",
+    badge: "WA",
+    storeCls: "st-wa",
+    btnCls: "pdp-buy-wa",
+    names: {
+      en: "WhatsApp Tech Desk",
+      zh: "WhatsApp 技术客服",
+      th: "ปรึกษาช่าง WhatsApp",
+      id: "WhatsApp Teknis",
+      vi: "Tư vấn WhatsApp",
+      pt: "Suporte WhatsApp",
+      my: "Meja Teknikal WhatsApp"
+    },
+    descs: {
+      en: "Ask about valve/block sizing & bike fitment",
+      zh: "一对一咨询缸头气门、轮毂与减震规格",
+      th: "สอบถามสเปกวาล์ว ลูกสูบ และรุ่นรถ",
+      id: "Tanya ukuran klep, blok & motor",
+      vi: "Tư vấn cỡ xupap, lòng & đời xe",
+      pt: "Tire dúvidas de medidas e aplicação",
+      my: "Tanya saiz injap, blok & keserasian"
+    }
+  },
+  wechat: {
+    key: "wechat",
+    badge: "WX",
+    storeCls: "st-wechat",
+    btnCls: "pdp-buy-wx",
+    names: {
+      en: "WeChat Official Support",
+      zh: "微信官方技术客服",
+      th: "WeChat Support",
+      id: "WeChat Resmi",
+      vi: "Hỗ trợ WeChat",
+      pt: "Suporte WeChat",
+      my: "Sokongan WeChat"
+    },
+    descs: {
+      en: "Direct fitment & spec consultation",
+      zh: "国内车友一对一适配与装车咨询",
+      th: "ติดต่อสอบถามสเปก",
+      id: "Konsultasi pemasangan",
+      vi: "Tư vấn lắp đặt trực tiếp",
+      pt: "Consultoria de instalação",
+      my: "Konsultasi pemasangan"
+    }
+  }
+};
+
+window.UNAVAILABLE_LABELS = {
+  en: "Unavailable",
+  zh: "暂未开放",
+  th: "ยังไม่เปิด",
+  id: "Belum tersedia",
+  vi: "Chưa mở bán",
+  pt: "Indisponível",
+  my: "Belum tersedia"
 };
 
 window.getDefaultLangForRegion = function (regionCode) {
@@ -34,53 +270,34 @@ window.resolveLangForRegion = function (regionCode, source) {
   }
   try {
     const manual = localStorage.getItem(window.LANG_STORAGE_KEY);
-    if (manual && ["en", "zh", "id", "my", "th"].includes(manual)) {
+    if (manual && ["en", "zh", "th", "id", "vi", "pt", "my"].includes(manual)) {
       return manual;
     }
   } catch (_) {}
   return window.getDefaultLangForRegion(regionCode);
 };
 
-window.SUPPORTED_REGIONS = ["MY", "TH", "ID", "PH", "GLOBAL"];
-
 window.DEFAULT_REGIONS = {
-  MY: {
-    code: "MY",
-    nameZh: "马来西亚",
-    nameEn: "Malaysia",
-    flag: "🇲🇾",
-    currency: "MYR",
-    symbol: "RM ",
-    rate: 4.45,
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.com.my/",
-    lazadaUrl: "https://www.lazada.com.my/",
-    whatsappUrl: "https://wa.me/"
-  },
   TH: {
     code: "TH",
     nameZh: "泰国",
     nameEn: "Thailand",
     flag: "🇹🇭",
+    defaultLang: "th",
+    frontendEnabled: true,
     currency: "THB",
     symbol: "฿",
     rate: 34.0,
+    channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
+    channels: {
+      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
+      shopee: { enabled: true, url: "https://shopee.co.th/" },
+      lazada: { enabled: true, url: "https://www.lazada.co.th/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
     tiktokUrl: "https://www.tiktok.com/",
     shopeeUrl: "https://shopee.co.th/",
     lazadaUrl: "https://www.lazada.co.th/",
-    whatsappUrl: "https://wa.me/"
-  },
-  ID: {
-    code: "ID",
-    nameZh: "印度尼西亚",
-    nameEn: "Indonesia",
-    flag: "🇮🇩",
-    currency: "IDR",
-    symbol: "Rp ",
-    rate: 16000,
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.co.id/",
-    lazadaUrl: "https://www.lazada.co.id/",
     whatsappUrl: "https://wa.me/"
   },
   PH: {
@@ -88,25 +305,149 @@ window.DEFAULT_REGIONS = {
     nameZh: "菲律宾",
     nameEn: "Philippines",
     flag: "🇵🇭",
+    defaultLang: "en",
+    frontendEnabled: true,
     currency: "PHP",
     symbol: "₱",
     rate: 57.0,
+    channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
+    channels: {
+      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
+      shopee: { enabled: true, url: "https://shopee.ph/" },
+      lazada: { enabled: true, url: "https://www.lazada.com.ph/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
     tiktokUrl: "https://www.tiktok.com/",
     shopeeUrl: "https://shopee.ph/",
     lazadaUrl: "https://www.lazada.com.ph/",
     whatsappUrl: "https://wa.me/"
   },
+  ID: {
+    code: "ID",
+    nameZh: "印度尼西亚",
+    nameEn: "Indonesia",
+    flag: "🇮🇩",
+    defaultLang: "id",
+    frontendEnabled: true,
+    currency: "IDR",
+    symbol: "Rp ",
+    rate: 16000,
+    channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
+    channels: {
+      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
+      shopee: { enabled: true, url: "https://shopee.co.id/" },
+      lazada: { enabled: true, url: "https://www.lazada.co.id/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
+    tiktokUrl: "https://www.tiktok.com/",
+    shopeeUrl: "https://shopee.co.id/",
+    lazadaUrl: "https://www.lazada.co.id/",
+    whatsappUrl: "https://wa.me/"
+  },
+  BR: {
+    code: "BR",
+    nameZh: "巴西",
+    nameEn: "Brazil",
+    flag: "🇧🇷",
+    defaultLang: "pt",
+    frontendEnabled: true,
+    currency: "BRL",
+    symbol: "R$ ",
+    rate: 5.8,
+    channelOrder: ["shopee", "aliexpress", "tiktok", "whatsapp"],
+    channels: {
+      shopee: { enabled: true, url: "https://shopee.com.br/" },
+      aliexpress: { enabled: true, url: "https://www.aliexpress.com/" },
+      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
+    tiktokUrl: "https://www.tiktok.com/",
+    shopeeUrl: "https://shopee.com.br/",
+    aliexpressUrl: "https://www.aliexpress.com/",
+    whatsappUrl: "https://wa.me/"
+  },
+  VN: {
+    code: "VN",
+    nameZh: "越南",
+    nameEn: "Vietnam",
+    flag: "🇻🇳",
+    defaultLang: "vi",
+    frontendEnabled: true,
+    currency: "VND",
+    symbol: "₫",
+    rate: 25400,
+    channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
+    channels: {
+      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
+      shopee: { enabled: true, url: "https://shopee.vn/" },
+      lazada: { enabled: true, url: "https://www.lazada.vn/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
+    tiktokUrl: "https://www.tiktok.com/",
+    shopeeUrl: "https://shopee.vn/",
+    lazadaUrl: "https://www.lazada.vn/",
+    whatsappUrl: "https://wa.me/"
+  },
+  CN: {
+    code: "CN",
+    nameZh: "中国大陆",
+    nameEn: "Mainland China",
+    flag: "🇨🇳",
+    defaultLang: "zh",
+    frontendEnabled: true,
+    currency: "CNY",
+    symbol: "¥",
+    rate: 7.25,
+    channelOrder: ["taobao", "pinduoduo", "douyin", "wechat"],
+    channels: {
+      taobao: { enabled: true, url: "https://www.taobao.com/" },
+      pinduoduo: { enabled: true, url: "https://www.pinduoduo.com/" },
+      douyin: { enabled: true, url: "https://www.douyin.com/" },
+      wechat: { enabled: true, url: "https://weixin.qq.com/" }
+    },
+    taobaoUrl: "https://www.taobao.com/",
+    pinduoduoUrl: "https://www.pinduoduo.com/",
+    douyinUrl: "https://www.douyin.com/",
+    wechatUrl: "https://weixin.qq.com/"
+  },
   GLOBAL: {
     code: "GLOBAL",
-    nameZh: "国际 / 其他国家",
-    nameEn: "International",
+    nameZh: "国际 / 其他地区",
+    nameEn: "International (USD)",
     flag: "🌐",
+    defaultLang: "en",
+    frontendEnabled: true,
     currency: "USD",
     symbol: "$",
     rate: 1.0,
+    channelOrder: ["aliexpress", "whatsapp"],
+    channels: {
+      aliexpress: { enabled: true, url: "https://www.aliexpress.com/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
+    aliexpressUrl: "https://www.aliexpress.com/",
+    whatsappUrl: "https://wa.me/"
+  },
+  MY: {
+    code: "MY",
+    nameZh: "马来西亚（代理预留）",
+    nameEn: "Malaysia (Reserved)",
+    flag: "🇲🇾",
+    defaultLang: "my",
+    frontendEnabled: false,
+    currency: "MYR",
+    symbol: "RM ",
+    rate: 4.45,
+    channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
+    channels: {
+      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
+      shopee: { enabled: true, url: "https://shopee.com.my/" },
+      lazada: { enabled: true, url: "https://www.lazada.com.my/" },
+      whatsapp: { enabled: true, url: "https://wa.me/" }
+    },
     tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.com/",
-    lazadaUrl: "https://www.lazada.com/",
+    shopeeUrl: "https://shopee.com.my/",
+    lazadaUrl: "https://www.lazada.com.my/",
     whatsappUrl: "https://wa.me/"
   }
 };
@@ -1181,15 +1522,51 @@ window.DEFAULT_CMS_DATA = {
 function normalizeRegions(savedSettings) {
   const savedRegions = (savedSettings && savedSettings.regions) || {};
   const merged = {};
+  const flatMap = {
+    tiktok: "tiktokUrl",
+    shopee: "shopeeUrl",
+    lazada: "lazadaUrl",
+    aliexpress: "aliexpressUrl",
+    taobao: "taobaoUrl",
+    pinduoduo: "pinduoduoUrl",
+    douyin: "douyinUrl",
+    whatsapp: "whatsappUrl",
+    wechat: "wechatUrl"
+  };
+
   Object.keys(window.DEFAULT_REGIONS).forEach((code) => {
-    const def = { ...window.DEFAULT_REGIONS[code] };
-    if (code === "GLOBAL" && savedSettings) {
-      if (savedSettings.tiktokUrl) def.tiktokUrl = savedSettings.tiktokUrl;
-      if (savedSettings.shopeeUrl) def.shopeeUrl = savedSettings.shopeeUrl;
-      if (savedSettings.lazadaUrl) def.lazadaUrl = savedSettings.lazadaUrl;
-      if (savedSettings.whatsappUrl) def.whatsappUrl = savedSettings.whatsappUrl;
+    const def = JSON.parse(JSON.stringify(window.DEFAULT_REGIONS[code]));
+    const savedCfg = savedRegions[code] && typeof savedRegions[code] === "object" ? savedRegions[code] : {};
+    Object.keys(savedCfg).forEach((k) => {
+      if (k !== "channels" && savedCfg[k] !== null && typeof savedCfg[k] !== "undefined") {
+        def[k] = savedCfg[k];
+      }
+    });
+    if (code === "GLOBAL") {
+      def.frontendEnabled = true;
+    } else if (typeof savedCfg.frontendEnabled === "undefined") {
+      def.frontendEnabled = !!window.DEFAULT_REGIONS[code].frontendEnabled;
     }
-    merged[code] = { ...def, ...(savedRegions[code] || {}) };
+
+    const savedChannels = savedCfg.channels && typeof savedCfg.channels === "object" ? savedCfg.channels : {};
+    const channelsOut = {};
+    Object.keys(window.DEFAULT_REGIONS[code].channels || {}).forEach((chKey) => {
+      const chDef = window.DEFAULT_REGIONS[code].channels[chKey];
+      const chSaved = savedChannels[chKey] && typeof savedChannels[chKey] === "object" ? savedChannels[chKey] : {};
+      const flatKey = flatMap[chKey];
+      let url = chSaved.url || (flatKey && savedCfg[flatKey]) || chDef.url;
+      if (code === "GLOBAL" && chKey === "whatsapp" && savedSettings && savedSettings.whatsappUrl && !chSaved.url) {
+        url = savedSettings.whatsappUrl;
+      }
+      channelsOut[chKey] = {
+        enabled: typeof chSaved.enabled === "boolean" ? chSaved.enabled : !!chDef.enabled,
+        url
+      };
+      if (flatKey) def[flatKey] = url;
+    });
+    def.channels = channelsOut;
+    def.channelOrder = [...(window.DEFAULT_REGIONS[code].channelOrder || [])];
+    merged[code] = def;
   });
   return merged;
 }
@@ -1222,12 +1599,30 @@ window.getRegionConfig = function (cmsData, regionCode) {
   return regions[code] || regions.GLOBAL || window.DEFAULT_REGIONS.GLOBAL;
 };
 
+window.isProductAvailableInRegion = function (product, regionCode) {
+  if (!product) return false;
+  const code = (regionCode || "GLOBAL").toUpperCase();
+  const marketCfg = product.markets && product.markets[code];
+  if (marketCfg && marketCfg.enabled === false) return false;
+  return true;
+};
+
+window.getProductLocalBasePrice = function (product, regionCfg) {
+  const cfg = regionCfg || window.DEFAULT_REGIONS.GLOBAL;
+  if (!product) return 0;
+  const mCfg = product.markets && product.markets[cfg.code];
+  if (mCfg && Number(mCfg.price) > 0) return Number(mCfg.price);
+  const override = product.prices && product.prices[cfg.code];
+  if (typeof override === "number" && override > 0) return override;
+  return window.convertPrice(product.price, cfg);
+};
+
 window.convertPrice = function (usdPrice, regionCfg) {
   const base = Number(usdPrice || 0);
   if (!base) return 0;
   const rate = Number((regionCfg && regionCfg.rate) || 1);
   const raw = base * rate;
-  if (regionCfg && regionCfg.currency === "IDR") {
+  if (regionCfg && (regionCfg.currency === "IDR" || regionCfg.currency === "VND")) {
     return Math.round(raw / 1000) * 1000;
   }
   return Math.round(raw);
@@ -1235,26 +1630,22 @@ window.convertPrice = function (usdPrice, regionCfg) {
 
 window.formatLocalPrice = function (usdPrice, regionCfg, product) {
   const cfg = regionCfg || window.DEFAULT_REGIONS.GLOBAL;
-  const override = product && product.prices && product.prices[cfg.code];
-  const val = typeof override === "number" && override > 0 ? override : window.convertPrice(usdPrice, cfg);
+  const val = product ? window.getProductLocalBasePrice(product, cfg) : window.convertPrice(usdPrice, cfg);
   if (!val) return "";
-  const formatted = val.toLocaleString("en-US");
-  return `${cfg.symbol}${formatted}`;
+  return `${cfg.symbol}${val.toLocaleString("en-US")}`;
 };
 
 window.roundNicePrice = function (val, currency) {
   if (!val || val <= 0) return 0;
-  if (currency === "IDR") return Math.max(10000, Math.round(val / 25000) * 25000);
-  if (currency === "THB") return Math.max(50, Math.round(val / 50) * 50);
-  if (currency === "PHP") return Math.max(50, Math.round(val / 50) * 50);
-  if (currency === "MYR") return Math.max(10, Math.round(val / 10) * 10);
+  if (currency === "IDR" || currency === "VND") return Math.max(10000, Math.round(val / 25000) * 25000);
+  if (currency === "THB" || currency === "PHP") return Math.max(50, Math.round(val / 50) * 50);
+  if (currency === "CNY" || currency === "MYR" || currency === "BRL") return Math.max(10, Math.round(val / 10) * 10);
   return Math.max(5, Math.round(val / 5) * 5);
 };
 
 window.formatPriceRange = function (usdPrice, regionCfg, product) {
   const cfg = regionCfg || window.DEFAULT_REGIONS.GLOBAL;
-  const override = product && product.prices && product.prices[cfg.code];
-  const baseVal = typeof override === "number" && override > 0 ? override : window.convertPrice(usdPrice, cfg);
+  const baseVal = product ? window.getProductLocalBasePrice(product, cfg) : window.convertPrice(usdPrice, cfg);
   if (!baseVal) return "";
   const low = window.roundNicePrice(baseVal * 0.9, cfg.currency);
   const high = window.roundNicePrice(baseVal * 1.12, cfg.currency);
@@ -1321,50 +1712,153 @@ window.applyDeviceModeClass = function () {
   return isTouchMobile;
 };
 
-window.getRegionStoreLinks = function (cmsData, regionCode, product) {
+window.getRegionChannelsList = function (cmsData, regionCode, product) {
   const cfg = window.getRegionConfig(cmsData, regionCode);
-  const globalCfg = window.getRegionConfig(cmsData, "GLOBAL");
-  return {
-    tiktokUrl: (product && product.tiktokUrl) || cfg.tiktokUrl || globalCfg.tiktokUrl || "https://www.tiktok.com/",
-    shopeeUrl: (product && product.shopeeUrl) || cfg.shopeeUrl || globalCfg.shopeeUrl || "https://shopee.com/",
-    lazadaUrl: (product && product.lazadaUrl) || cfg.lazadaUrl || globalCfg.lazadaUrl || "https://www.lazada.com/",
-    whatsappUrl: cfg.whatsappUrl || globalCfg.whatsappUrl || "https://wa.me/"
-  };
+  const order = cfg.channelOrder || Object.keys(cfg.channels || {});
+  const channels = cfg.channels || {};
+  return order
+    .filter((key) => window.CHANNEL_META[key])
+    .map((key) => {
+      const ch = channels[key] || { enabled: false, url: "" };
+      let url = ch.url || "";
+      if (product && key === "tiktok" && product.tiktokUrl) url = product.tiktokUrl;
+      if (product && key === "shopee" && product.shopeeUrl) url = product.shopeeUrl;
+      return {
+        key,
+        enabled: ch.enabled !== false,
+        url,
+        meta: window.CHANNEL_META[key]
+      };
+    });
 };
 
-window.setManualRegion = function (regionCode) {
-  const code = window.SUPPORTED_REGIONS.includes((regionCode || "").toUpperCase())
-    ? regionCode.toUpperCase()
-    : "GLOBAL";
-  try {
-    localStorage.setItem(window.REGION_STORAGE_KEY, code);
-  } catch (_) {}
-  return code;
+window.getActiveRegionFlagsText = function (cmsData) {
+  const regions = (cmsData && cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
+  const active = ["TH", "PH", "ID", "BR", "VN", "CN", "MY"].filter(
+    (code) => regions[code] && regions[code].frontendEnabled !== false
+  );
+  return active.map((code) => `${regions[code].flag} ${code}`).join(" · ");
+};
+
+window.renderStoreCardsHtml = function (cmsData, regionCode, lang) {
+  const l = lang || "en";
+  const offLabel = window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en;
+  return window.getRegionChannelsList(cmsData, regionCode).map(({ key, enabled, url, meta }) => {
+    const title = (meta.names && (meta.names[l] || meta.names.en)) || key;
+    const desc = (meta.descs && (meta.descs[l] || meta.descs.en)) || "";
+    if (!enabled) {
+      return `
+        <div class="store-card ${meta.storeCls} is-channel-disabled" aria-disabled="true">
+          <span class="st-badge">${meta.badge}</span>
+          <div>
+            <h3>${title}</h3>
+            <p>${desc}</p>
+          </div>
+          <span class="st-off-tag">${offLabel}</span>
+        </div>`;
+    }
+    const safeUrl = url || "#";
+    return `
+      <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="store-card ${meta.storeCls}">
+        <span class="st-badge">${meta.badge}</span>
+        <div>
+          <h3>${title}</h3>
+          <p>${desc}</p>
+        </div>
+        <span class="st-go">↗</span>
+      </a>`;
+  }).join("");
+};
+
+window.renderFooterChannelsHtml = function (cmsData, regionCode, lang) {
+  const l = lang || "en";
+  const offLabel = window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en;
+  return window.getRegionChannelsList(cmsData, regionCode).map(({ key, enabled, url, meta }) => {
+    const title = (meta.names && (meta.names[l] || meta.names.en)) || key;
+    if (!enabled) {
+      return `<span class="ft-channel-disabled" aria-disabled="true">${title} (${offLabel})</span>`;
+    }
+    return `<a href="${url || "#"}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+  }).join("");
+};
+
+window.renderProductBuyButtonsHtml = function (cmsData, regionCode, lang, product) {
+  const l = lang || "en";
+  const offLabel = window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en;
+  const pName = (product && product.name && (product.name.en || product.name[l])) || "";
+  const pBadge = (product && product.badge) || "";
+  return window.getRegionChannelsList(cmsData, regionCode, product).map(({ key, enabled, url, meta }) => {
+    const title = (meta.names && (meta.names[l] || meta.names.en)) || key;
+    if (!enabled) {
+      return `<span class="pdp-buy-btn ${meta.btnCls} is-channel-disabled" aria-disabled="true">${title} · ${offLabel}</span>`;
+    }
+    const finalUrl = key === "whatsapp"
+      ? window.buildWhatsAppProductUrl(url, pName, pBadge)
+      : (url || "#");
+    return `<a href="${finalUrl}" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn ${meta.btnCls}">${title} ↗</a>`;
+  }).join("");
+};
+
+window.getRegionStoreLinks = function (cmsData, regionCode, product) {
+  const cfg = window.getRegionConfig(cmsData, regionCode);
+  const chs = cfg.channels || {};
+  return {
+    tiktokUrl: (product && product.tiktokUrl) || (chs.tiktok && chs.tiktok.url) || cfg.tiktokUrl || "https://www.tiktok.com/",
+    shopeeUrl: (product && product.shopeeUrl) || (chs.shopee && chs.shopee.url) || cfg.shopeeUrl || "https://shopee.com/",
+    lazadaUrl: (product && product.lazadaUrl) || (chs.lazada && chs.lazada.url) || cfg.lazadaUrl || "https://www.lazada.com/",
+    whatsappUrl: (chs.whatsapp && chs.whatsapp.url) || cfg.whatsappUrl || "https://wa.me/"
+  };
 };
 
 window.detectRegionAsync = async function (cmsData) {
   const params = new URLSearchParams(location.search);
-  const queryCountry = (params.get("country") || "").trim().toUpperCase();
-  if (queryCountry) {
-    const mapped = ["MY", "TH", "ID", "PH"].includes(queryCountry) ? queryCountry : "GLOBAL";
-    window.setManualRegion(mapped);
-    return { regionCode: mapped, source: "query", config: window.getRegionConfig(cmsData, mapped) };
+  const rawQueryCountry = (params.get("country") || "").trim().toUpperCase();
+  const queryPreviewHidden = params.get("preview_hidden") === "1";
+
+  if (rawQueryCountry === "AUTO") {
+    try {
+      sessionStorage.removeItem(window.REGION_PREVIEW_KEY);
+      sessionStorage.removeItem(window.REGION_PREVIEW_HIDDEN_KEY);
+    } catch (_) {}
+  } else if (rawQueryCountry) {
+    try {
+      sessionStorage.setItem(window.REGION_PREVIEW_KEY, rawQueryCountry);
+      if (queryPreviewHidden) sessionStorage.setItem(window.REGION_PREVIEW_HIDDEN_KEY, "1");
+      else sessionStorage.removeItem(window.REGION_PREVIEW_HIDDEN_KEY);
+    } catch (_) {}
   }
 
+  let effectiveQuery = "";
+  let effectivePreviewHidden = false;
   try {
-    const manual = (localStorage.getItem(window.REGION_STORAGE_KEY) || "").toUpperCase();
-    if (window.SUPPORTED_REGIONS.includes(manual)) {
-      return { regionCode: manual, source: "manual", config: window.getRegionConfig(cmsData, manual) };
-    }
+    effectiveQuery = (sessionStorage.getItem(window.REGION_PREVIEW_KEY) || "").toUpperCase();
+    effectivePreviewHidden = sessionStorage.getItem(window.REGION_PREVIEW_HIDDEN_KEY) === "1";
   } catch (_) {}
+
+  const regions = (cmsData && cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
+
+  if (effectiveQuery) {
+    const cfg = regions[effectiveQuery];
+    const allowed = cfg && (cfg.frontendEnabled !== false || effectivePreviewHidden);
+    const code = allowed ? effectiveQuery : "GLOBAL";
+    return {
+      regionCode: code,
+      source: rawQueryCountry ? "query" : "preview",
+      config: window.getRegionConfig(cmsData, code)
+    };
+  }
 
   if (location.protocol === "http:" || location.protocol === "https:") {
     try {
       const res = await fetch("/api/region", { cache: "no-store" });
       if (res.ok) {
         const info = await res.json();
-        const code = window.SUPPORTED_REGIONS.includes(info.regionCode) ? info.regionCode : "GLOBAL";
-        return { regionCode: code, source: info.source || "ip", config: window.getRegionConfig(cmsData, code) };
+        const code = window.ALL_REGION_CODES.includes(info.regionCode) ? info.regionCode : "GLOBAL";
+        return {
+          regionCode: code,
+          source: info.source || "ip",
+          config: window.getRegionConfig(cmsData, code)
+        };
       }
     } catch (_) {}
   }

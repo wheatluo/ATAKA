@@ -23,7 +23,7 @@ const PANEL_TITLES = {
 };
 
 let cmsData = window.loadCMSDataSync();
-let activeSettingsRegion = "MY";
+let activeSettingsRegion = "TH";
 let pendingImportPayload = null;
 
 function showToast(msg) {
@@ -94,7 +94,10 @@ function renderProductsTable() {
   const catF = document.getElementById("adminCatFilter").value;
   const modelF = document.getElementById("adminModelFilter").value;
   const priceF = document.getElementById("adminPriceFilter").value;
+  const marketF = document.getElementById("adminMarketFilter").value;
   const tbody = document.getElementById("adminProdTbody");
+  const regions = (cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
+  const activeRegionCodes = window.ALL_REGION_CODES || ["TH", "PH", "ID", "BR", "VN", "CN", "GLOBAL", "MY"];
 
   const rows = (cmsData.products || [])
     .map((p, idx) => ({ p, idx }))
@@ -102,6 +105,7 @@ function renderProductsTable() {
       if (brandF !== "ALL" && p.brand !== brandF) return false;
       if (catF !== "all" && p.category !== catF) return false;
       if (modelF !== "all" && !(p.models || []).includes(modelF)) return false;
+      if (marketF !== "all" && !window.isProductAvailableInRegion(p, marketF)) return false;
       if (priceF !== "all") {
         const [mn, mx] = priceF.split("-").map(Number);
         const pr = Number(p.price || 0);
@@ -119,7 +123,23 @@ function renderProductsTable() {
       const isPub = p.published !== false;
       const bCls = p.isCollab ? "tag-collab" : p.brand === "MUTAKIN" ? "tag-mutakin" : "tag-ataka";
       const bTxt = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
-      const fits = (p.fitment || []).slice(0, 3).map((f) => `<span class="tag-fit">${f}</span>`).join("");
+      const fits = (p.fitment || []).slice(0, 2).map((f) => `<span class="tag-fit">${f}</span>`).join("");
+
+      const enabledCodes = activeRegionCodes.filter((c) => window.isProductAvailableInRegion(p, c));
+      const marketTags =
+        enabledCodes.length === activeRegionCodes.length
+          ? `<span class="tag-mk">全站 8 区</span>`
+          : enabledCodes.length === 0
+            ? `<span class="tag-mk" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">未分配国家</span>`
+            : enabledCodes
+                .slice(0, 6)
+                .map((c) => `<span class="tag-mk ${c === "MY" ? "is-my" : ""}">${c}</span>`)
+                .join("") + (enabledCodes.length > 6 ? `<span class="tag-mk">+${enabledCodes.length - 6}</span>` : "");
+
+      const displayPrice =
+        marketF !== "all" && regions[marketF]
+          ? window.formatLocalPrice(p.price, regions[marketF], p)
+          : `$${p.price || 0}`;
 
       return `
         <tr class="${isPub ? "" : "is-draft"}">
@@ -131,7 +151,8 @@ function renderProductsTable() {
           </td>
           <td><span class="tag-brand ${bCls}">${bTxt}</span></td>
           <td>${CAT_LABELS[p.category] || p.category}</td>
-          <td><strong style="color:#0f172a;">$${p.price || 0}</strong></td>
+          <td><strong style="color:#0f172a;">${displayPrice}</strong></td>
+          <td>${marketTags}</td>
           <td>${fits}</td>
           <td>
             <label class="switch">
@@ -254,8 +275,20 @@ function renderAmbEditors() {
     .join("");
 }
 
+const CH_BADGE_COLORS = {
+  tiktok: "#111827",
+  shopee: "#ee4d2d",
+  lazada: "#0f146d",
+  aliexpress: "#e62e04",
+  taobao: "#ff5000",
+  pinduoduo: "#e02e24",
+  douyin: "#111827",
+  whatsapp: "#16a34a",
+  wechat: "#07c160"
+};
+
 function renderRegionEditor(code) {
-  activeSettingsRegion = code || activeSettingsRegion || "MY";
+  activeSettingsRegion = code || activeSettingsRegion || "TH";
   const regions = (cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
   const cfg = regions[activeSettingsRegion] || window.DEFAULT_REGIONS.GLOBAL;
 
@@ -263,17 +296,44 @@ function renderRegionEditor(code) {
     b.classList.toggle("active", b.dataset.region === activeSettingsRegion)
   );
   document.getElementById("regionEditorTitle").textContent = `${cfg.flag} ${cfg.nameZh}（${cfg.currency} · ${cfg.symbol.trim()}）`;
-  const qsCode = activeSettingsRegion === "GLOBAL" ? "US" : activeSettingsRegion;
-  document.getElementById("regionTestHomeLink").href = `index.html?country=${qsCode}`;
-  document.getElementById("regionTestShopLink").href = `products.html?country=${qsCode}`;
+
+  const feCb = document.getElementById("regFrontendEnabled");
+  const isGlobal = activeSettingsRegion === "GLOBAL";
+  feCb.checked = isGlobal ? true : cfg.frontendEnabled !== false;
+  feCb.disabled = isGlobal;
+  document.getElementById("regReservedNote").hidden = !(activeSettingsRegion === "MY" || (!isGlobal && !feCb.checked));
+
+  const qsCode = isGlobal ? "US" : activeSettingsRegion;
+  const extra = !isGlobal && !feCb.checked ? "&preview_hidden=1" : "";
+  document.getElementById("regionTestHomeLink").href = `index.html?country=${qsCode}${extra}`;
+  document.getElementById("regionTestShopLink").href = `products.html?country=${qsCode}${extra}`;
 
   document.getElementById("regCurrency").value = cfg.currency || "";
   document.getElementById("regSymbol").value = cfg.symbol || "";
   document.getElementById("regRate").value = cfg.rate ?? 1;
-  document.getElementById("regTiktok").value = cfg.tiktokUrl || "";
-  document.getElementById("regShopee").value = cfg.shopeeUrl || "";
-  document.getElementById("regLazada").value = cfg.lazadaUrl || "";
-  document.getElementById("regWhatsapp").value = cfg.whatsappUrl || "";
+
+  const order = cfg.channelOrder || Object.keys(cfg.channels || {});
+  const chs = cfg.channels || {};
+  document.getElementById("regChannelsEditor").innerHTML = order
+    .map((key) => {
+      const meta = window.CHANNEL_META[key] || { badge: key.toUpperCase(), names: { zh: key } };
+      const ch = chs[key] || { enabled: true, url: "" };
+      const enabled = ch.enabled !== false;
+      const bg = CH_BADGE_COLORS[key] || "#0f172a";
+      return `
+        <div class="reg-ch-row ${enabled ? "" : "is-off"}" data-ch-key="${key}">
+          <div class="reg-ch-brand">
+            <span class="reg-ch-badge" style="background:${bg};">${meta.badge}</span>
+            <span>${meta.names?.zh || meta.names?.en || key}</span>
+          </div>
+          <label class="reg-ch-switch">
+            <input type="checkbox" class="reg-ch-toggle" data-ch-key="${key}" ${enabled ? "checked" : ""} />
+            <span>${enabled ? "已开启" : "已关闭"}</span>
+          </label>
+          <input type="url" class="reg-ch-url" data-ch-key="${key}" value="${ch.url || ""}" placeholder="填写该平台官方店铺链接..." />
+        </div>`;
+    })
+    .join("");
 }
 
 function saveCurrentRegionInputsToState() {
@@ -282,21 +342,45 @@ function saveCurrentRegionInputsToState() {
     cmsData.settings.regions = JSON.parse(JSON.stringify(window.DEFAULT_REGIONS));
   }
   const prev = cmsData.settings.regions[activeSettingsRegion] || window.DEFAULT_REGIONS[activeSettingsRegion] || {};
-  cmsData.settings.regions[activeSettingsRegion] = {
+  const channels = JSON.parse(JSON.stringify(prev.channels || {}));
+
+  document.querySelectorAll("#regChannelsEditor .reg-ch-row").forEach((row) => {
+    const key = row.dataset.chKey;
+    const toggle = row.querySelector(".reg-ch-toggle");
+    const urlInp = row.querySelector(".reg-ch-url");
+    if (!key) return;
+    channels[key] = {
+      enabled: toggle ? toggle.checked : true,
+      url: urlInp ? urlInp.value.trim() : ""
+    };
+  });
+
+  const feCb = document.getElementById("regFrontendEnabled");
+  const updated = {
     ...prev,
+    frontendEnabled: activeSettingsRegion === "GLOBAL" ? true : (feCb ? feCb.checked : true),
     currency: document.getElementById("regCurrency").value.trim().toUpperCase() || prev.currency || "USD",
     symbol: document.getElementById("regSymbol").value || prev.symbol || "$",
     rate: Number(document.getElementById("regRate").value) || prev.rate || 1,
-    tiktokUrl: document.getElementById("regTiktok").value.trim() || "https://www.tiktok.com/",
-    shopeeUrl: document.getElementById("regShopee").value.trim() || "https://shopee.com/",
-    lazadaUrl: document.getElementById("regLazada").value.trim() || "https://www.lazada.com/",
-    whatsappUrl: document.getElementById("regWhatsapp").value.trim() || "https://wa.me/"
+    channels
   };
+  const flatMap = {
+    tiktok: "tiktokUrl",
+    shopee: "shopeeUrl",
+    lazada: "lazadaUrl",
+    aliexpress: "aliexpressUrl",
+    taobao: "taobaoUrl",
+    pinduoduo: "pinduoduoUrl",
+    douyin: "douyinUrl",
+    whatsapp: "whatsappUrl",
+    wechat: "wechatUrl"
+  };
+  Object.keys(channels).forEach((k) => {
+    if (flatMap[k]) updated[flatMap[k]] = channels[k].url;
+  });
+  cmsData.settings.regions[activeSettingsRegion] = updated;
   if (activeSettingsRegion === "GLOBAL") {
-    cmsData.settings.tiktokUrl = cmsData.settings.regions.GLOBAL.tiktokUrl;
-    cmsData.settings.shopeeUrl = cmsData.settings.regions.GLOBAL.shopeeUrl;
-    cmsData.settings.lazadaUrl = cmsData.settings.regions.GLOBAL.lazadaUrl;
-    cmsData.settings.whatsappUrl = cmsData.settings.regions.GLOBAL.whatsappUrl;
+    cmsData.settings.whatsappUrl = updated.whatsappUrl || "https://wa.me/";
   }
 }
 
@@ -388,6 +472,30 @@ function openProductDrawer(idx) {
   document.querySelectorAll("#pfModelsGrid input[type=checkbox]").forEach((cb) => {
     cb.checked = mset.has(cb.value);
   });
+
+  // Render per-country availability & independent price inputs
+  const regions = (cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
+  const codes = window.ALL_REGION_CODES || ["TH", "PH", "ID", "BR", "VN", "CN", "GLOBAL", "MY"];
+  document.getElementById("pfMarketsGrid").innerHTML = codes
+    .map((code) => {
+      const rc = regions[code] || window.DEFAULT_REGIONS[code];
+      const mk = (p.markets && p.markets[code]) || {};
+      const enabled = mk.enabled !== false;
+      const localPrice = mk.price && Number(mk.price) > 0 ? mk.price : "";
+      const label = code === "MY" ? "🇲🇾 马来西亚 (预留)" : `${rc.flag} ${rc.nameZh.replace(/（.*）/, "")}`;
+      return `
+        <div class="pf-mk-row ${code === "MY" ? "is-reserved" : ""}" data-mk-code="${code}">
+          <label class="pf-mk-check">
+            <input type="checkbox" class="pf-mk-cb" value="${code}" ${enabled ? "checked" : ""} />
+            <span>${label}</span>
+          </label>
+          <div class="pf-mk-price-wrap">
+            <span>${rc.symbol.trim()}</span>
+            <input type="number" class="pf-mk-price" data-mk-code="${code}" min="0" step="1" placeholder="自动折算" value="${localPrice}" />
+          </div>
+        </div>`;
+    })
+    .join("");
 
   drawer.classList.add("open");
   drawer.setAttribute("aria-hidden", "false");
@@ -545,7 +653,20 @@ async function initAdmin() {
   document.getElementById("adminCatFilter").addEventListener("change", renderProductsTable);
   document.getElementById("adminModelFilter").addEventListener("change", renderProductsTable);
   document.getElementById("adminPriceFilter").addEventListener("change", renderProductsTable);
+  document.getElementById("adminMarketFilter").addEventListener("change", renderProductsTable);
   document.getElementById("addNewProdBtn").addEventListener("click", () => openProductDrawer(-1));
+
+  // Quick market selection buttons inside product drawer
+  document.getElementById("mkSelectAllBtn").addEventListener("click", () => {
+    document.querySelectorAll("#pfMarketsGrid .pf-mk-cb").forEach((cb) => { cb.checked = true; });
+  });
+  document.getElementById("mkSelectSeaBtn").addEventListener("click", () => {
+    const sea = new Set(["TH", "PH", "ID", "BR", "VN"]);
+    document.querySelectorAll("#pfMarketsGrid .pf-mk-cb").forEach((cb) => { cb.checked = sea.has(cb.value); });
+  });
+  document.getElementById("mkClearAllBtn").addEventListener("click", () => {
+    document.querySelectorAll("#pfMarketsGrid .pf-mk-cb").forEach((cb) => { cb.checked = false; });
+  });
 
   document.getElementById("adminProdTbody").addEventListener("change", (e) => {
     if (e.target.classList.contains("toggle-pub")) {
@@ -612,6 +733,18 @@ async function initAdmin() {
     const descEn = document.getElementById("pfDescEn").value.trim();
     const descZh = document.getElementById("pfDescZh").value.trim();
 
+    const markets = {};
+    document.querySelectorAll("#pfMarketsGrid .pf-mk-row").forEach((row) => {
+      const code = row.dataset.mkCode;
+      const cb = row.querySelector(".pf-mk-cb");
+      const pr = row.querySelector(".pf-mk-price");
+      const pVal = pr && pr.value.trim() !== "" ? Number(pr.value) : null;
+      markets[code] = {
+        enabled: cb ? cb.checked : true,
+        price: pVal && pVal > 0 ? pVal : null
+      };
+    });
+
     const item = {
       ...(ex || {}),
       id: document.getElementById("pfId").value.trim(),
@@ -623,6 +756,7 @@ async function initAdmin() {
       badge: document.getElementById("pfBadge").value.trim(),
       name: { ...(ex?.name || {}), en: nameEn || nameZh, zh: nameZh || nameEn },
       desc: { ...(ex?.desc || {}), en: descEn || descZh, zh: descZh || descEn },
+      markets,
       img: document.getElementById("pfImgUrl").value.trim() || "assets/ataka-engine.jpg",
       fallback: brand === "MUTAKIN" ? "assets/mutaking-chassis.jpg" : "assets/ataka-engine.jpg",
       models: models.length ? models : ["exciter"],
@@ -780,16 +914,36 @@ async function initAdmin() {
     }
   });
 
-  // Multi-Region Settings Tabs
+  // Multi-Region Settings Tabs & Channel Switches
   document.getElementById("regionTabs").addEventListener("click", (e) => {
     const tab = e.target.closest(".region-tab");
     if (!tab) return;
     saveCurrentRegionInputsToState();
     renderRegionEditor(tab.dataset.region);
   });
-  ["regCurrency", "regSymbol", "regRate", "regTiktok", "regShopee", "regLazada", "regWhatsapp"].forEach((id) => {
+  ["regCurrency", "regSymbol", "regRate"].forEach((id) => {
     const inp = document.getElementById(id);
     if (inp) inp.addEventListener("input", saveCurrentRegionInputsToState);
+  });
+  document.getElementById("regFrontendEnabled").addEventListener("change", () => {
+    saveCurrentRegionInputsToState();
+    renderRegionEditor(activeSettingsRegion);
+  });
+  document.getElementById("regChannelsEditor").addEventListener("change", (e) => {
+    if (e.target.classList.contains("reg-ch-toggle")) {
+      const row = e.target.closest(".reg-ch-row");
+      if (row) {
+        row.classList.toggle("is-off", !e.target.checked);
+        const span = e.target.nextElementSibling;
+        if (span) span.textContent = e.target.checked ? "已开启" : "已关闭";
+      }
+      saveCurrentRegionInputsToState();
+    }
+  });
+  document.getElementById("regChannelsEditor").addEventListener("input", (e) => {
+    if (e.target.classList.contains("reg-ch-url")) {
+      saveCurrentRegionInputsToState();
+    }
   });
 
   // Bulk Excel / CSV Product Import Modal

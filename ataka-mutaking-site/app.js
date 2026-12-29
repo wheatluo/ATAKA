@@ -597,6 +597,244 @@ const I18N = {
     ask_wa: "WHATSAPP",
     showing_prefix: "กำลังแสดง",
     showing_suffix: "รายการที่ตรงกัน"
+  },
+  vi: {
+    nav_home: "TRANG CHỦ",
+    nav_categories: "DANH MỤC",
+    nav_finder: "DÒNG XE",
+    nav_products: "SẢN PHẨM",
+    nav_racing: "ĐUA XE",
+    nav_support: "HỖ TRỢ",
+    nav_expo: "TRIỂN LÃM",
+    nav_stores: "CỬA HÀNG",
+    more_racing_btn: "XEM TOÀN BỘ KÊNH ĐUA XE & TRIỂN LÃM →",
+    more_expo_btn: "MỞ THƯ VIỆN MOTO SHOW →",
+    more_support_btn: "HƯỚNG DẪN CHÍNH HÃNG & CHỌN SIZE →",
+    hero_btn_shop: "XEM SẢN PHẨM",
+    hero_btn_finder: "CHỌN DÒNG XE",
+    cat_band_title: "MUA PHỤ TÙNG THEO DANH MỤC",
+    cat_band_sub: "Phụ tùng động cơ ATAKA & mâm/dàn chân CNC MUTAKIN cho các dòng xe phổ biến tại Đông Nam Á.",
+    cat_band_btn: "XEM TẤT CẢ SẢN PHẨM",
+    tile_superhead: "ĐẦU LÒNG 4V CNC",
+    tile_valves: "XUPAP ĐUA 21-4N",
+    tile_radiator: "KÉT NƯỚC ĐUA 2 HÀNG",
+    tile_cdi: "IC / CDI 9 CHẾ ĐỘ",
+    tile_brakes: "ĐĨA THẮNG 260MM 7075",
+    tile_rims: "MÂM CNC (511 / X5 / 525 / 801)",
+    tile_suspension: "PHUỘC NITƠ & PHUỘC TRƯỚC 3D CNC",
+    tile_esp160: "ĐẦU BÒ PCX160 / ADV160 / CLICK160",
+    finder_kicker: "TRA CỨU TƯƠNG THÍCH",
+    finder_title: "CHỌN DÒNG XE MÁY CỦA BẠN",
+    make_all: "TẤT CẢ",
+    model_all: "Tất cả xe ASEAN",
+    ataka_title: "ĐỘNG CƠ, KÉT NƯỚC, CDI & PHUỘC ĐUA",
+    ataka_desc: "Khẳng định trên đường đua Đông Nam Á: đầu bò 4V CNC, xupap 21-4N, két nước 2 hàng, CDI-9D, tay dên rèn và phuộc nitơ.",
+    ataka_btn: "XEM ATAKA RACING (320+ MẪU) →",
+    mutakin_title: "MÂM CNC, PHUỘC 3D, PHANH & GẮP NHÔM",
+    mutakin_desc: "Điều khiển sắc bén, ngoại hình nổi bật: mâm 511/X5/525/801/303, phuộc trước 3D CNC, gắp +2\", đĩa floating và trợ lực.",
+    mutakin_btn: "XEM MUTAKIN PARTS (239+ MẪU) →",
+    catalog_kicker: "DANH MỤC CHÍNH HÃNG",
+    catalog_title: "SẢN PHẨM NỔI BẬT ATAKA & MUTAKIN",
+    search_ph: "Tìm CDI, đầu bò 4V, két nước, mâm 511, Exciter...",
+    tab_all: "TẤT CẢ",
+    cat_all: "Tất cả",
+    cat_engine: "Động cơ & Đầu 4V",
+    cat_wheels: "Mâm CNC",
+    cat_suspension: "Phuộc",
+    cat_brakes: "Phanh & Gắp",
+    cat_cooling: "Két nước & CDI",
+    cat_gear: "Thùng & Đồ bảo hộ",
+    reset_btn: "ĐẶT LẠI",
+    empty_msg: "Không tìm thấy sản phẩm phù hợp.",
+    show_all_btn: "HIỆN TẤT CẢ",
+    view_specs: "XEM CHI TIẾT →",
+    craft_tag: "ẢNH CHỤP THẬT",
+    sw_black: "Đen Nhám",
+    sw_blue: "Xanh Cobalt",
+    sw_gold: "Vàng Anodized",
+    sw_kit: "Nguyên hộp",
+    craft_kicker: "SOI CHI TIẾT CNC CẬN CẢNH",
+    craft_title: "ĐỘ CHÍNH XÁC THẤY RÕ TỪNG CHI TIẾT",
+    craft_desc: "Mỗi linh kiện ATAKA & MUTAKIN đều được kiểm định chặt chẽ từ nắp CNC khắc laser, lò xo 1200 LBS/IN đến núm chỉnh rebound.",
+    mc_1: "Nắp CNC phay kim cương",
+    mc_2: "Núm chỉnh rebound (+ / −)",
+    mc_3: "Tem hologram & 1200LBS",
+    mc_4: "Bình khí nitơ N₂",
+    race_band_title: "CHỨNG MINH VÔ ĐỊCH TẠI ĐÔNG NAM Á",
+    race_band_sub: "Đối tác & kỷ lục gia drag/circuit tại Thái Lan, Philippines, Indonesia và Việt Nam.",
+    track_kicker: "THỰC TẾ ĐƯỜNG ĐUA · TSR & NGO",
+    track_title: "PODIUM, VẠCH XUẤT PHÁT & CỜ GIẢI ĐUA",
+    expo_band_title: "TRIỂN LÃM MOTO SHOW & ĐẠI SỨ",
+    expo_band_sub: "Trực tiếp từ gian hàng chính hãng ATAKA RACING × MUTAKIN.",
+    slogan_masked: "ENGINEERED TO WIN · CRAFTED TO LAST",
+    kpi_1: "Phụ tùng chính hãng",
+    kpi_2: "Thị trường trọng điểm",
+    kpi_3: "Kỷ lục Drag thực tế",
+    kpi_4: "Khắc laser chính hãng",
+    why_title: "VÌ SAO CHỌN ATAKA RACING & MUTAKIN",
+    w1_t: "CHỨNG MINH BỞI KỶ LỤC",
+    w1_d: "Được các đội đua vô địch ASEAN tin dùng.",
+    w2_t: "NHÔM CNC 6061-T6 & 7075",
+    w2_d: "Gia công chính xác chuẩn đường đua.",
+    w3_t: "THÉP CHỊU NHIỆT 21-4N",
+    w3_d: "Tối ưu cho khí hậu nóng ẩm Đông Nam Á.",
+    w4_t: "LẮP ZIN KHÔNG CHẾ CHÁO",
+    w4_d: "Chuẩn dòng xe Yamaha & Honda phổ biến.",
+    w5_t: "TEM HOLOGRAM CHỐNG GIẢ",
+    w5_d: "Khắc laser sắc nét, đóng hộp chính hãng.",
+    w6_t: "ĐIỆN TỬ 9 CHẾ ĐỘ",
+    w6_d: "CDI-9D và đầu bò đủ cỡ xupap.",
+    w7_t: "MÂM CNC SIÊU NHẸ",
+    w7_d: "Lắp sẵn bạc đạn & ống chỉ.",
+    w8_t: "KHO HÀNG KHU VỰC",
+    w8_d: "Giao nhanh từ cửa hàng chính hãng.",
+    w9_t: "HỖ TRỢ KỸ THUẬT",
+    w9_d: "Tư vấn phối đồ qua WhatsApp.",
+    w10_t: "KÊNH CHÍNH HÃNG",
+    w10_d: "Đảm bảo 100% hàng thật.",
+    faq_kicker: "HỖ TRỢ BIKER",
+    faq_title: "CÂU HỎI THƯỜNG GẶP (FAQ)",
+    store_kicker: "CỬA HÀNG CHÍNH HÃNG",
+    store_title: "MUA PHỤ TÙNG CHÍNH HÃNG TẠI ĐỊA PHƯƠNG",
+    st_tk_t: "TikTok Shop Chính Hãng",
+    st_tk_d: "Hơn 550 sản phẩm & video thực tế",
+    st_sp_t: "Shopee Chính Hãng",
+    st_sp_d: "Giao nhanh & mã giảm giá",
+    st_lz_t: "Lazada Mall",
+    st_lz_d: "Bảo hành chính hãng 100%",
+    st_wa_t: "Tư vấn WhatsApp",
+    st_wa_d: "Hỏi size xupap & lắp đặt",
+    footer_about: "ATAKA RACING & MUTAKIN Genuine Parts — phụ tùng hiệu năng cao cho đường đua và đường phố Đông Nam Á.",
+    ft_nav: "KHÁM PHÁ",
+    ft_lines: "DÒNG SẢN PHẨM",
+    ft_channels: "KÊNH CHÍNH HÃNG",
+    footer_rights: "Bảo lưu mọi quyền.",
+    modal_specs: "THÔNG SỐ KỸ THUẬT",
+    modal_fitment: "DÒNG XE TƯƠNG THÍCH",
+    buy_tk: "MUA TRÊN TIKTOK SHOP",
+    buy_sp: "SHOPEE CHÍNH HÃNG",
+    ask_wa: "WHATSAPP",
+    showing_prefix: "Đang hiển thị",
+    showing_suffix: "sản phẩm"
+  },
+  pt: {
+    nav_home: "INÍCIO",
+    nav_categories: "CATEGORIAS",
+    nav_finder: "MOTOS",
+    nav_products: "PRODUTOS",
+    nav_racing: "CORRIDAS",
+    nav_support: "SUPORTE",
+    nav_expo: "EVENTOS",
+    nav_stores: "LOJAS",
+    more_racing_btn: "VER CANAL DE CORRIDAS E EVENTOS →",
+    more_expo_btn: "ABRIR GALERIA MOTO SHOW →",
+    more_support_btn: "GUIA DE AUTENTICIDADE E MEDIDAS →",
+    hero_btn_shop: "VER PRODUTOS",
+    hero_btn_finder: "FILTRAR POR MOTO",
+    cat_band_title: "COMPRE PEÇAS POR CATEGORIA",
+    cat_band_sub: "Componentes de motor ATAKA e rodas/chassi CNC MUTAKIN comprovados nas pistas.",
+    cat_band_btn: "VER TODOS OS PRODUTOS",
+    tile_superhead: "CABEÇOTE 4V CNC",
+    tile_valves: "VÁLVULAS RACING 21-4N",
+    tile_radiator: "RADIADOR 2 FILEIRAS",
+    tile_cdi: "CDI PROGRAMÁVEL 9 MODOS",
+    tile_brakes: "DISCO FLUTUANTE 260MM",
+    tile_rims: "RODAS CNC (511 / X5 / 525 / 801)",
+    tile_suspension: "AMORTECEDORES & BENGALAS 3D CNC",
+    tile_esp160: "CABEÇOTES PCX160 / ADV160 / CLICK160",
+    finder_kicker: "BUSCA POR APLICAÇÃO",
+    finder_title: "SELECIONE O MODELO DA SUA MOTO",
+    make_all: "TODAS",
+    model_all: "Todos os Modelos",
+    ataka_title: "MOTOR, ARREFECIMENTO, CDI & SUSPENSÃO",
+    ataka_desc: "Feito para pódios e recordes: cabeçotes 4V CNC, válvulas 21-4N, radiadores 2 fileiras, CDI-9D, bielas forjadas e monoshocks.",
+    ataka_btn: "VER ATAKA RACING (320+ PEÇAS) →",
+    mutakin_title: "RODAS CNC, BENGALAS 3D, FREIOS & BALANÇA",
+    mutakin_desc: "Controle preciso e visual marcante: rodas 511/X5/525/801/303, bengalas 3D CNC, balança +2\", discos flutuantes e amortecedor de direção.",
+    mutakin_btn: "VER MUTAKIN PARTS (239+ PEÇAS) →",
+    catalog_kicker: "CATÁLOGO OFICIAL",
+    catalog_title: "DESTAQUES ATAKA & MUTAKIN",
+    search_ph: "Buscar CDI, cabeçote, radiador, roda 511, NMAX...",
+    tab_all: "TODAS",
+    cat_all: "Todos",
+    cat_engine: "Motor & 4V",
+    cat_wheels: "Rodas CNC",
+    cat_suspension: "Suspensão",
+    cat_brakes: "Freios & Balança",
+    cat_cooling: "Radiador & CDI",
+    cat_gear: "Baús & Acessórios",
+    reset_btn: "LIMPAR",
+    empty_msg: "Nenhum produto encontrado.",
+    show_all_btn: "MOSTRAR TODOS",
+    view_specs: "DETALHES →",
+    craft_tag: "FOTOS REAIS",
+    sw_black: "Preto",
+    sw_blue: "Azul Cobalto",
+    sw_gold: "Dourado",
+    sw_kit: "Kit Completo",
+    craft_kicker: "INSPEÇÃO MACRO CNC",
+    craft_title: "PRECISÃO QUE SE VÊ DE PERTO",
+    craft_desc: "Cada peça ATAKA & MUTAKIN passa por controle rigoroso: gravação a laser, mola 1200 LBS/IN e ajuste de retorno.",
+    mc_1: "Tampa CNC diamantada",
+    mc_2: "Regulador de retorno (+ / −)",
+    mc_3: "Selo holográfico & 1200LBS",
+    mc_4: "Cilindro de nitrogênio N₂",
+    race_band_title: "CAMPEÃO NAS PISTAS INTERNACIONAIS",
+    race_band_sub: "Recordes e pódios na Tailândia, Filipinas, Indonésia e Vietnã.",
+    track_kicker: "NAS PISTAS · TSR & NGO",
+    track_title: "PÓDIOS, GRID E BANDEIRAS",
+    expo_band_title: "FEIRAS & EMBAIXADORES",
+    expo_band_sub: "Direto do estande oficial ATAKA RACING × MUTAKIN.",
+    slogan_masked: "ENGINEERED TO WIN · CRAFTED TO LAST",
+    kpi_1: "Peças próprias",
+    kpi_2: "Mercados atendidos",
+    kpi_3: "Recorde comprovado",
+    kpi_4: "Gravação a laser",
+    why_title: "POR QUE ATAKA RACING & MUTAKIN",
+    w1_t: "COMPROVADO EM RECORDES",
+    w1_d: "Validado por equipes campeãs.",
+    w2_t: "ALUMÍNIO 6061-T6 & 7075",
+    w2_d: "Usinagem CNC de alta precisão.",
+    w3_t: "AÇO 21-4N RESISTENTE",
+    w3_d: "Feito para altas temperaturas.",
+    w4_t: "ENCAIXE DIRETO",
+    w4_d: "Plug & play para Yamaha & Honda.",
+    w5_t: "SELO HOLOGRÁFICO",
+    w5_d: "Autenticidade garantida.",
+    w6_t: "CDI 9 MODOS",
+    w6_d: "Curvas programáveis de ignição.",
+    w7_t: "RODAS CNC LEVES",
+    w7_d: "Rolamentos e espaçadores inclusos.",
+    w8_t: "ESTOQUE REGIONAL",
+    w8_d: "Envio rápido nas lojas oficiais.",
+    w9_t: "SUPORTE TÉCNICO",
+    w9_d: "Consultoria via WhatsApp.",
+    w10_t: "CANAIS OFICIAIS",
+    w10_d: "Compra 100% segura.",
+    faq_kicker: "SUPORTE",
+    faq_title: "PERGUNTAS FREQUENTES (FAQ)",
+    store_kicker: "LOJAS OFICIAIS",
+    store_title: "COMPRE PEÇAS ORIGINAIS NA SUA REGIÃO",
+    st_tk_t: "TikTok Shop Oficial",
+    st_tk_d: "Mais de 550 peças e vídeos reais",
+    st_sp_t: "Shopee Loja Oficial",
+    st_sp_d: "Envio rápido e cupons",
+    st_lz_t: "Lazada Oficial",
+    st_lz_d: "Garantia original",
+    st_wa_t: "WhatsApp Técnico",
+    st_wa_d: "Dúvidas sobre aplicação",
+    footer_about: "ATAKA RACING & MUTAKIN Genuine Parts — engenharia de performance para pistas e ruas.",
+    ft_nav: "EXPLORAR",
+    ft_lines: "LINHAS",
+    ft_channels: "CANAIS OFICIAIS",
+    footer_rights: "Todos os direitos reservados.",
+    modal_specs: "ESPECIFICAÇÕES TÉCNICAS",
+    modal_fitment: "MOTOS COMPATÍVEIS",
+    buy_tk: "TIKTOK SHOP",
+    buy_sp: "SHOPEE OFICIAL",
+    ask_wa: "WHATSAPP",
+    showing_prefix: "Exibindo",
+    showing_suffix: "produtos"
   }
 };
 
@@ -618,7 +856,9 @@ const el = {
   mobileMenuBtn: document.getElementById("mobileMenuBtn"),
   mainNav: document.getElementById("mainNav"),
   headerSearchBtn: document.getElementById("headerSearchBtn"),
-  regionSelect: document.getElementById("regionSelect"),
+  storesGrid: document.getElementById("storesGrid"),
+  footerChannels: document.getElementById("footerChannels"),
+  footerFlags: document.getElementById("footerFlags"),
   storesRegionBadge: document.getElementById("storesRegionBadge"),
   heroTrack: document.getElementById("heroTrack"),
   heroDots: document.getElementById("heroDots"),
@@ -805,18 +1045,15 @@ function getCurrentRegionCfg() {
 function applyGlobalSettings() {
   const s = CMS.settings || {};
   const cfg = getCurrentRegionCfg();
-  const links = window.getRegionStoreLinks(CMS, state.region);
-  const setLinks = (sel, url) => {
-    if (!url) return;
-    document.querySelectorAll(sel).forEach((a) => (a.href = url));
-  };
-  setLinks(".st-tiktok, .ft-link-tk", links.tiktokUrl);
-  setLinks(".st-shopee, .ft-link-sp", links.shopeeUrl);
-  setLinks(".st-lazada, .ft-link-lz", links.lazadaUrl);
-  setLinks(".st-wa, .ft-link-wa", links.whatsappUrl);
 
-  if (el.regionSelect && el.regionSelect.value !== state.region) {
-    el.regionSelect.value = state.region;
+  if (el.storesGrid && typeof window.renderStoreCardsHtml === "function") {
+    el.storesGrid.innerHTML = window.renderStoreCardsHtml(CMS, state.region, state.lang);
+  }
+  if (el.footerChannels && typeof window.renderFooterChannelsHtml === "function") {
+    el.footerChannels.innerHTML = window.renderFooterChannelsHtml(CMS, state.region, state.lang);
+  }
+  if (el.footerFlags && typeof window.getActiveRegionFlagsText === "function") {
+    el.footerFlags.textContent = window.getActiveRegionFlagsText(CMS);
   }
   if (el.storesRegionBadge) {
     const rName = state.lang === "zh" ? cfg.nameZh : cfg.nameEn;
@@ -826,21 +1063,13 @@ function applyGlobalSettings() {
   if (s.skuStat) document.getElementById("statSkuVal").textContent = s.skuStat;
   if (s.marketsStat) document.getElementById("statMarketVal").textContent = s.marketsStat;
   if (s.recordStat) document.getElementById("statRecordVal").textContent = s.recordStat;
-
-  if (el.backendModePill) {
-    if (window.CMS_BACKEND_ONLINE) {
-      el.backendModePill.textContent = "🟢 Live Backend API";
-      el.backendModePill.classList.add("is-live");
-    } else {
-      el.backendModePill.textContent = "🟡 Local Preview Mode";
-      el.backendModePill.classList.remove("is-live");
-    }
-  }
 }
 
 function getFilteredProducts() {
   const q = state.search.trim().toLowerCase();
-  const list = (CMS.products || []).filter((p) => p.published !== false);
+  const list = (CMS.products || []).filter(
+    (p) => p.published !== false && window.isProductAvailableInRegion(p, state.region)
+  );
   const yamahaModels = ["exciter", "spark", "nmax"];
   const hondaModels = ["click", "pcx", "sonic", "wave"];
 
@@ -1103,15 +1332,6 @@ async function init() {
       applyLanguage(b.dataset.lang);
     })
   );
-
-  // Region / Currency manual switcher
-  if (el.regionSelect) {
-    el.regionSelect.addEventListener("change", (e) => {
-      state.region = window.setManualRegion(e.target.value);
-      const nextLang = window.getDefaultLangForRegion(state.region);
-      applyLanguage(nextLang);
-    });
-  }
 
   // Hero controls
   el.heroDots.addEventListener("click", (e) => {
