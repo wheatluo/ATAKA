@@ -50,6 +50,11 @@
           <span class="nav-ico">⚙️</span>
           <span>店铺链接与 FAQ</span>
         </button>
+        <button class="nav-item" data-panel="inquiries">
+          <span class="nav-ico">📩</span>
+          <span>客户留言</span>
+          <span class="nav-count" id="navInqCount">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-foot">
@@ -60,6 +65,7 @@
           </div>
           <p id="backendStatusDesc">运行 <code>start-server.bat</code> 可启用真实文件上传与持久化数据库 <code>data/cms.json</code>。</p>
           <button class="btn-auth-mini" id="openLoginBtn" hidden>🔐 管理员登录</button>
+          <button class="btn-auth-mini btn-logout-mini" id="logoutBtn" hidden>🚪 退出登录</button>
         </div>
       </div>
     </aside>
@@ -126,12 +132,14 @@
               <span class="cloud-pill">后端 API 架构已就绪</span>
               <h3>内置 REST API 接口清单</h3>
               <ul class="cloud-list">
-                <li><code>GET /api/cms</code> — 前台实时拉取官网全部产品与海报数据</li>
-                <li><code>GET /api/region</code> — 按访客 IP 自动识别国家与本土币种（支持 <code>?country=MY|TH|ID|PH</code> 模拟）</li>
-                <li><code>POST /api/products/import</code> — Excel (.xlsx) / CSV 批量导入产品（自动过滤杂牌）</li>
-                <li><code>PUT /api/cms</code> — 后台鉴权保存并原子写入 <code>data/cms.json</code></li>
-                <li><code>POST /api/upload</code> — 真实图片上传至服务器 <code>assets/uploads/</code></li>
-                <li><code>POST /api/auth/login</code> — 后台管理员安全登录（默认 <code>admin / ataka2026</code>）</li>
+                <li><code>GET /api/public/cms</code> — 前台单次拉取已发布且本国可售的产品与海报</li>
+                <li><code>GET /api/public/product</code> — 按 ID 精确查询单品详情与本国有效购买渠道</li>
+                <li><code>GET /api/region</code> — 按访客 IP 自动识别国家与本土币种（支持 <code>?country=TH|ID|PH</code> 模拟）</li>
+                <li><code>POST /api/products/import</code> — Excel (.xlsx) / CSV 分国批量导入（绑定预览 ID、自动过滤杂牌）</li>
+                <li><code>POST/PUT/PATCH/DELETE /api/admin/products</code> — 单品级独立 CRUD（避免多窗口覆盖）</li>
+                <li><code>PUT /api/cms</code> — 后台鉴权全站保存（携带 <code>If-Match</code> 版本号乐观锁 + 自动快照备份）</li>
+                <li><code>POST /api/upload</code> — 真实图片上传至服务器 <code>assets/uploads/</code>（含格式魔数校验）</li>
+                <li><code>POST /api/auth/login</code> — 后台管理员安全登录（环境变量配置凭据 + 失败限频 + 过期会话）</li>
               </ul>
             </div>
           </div>
@@ -186,6 +194,7 @@
               </select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline-sm" id="openCatMgrBtn">🏷️ 管理配件分类</button>
               <button class="btn-outline-sm" id="openImportBtn">📥 批量导入 Excel / CSV</button>
               <button class="btn-publish" id="addNewProdBtn">+ 新增产品</button>
             </div>
@@ -209,6 +218,7 @@
               <tbody id="adminProdTbody"></tbody>
             </table>
           </div>
+          <div class="admin-pagination" id="adminProdPagination"></div>
         </section>
 
         <!-- Panel 3: Hero Banners -->
@@ -322,7 +332,92 @@
             <div class="editor-stack" id="faqEditorList"></div>
           </div>
         </section>
+        <!-- Panel 7: Customer Inquiries -->
+        <section class="panel" id="panel-inquiries">
+          <div class="panel-toolbar">
+            <div class="toolbar-filters">
+              <select id="inqStatusFilter" class="select-input">
+                <option value="all">全部留言状态</option>
+                <option value="unread">未读</option>
+                <option value="read">已读</option>
+                <option value="replied">已回复</option>
+              </select>
+            </div>
+            <button type="button" class="btn-outline-sm" id="refreshInqBtn">🔄 刷新留言</button>
+          </div>
+          <div class="table-card">
+            <table class="prod-table">
+              <thead>
+                <tr>
+                  <th style="width:140px;">时间 / 编号</th>
+                  <th style="width:140px;">客户姓名 / 地区</th>
+                  <th style="width:190px;">联系方式</th>
+                  <th style="width:110px;">主题</th>
+                  <th>留言内容</th>
+                  <th style="width:115px;">状态</th>
+                  <th style="width:130px;text-align:right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminInqTbody"></tbody>
+            </table>
+          </div>
+        </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Dynamic Category Manager Modal -->
+  <div class="login-backdrop" id="catManagerModal" aria-hidden="true">
+    <div class="import-modal-box" style="width:min(780px,96vw);">
+      <div class="drawer-header">
+        <h2>🏷️ 配件分类管理（修改后前台下拉与筛选自动同步）</h2>
+        <button class="drawer-close" id="catMgrCloseBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="import-modal-body">
+        <form id="catAddForm" class="cat-add-form">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="catSlugInput">分类标识 (slug，英文小写)*</label>
+              <input type="text" id="catSlugInput" placeholder="如 exhaust / chain" pattern="[a-z0-9][a-z0-9_-]{0,39}" required />
+            </div>
+            <div class="field">
+              <label for="catNameZhInput">中文名称 *</label>
+              <input type="text" id="catNameZhInput" placeholder="如 排气系统" required />
+            </div>
+            <div class="field">
+              <label for="catNameEnInput">英文名称 *</label>
+              <input type="text" id="catNameEnInput" placeholder="如 Exhaust Systems" required />
+            </div>
+          </div>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <div class="field"><label for="catNameThInput">泰语名称（可选）</label><input type="text" id="catNameThInput" /></div>
+            <div class="field"><label for="catNameIdInput">印尼语名称（可选）</label><input type="text" id="catNameIdInput" /></div>
+            <div class="field"><label for="catNameViInput">越南语名称（可选）</label><input type="text" id="catNameViInput" /></div>
+            <div class="field"><label for="catNamePtInput">葡语名称（可选）</label><input type="text" id="catNamePtInput" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button type="submit" class="btn-publish" id="catAddSubmitBtn">+ 新增分类</button>
+          </div>
+        </form>
+
+        <div class="import-table-scroll" style="margin-top:16px;max-height:300px;">
+          <table class="prod-table import-mini-tbl">
+            <thead>
+              <tr>
+                <th style="width:120px;">标识 (slug)</th>
+                <th>中文名</th>
+                <th>英文名</th>
+                <th style="width:90px;">产品数</th>
+                <th style="width:90px;text-align:right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="catMgrTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="drawer-header" style="border-top:1px solid var(--border);border-bottom:0;justify-content:flex-end;">
+        <button type="button" class="btn-subtle" id="catMgrDoneBtn">关闭</button>
+      </div>
     </div>
   </div>
 
@@ -426,20 +521,9 @@
           <textarea id="pfSpecs" rows="4"></textarea>
         </div>
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="pfTiktok">单品 TikTok Shop 链接（可选）</label>
-            <input type="url" id="pfTiktok" />
-          </div>
-          <div class="field">
-            <label for="pfShopee">单品 Shopee 链接（可选）</label>
-            <input type="url" id="pfShopee" />
-          </div>
-        </div>
-
         <div class="field">
           <div class="subsec-bar" style="margin-bottom:6px;">
-            <label style="margin:0;">🌏 分国家售卖开关与独立定价（留空则按 USD 基准价自动折算）</label>
+            <label style="margin:0;">🌏 分国家售卖开关、独立定价与单品链接（链接按国家隔离，避免串店；留空价格则按 USD 基准价折算）</label>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn-outline-sm" id="mkSelectAllBtn" style="padding:3px 8px;font-size:0.72rem;">全选</button>
               <button type="button" class="btn-outline-sm" id="mkSelectSeaBtn" style="padding:3px 8px;font-size:0.72rem;">仅出海市场</button>
@@ -474,13 +558,27 @@
           🛡️ <strong>自有品牌防火墙已开启</strong>：系统将自动识别并<strong>严格过滤所有第三方杂牌</strong>（如 Enkei / Ohlins / YSS / Arai / Givi / Brembo / RCB / UMA 等），仅导入 <strong>ATAKA</strong> 与 <strong>MUTAKIN</strong> 自有品牌产品，并自动提取分类、适配车型与主图。
         </div>
 
-        <div class="form-grid-3" style="margin-top:14px;">
+        <div class="form-grid-2" style="margin-top:14px;">
           <div class="field">
             <label for="importFileInput">选择 TikTok / Shopee 导出表格</label>
             <input type="file" id="importFileInput" accept=".xlsx,.csv" />
           </div>
           <div class="field">
-            <label for="importCurrency">表格内价格币种（自动折算 USD）</label>
+            <label for="importTargetMarket">目标导入国家 / 地区</label>
+            <select id="importTargetMarket">
+              <option value="ALL">全部市场（不改动现有国家开关）</option>
+              <option value="TH">🇹🇭 仅泰国 (TH)</option>
+              <option value="PH">🇵🇭 仅菲律宾 (PH)</option>
+              <option value="ID">🇮🇩 仅印尼 (ID)</option>
+              <option value="BR">🇧🇷 仅巴西 (BR)</option>
+              <option value="VN">🇻🇳 仅越南 (VN)</option>
+              <option value="CN">🇨🇳 仅中国大陆 (CN)</option>
+              <option value="GLOBAL">🌐 仅国际速卖通 (GLOBAL)</option>
+              <option value="MY">🇲🇾 仅马来西亚预留 (MY)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="importCurrency">表格内价格币种（精确折算 USD）</label>
             <select id="importCurrency">
               <option value="USD">USD ($) — 美元</option>
               <option value="THB">THB (฿) — 泰铢</option>
@@ -496,7 +594,7 @@
             <label for="importDupStrategy">重复产品 ID 处理方式</label>
             <select id="importDupStrategy">
               <option value="skip">跳过已存在产品</option>
-              <option value="update">覆盖更新已存在产品</option>
+              <option value="update">无损更新（保留已有翻译与状态）</option>
             </select>
           </div>
         </div>
@@ -551,14 +649,14 @@
         <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN" class="sb-logo-img sb-logo-mtk" />
       </div>
       <h2>管理员安全登录</h2>
-      <p class="login-hint">已连接到 Python 持久化后端，登录后可保存修改与上传图片。<br/>默认账号：<code>admin</code> &nbsp; 密码：<code>ataka2026</code></p>
+      <p class="login-hint">已连接到 Python 持久化后端，请输入环境变量配置的管理员账号与密码登录。</p>
       <div class="field">
         <label for="loginUser">管理员账号</label>
-        <input type="text" id="loginUser" value="admin" required />
+        <input type="text" id="loginUser" placeholder="请输入管理员账号" autocomplete="username" required />
       </div>
       <div class="field">
         <label for="loginPass">密码</label>
-        <input type="password" id="loginPass" value="ataka2026" required />
+        <input type="password" id="loginPass" placeholder="请输入管理员密码" autocomplete="current-password" required />
       </div>
       <p class="login-err" id="loginErr" hidden></p>
       <button type="submit" class="btn-publish" style="width:100%;">登录 CMS 后台</button>

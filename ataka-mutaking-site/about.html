@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — ATAKA RACING × MUTAKIN Official</title>
+  <meta name="description" content="Learn about ATAKA RACING and MUTAKIN Genuine Parts — our dual-brand engineering heritage, design philosophy, CNC manufacturing standards, and motorsport mission." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body data-channel="about">
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-accent-bar"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
+        <span class="nav-logo-divider">×</span>
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <div class="nav-item-dd">
+          <a href="index.html" class="nav-dd-trigger" data-nav-page="home" data-nav-key="nav_home">HOME</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="index.html#categories" data-nav-key="nav_home_cats">Product Categories</a>
+            <a href="index.html#catalog" data-nav-key="nav_home_featured">Featured Parts</a>
+            <a href="index.html#craftsmanship" data-nav-key="nav_home_craft">CNC Quality</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="products.html" class="nav-dd-trigger" data-nav-page="products" data-nav-key="nav_products">PRODUCTS</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown" id="navProductsDropdown"></div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="racing.html" class="nav-dd-trigger" data-nav-page="racing" data-nav-key="nav_racing">RACING</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="racing.html#champions" data-nav-key="nav_race_champs">Championship Wall</a>
+            <a href="racing.html#track" data-nav-key="nav_race_track">Track Highlights</a>
+            <a href="racing.html#ambassadors" data-nav-key="nav_race_expo">Moto Shows</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="about.html" class="nav-dd-trigger nav-active" data-nav-page="about" data-nav-key="nav_about">ABOUT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="about.html#story" data-nav-key="nav_about_story">Our Story</a>
+            <a href="about.html#philosophy" data-nav-key="nav_about_phil">Brand Philosophy</a>
+            <a href="about.html#standards" data-nav-key="nav_about_std">Quality Standards</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="contact.html" class="nav-dd-trigger" data-nav-page="contact" data-nav-key="nav_contact">CONTACT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="contact.html#contact-form" data-nav-key="nav_contact_form">Send a Message</a>
+            <a href="contact.html#stores" data-nav-key="nav_contact_stores">Official Stores</a>
+            <a href="contact.html#faq" data-nav-key="nav_contact_faq">FAQ</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="header-right">
+        <div class="header-search-wrap">
+          <form class="header-search-form" id="headerSearchForm" role="search">
+            <input type="search" class="header-search-input" id="headerSearchInput" placeholder="Search parts..." aria-label="Search parts" />
+            <button type="button" class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="th">TH</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="pt">PT</button>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="channel-hero hero-about">
+    <div class="container">
+      <div class="channel-breadcrumb">
+        <a href="index.html" data-nav-key="nav_home">HOME</a>
+        <span>/</span>
+        <span data-nav-key="nav_about">ABOUT</span>
+      </div>
+      <h1 class="channel-h1" data-i18n="about_h1">ENGINEERED TO WIN. CRAFTED TO LAST.</h1>
+      <p class="channel-sub" data-i18n="about_sub">
+        ATAKA RACING and MUTAKIN Genuine Parts unite race-proven powertrain engineering with precision CNC chassis craft — built for dedicated riders, street builders, and championship teams worldwide.
+      </p>
+    </div>
+  </section>
+
+  <!-- Brand Story & Dual-Brand Division -->
+  <section class="support-section" id="story">
+    <div class="container">
+      <span class="mini-eyebrow" data-i18n="about_story_kicker">DUAL-BRAND HERITAGE</span>
+      <h2 class="section-condensed" data-i18n="about_story_title">TWO SPECIALIZED BRANDS, ONE ENGINEERING STANDARD</h2>
+
+      <div class="about-brands-grid">
+        <article class="about-brand-card">
+          <div class="about-brand-media">
+            <img src="assets/official/brand-posters/brand-poster-04.jpg" alt="ATAKA RACING" loading="lazy" />
+          </div>
+          <div class="about-brand-body">
+            <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="about-brand-logo" />
+            <h3 data-i18n="about_ataka_t">ATAKA RACING — Power, Cooling &amp; Control</h3>
+            <p data-i18n="about_ataka_d">
+              Dedicated to high-output engine architecture, thermal management, programmable ignition, and adjustable nitrogen suspension. Every cylinder head, valve set, radiator, and monoshock is refined through continuous dyno and track validation.
+            </p>
+          </div>
+        </article>
+
+        <article class="about-brand-card is-mutakin">
+          <div class="about-brand-media">
+            <img src="assets/official/brand-posters/brand-poster-05.jpg" alt="MUTAKIN Genuine Parts" loading="lazy" />
+          </div>
+          <div class="about-brand-body">
+            <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="about-brand-logo about-brand-logo-mtk" />
+            <h3 data-i18n="about_mutakin_t">MUTAKIN — CNC Chassis, Wheels &amp; Braking</h3>
+            <p data-i18n="about_mutakin_d">
+              Focused on lightweight rolling dynamics, confident stopping power, and unmistakable billet aesthetics — producing signature CNC alloy sport rims, 3D front forks, extended swingarms, floating brake discs, and precision steering dampers.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy Pillars -->
+  <section class="support-section alt-bg" id="philosophy">
+    <div class="container">
+      <span class="mini-eyebrow" data-i18n="about_phil_kicker">BRAND PHILOSOPHY</span>
+      <h2 class="section-condensed" data-i18n="about_phil_title">WHAT DRIVES EVERY COMPONENT WE BUILD</h2>
+
+      <div class="about-pillars-grid">
+        <article class="about-pillar-card">
+          <span class="about-pillar-num">01</span>
+          <h3 data-i18n="about_p1_t">Track-Validated Engineering</h3>
+          <p data-i18n="about_p1_d">
+            Before a part reaches everyday riders, it proves its durability under real race heat, high-RPM vibration, and repeated hard braking across regional drag and circuit events.
+          </p>
+        </article>
+        <article class="about-pillar-card">
+          <span class="about-pillar-num">02</span>
+          <h3 data-i18n="about_p2_t">Precision Materials &amp; Tolerance</h3>
+          <p data-i18n="about_p2_d">
+            We machine with aerospace-grade 6061-T6 and 7075 aluminum alloys, 21-4N heat-resistant valve steel, and laser-etched CNC finishes so every bolt-on fitment feels factory solid.
+          </p>
+        </article>
+        <article class="about-pillar-card">
+          <span class="about-pillar-num">03</span>
+          <h3 data-i18n="about_p3_t">Built for Real Riders</h3>
+          <p data-i18n="about_p3_d">
+            From daily commuters seeking cleaner cooling and smoother suspension to custom builders chasing sharper handling, we design honest hardware backed by clear technical guidance.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quality Standards & Live KPI Strip -->
+  <section class="support-section" id="standards">
+    <div class="container">
+      <span class="mini-eyebrow" data-i18n="about_std_kicker">MANUFACTURING &amp; QC STANDARDS</span>
+      <h2 class="section-condensed" data-i18n="about_std_title">PRECISION YOU CAN VERIFY UP CLOSE</h2>
+
+      <div class="about-kpi-strip">
+        <div class="about-kpi-item">
+          <strong id="aboutStatProducts">550+</strong>
+          <span data-i18n="about_kpi_1">Own-Brand Parts</span>
+        </div>
+        <div class="about-kpi-item">
+          <strong id="aboutStatMarkets">6+</strong>
+          <span data-i18n="about_kpi_2">Active Regions</span>
+        </div>
+        <div class="about-kpi-item">
+          <strong id="aboutStatRecord">6.76s</strong>
+          <span data-i18n="about_kpi_3">Proven Drag Record</span>
+        </div>
+        <div class="about-kpi-item">
+          <strong>100%</strong>
+          <span data-i18n="about_kpi_4">Laser-Etched Authentic</span>
+        </div>
+      </div>
+
+      <div class="about-macro-grid">
+        <figure class="macro-tile" data-lightbox="assets/brand/ataka-cnc-cap-detail.jpg">
+          <img src="assets/brand/ataka-cnc-cap-detail.jpg" alt="CNC diamond-cut cap detail" loading="lazy" />
+          <figcaption data-i18n="about_qc_1">Diamond-Cut CNC Finish</figcaption>
+        </figure>
+        <figure class="macro-tile" data-lightbox="assets/brand/ataka-rebound-dial-detail.jpg">
+          <img src="assets/brand/ataka-rebound-dial-detail.jpg" alt="Rebound damping adjuster dial" loading="lazy" />
+          <figcaption data-i18n="about_qc_2">Calibrated Rebound Control</figcaption>
+        </figure>
+        <figure class="macro-tile" data-lightbox="assets/brand/ataka-spring-badge-detail.jpg">
+          <img src="assets/brand/ataka-spring-badge-detail.jpg" alt="Hologram authenticity badge" loading="lazy" />
+          <figcaption data-i18n="about_qc_3">Security Seal &amp; Spec Print</figcaption>
+        </figure>
+        <figure class="macro-tile" data-lightbox="assets/brand/ataka-nitrogen-detail.jpg">
+          <img src="assets/brand/ataka-nitrogen-detail.jpg" alt="Pressurized nitrogen shock body" loading="lazy" />
+          <figcaption data-i18n="about_qc_4">Pressurized N₂ Architecture</figcaption>
+        </figure>
+      </div>
+
+      <div class="about-cta-row">
+        <a href="products.html" class="btn-moto btn-blue-solid" data-i18n="about_cta_products">EXPLORE PRODUCTS →</a>
+        <a href="racing.html" class="btn-moto btn-black-solid" data-i18n="about_cta_racing">RACING HERITAGE</a>
+        <a href="contact.html" class="btn-moto btn-outline-dark" data-i18n="about_cta_contact">CONTACT US</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
+      <div class="footer-admin-row">
+        <a href="index.html" class="admin-entry-link" data-nav-key="nav_home">HOME</a>
+        <span style="opacity:.4;">|</span>
+        <a href="products.html" class="admin-entry-link" data-nav-key="nav_products">PRODUCTS</a>
+        <span style="opacity:.4;">|</span>
+        <a href="contact.html" class="admin-entry-link" data-nav-key="nav_contact">CONTACT</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-nav-key="mb_home">HOME</span></a>
+    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-nav-key="mb_products">PARTS</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-nav-key="mb_racing">RACING</span></a>
+    <a href="about.html" class="mb-item active"><span class="mb-ico">🏢</span><span data-nav-key="mb_about">ABOUT</span></a>
+    <a href="contact.html" class="mb-item"><span class="mb-ico">✉️</span><span data-nav-key="mb_contact">CONTACT</span></a>
+  </nav>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="photoLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="Preview" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="cms-data.js"></script>
+  <script src="channel-pages.js"></script>
+</body>
+</html>

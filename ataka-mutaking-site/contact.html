@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — ATAKA RACING × MUTAKIN Official</title>
+  <meta name="description" content="Get in touch with ATAKA RACING & MUTAKIN for product inquiries, technical fitment questions, official store channels, and customer support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body data-channel="contact">
+  <header class="site-header scrolled" id="siteHeader">
+    <div class="header-accent-bar"></div>
+    <div class="container header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+        <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
+        <span class="nav-logo-divider">×</span>
+        <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <div class="nav-item-dd">
+          <a href="index.html" class="nav-dd-trigger" data-nav-page="home" data-nav-key="nav_home">HOME</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="index.html#categories" data-nav-key="nav_home_cats">Product Categories</a>
+            <a href="index.html#catalog" data-nav-key="nav_home_featured">Featured Parts</a>
+            <a href="index.html#craftsmanship" data-nav-key="nav_home_craft">CNC Quality</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="products.html" class="nav-dd-trigger" data-nav-page="products" data-nav-key="nav_products">PRODUCTS</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown" id="navProductsDropdown"></div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="racing.html" class="nav-dd-trigger" data-nav-page="racing" data-nav-key="nav_racing">RACING</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="racing.html#champions" data-nav-key="nav_race_champs">Championship Wall</a>
+            <a href="racing.html#track" data-nav-key="nav_race_track">Track Highlights</a>
+            <a href="racing.html#ambassadors" data-nav-key="nav_race_expo">Moto Shows</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="about.html" class="nav-dd-trigger" data-nav-page="about" data-nav-key="nav_about">ABOUT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="about.html#story" data-nav-key="nav_about_story">Our Story</a>
+            <a href="about.html#philosophy" data-nav-key="nav_about_phil">Brand Philosophy</a>
+            <a href="about.html#standards" data-nav-key="nav_about_std">Quality Standards</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="contact.html" class="nav-dd-trigger nav-active" data-nav-page="contact" data-nav-key="nav_contact">CONTACT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="contact.html#contact-form" data-nav-key="nav_contact_form">Send a Message</a>
+            <a href="contact.html#stores" data-nav-key="nav_contact_stores">Official Stores</a>
+            <a href="contact.html#faq" data-nav-key="nav_contact_faq">FAQ</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="header-right">
+        <div class="header-search-wrap">
+          <form class="header-search-form" id="headerSearchForm" role="search">
+            <input type="search" class="header-search-input" id="headerSearchInput" placeholder="Search parts..." aria-label="Search parts" />
+            <button type="button" class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="th">TH</button>
+          <button class="lang-btn" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="pt">PT</button>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="channel-hero hero-support">
+    <div class="container">
+      <div class="channel-breadcrumb">
+        <a href="index.html" data-nav-key="nav_home">HOME</a>
+        <span>/</span>
+        <span data-nav-key="nav_contact">CONTACT</span>
+      </div>
+      <h1 class="channel-h1" data-i18n="contact_h1">CONTACT ATAKA × MUTAKIN</h1>
+      <p class="channel-sub" data-i18n="contact_sub">
+        Have a question about specifications, part fitment, or your order on our official stores? Leave us a message and our support team will get back to you promptly.
+      </p>
+    </div>
+  </section>
+
+  <!-- Contact Form & Support Info -->
+  <section class="support-section" id="contact-form">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-form-card">
+          <span class="mini-eyebrow" data-i18n="contact_form_kicker">ONLINE MESSAGE</span>
+          <h2 class="section-condensed" style="margin-bottom:18px;" data-i18n="contact_form_title">SEND US A MESSAGE</h2>
+
+          <form id="contactForm" class="contact-form" novalidate>
+            <div class="cf-hp" aria-hidden="true">
+              <label for="cfWebsite">Website</label>
+              <input type="text" id="cfWebsite" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="cf-row-2">
+              <div class="cf-field">
+                <label for="cfName" data-i18n="cf_name_lbl">Full Name *</label>
+                <input type="text" id="cfName" name="name" required minlength="2" maxlength="100" placeholder="Your name" data-i18n-placeholder="cf_name_ph" />
+              </div>
+              <div class="cf-field">
+                <label for="cfEmail" data-i18n="cf_email_lbl">Email Address *</label>
+                <input type="email" id="cfEmail" name="email" required maxlength="150" placeholder="you@example.com" data-i18n-placeholder="cf_email_ph" />
+              </div>
+            </div>
+
+            <div class="cf-row-2">
+              <div class="cf-field">
+                <label for="cfPhone" data-i18n="cf_phone_lbl">Phone / WhatsApp *</label>
+                <input type="tel" id="cfPhone" name="phone" required minlength="5" maxlength="40" placeholder="+66 / +62 / +63 / +84 / +55 ..." data-i18n-placeholder="cf_phone_ph" />
+              </div>
+              <div class="cf-field">
+                <label for="cfTopic" data-i18n="cf_topic_lbl">Inquiry Topic</label>
+                <select id="cfTopic" name="topic">
+                  <option value="fitment" data-i18n="cf_topic_fitment">Part Fitment &amp; Specs</option>
+                  <option value="order" data-i18n="cf_topic_order">Official Store Order Help</option>
+                  <option value="product" data-i18n="cf_topic_product">Product Information</option>
+                  <option value="other" data-i18n="cf_topic_other">Other Question</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cf-field">
+              <label for="cfMessage" data-i18n="cf_msg_lbl">Message *</label>
+              <textarea id="cfMessage" name="message" rows="5" required minlength="5" maxlength="2000" placeholder="Tell us your motorcycle model, year, and the part you are asking about..." data-i18n-placeholder="cf_msg_ph"></textarea>
+            </div>
+
+            <div id="cfFeedback" class="cf-feedback" role="status" aria-live="polite" hidden></div>
+
+            <button type="submit" id="cfSubmitBtn" class="btn-moto btn-blue-solid cf-submit-btn" data-i18n="cf_submit">SEND MESSAGE</button>
+          </form>
+        </div>
+
+        <aside class="contact-info-card">
+          <span class="mini-eyebrow" data-i18n="ci_kicker">SUPPORT DESK</span>
+          <h3 data-i18n="ci_title">HOW WE CAN HELP</h3>
+          <p data-i18n="ci_desc">
+            Our product specialists respond directly to rider questions covering specifications, installation tips, and official store verification.
+          </p>
+
+          <div class="ci-list">
+            <div class="ci-item">
+              <strong data-i18n="ci_1_t">⏱ Typical Response Time</strong>
+              <span data-i18n="ci_1_d">Within 1 business day (Monday – Saturday).</span>
+            </div>
+            <div class="ci-item">
+              <strong data-i18n="ci_2_t">🏍 Include Bike Details</strong>
+              <span data-i18n="ci_2_d">Share your exact bike model and part name so we can confirm compatibility faster.</span>
+            </div>
+            <div class="ci-item">
+              <strong data-i18n="ci_3_t">🛡 Genuine Official Channels</strong>
+              <span data-i18n="ci_3_d">Purchase directly from the verified regional stores listed below.</span>
+            </div>
+          </div>
+
+          <a href="#stores" class="btn-moto btn-black-solid" style="width:100%;margin-top:8px;" data-i18n="ci_btn_stores">VIEW OFFICIAL STORES</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Regional Official Stores -->
+  <section class="support-section alt-bg" id="stores">
+    <div class="container">
+      <div class="stores-head-row">
+        <span class="mini-eyebrow" data-i18n="store_kicker">OFFICIAL DIRECT STORES</span>
+        <h2 class="section-condensed" data-i18n="store_title">SHOP AUTHENTIC PARTS IN YOUR REGION</h2>
+        <span class="active-region-badge" id="storesRegionBadge">🌐 International · USD ($)</span>
+      </div>
+      <div class="stores-grid" id="storesGrid"></div>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section class="support-section" id="faq">
+    <div class="container faq-shell">
+      <div class="faq-head">
+        <span class="mini-eyebrow" data-i18n="faq_kicker">RIDER SUPPORT</span>
+        <h2 class="section-condensed" data-i18n="faq_title">FREQUENTLY ASKED QUESTIONS</h2>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top:0;">
+      <p>© 2026 ATAKA RACING &amp; MUTAKIN GENUINE PARTS. <span data-i18n="footer_rights">All rights reserved.</span></p>
+      <div class="footer-admin-row">
+        <a href="index.html" class="admin-entry-link" data-nav-key="nav_home">HOME</a>
+        <span style="opacity:.4;">|</span>
+        <a href="products.html" class="admin-entry-link" data-nav-key="nav_products">PRODUCTS</a>
+        <span style="opacity:.4;">|</span>
+        <a href="about.html" class="admin-entry-link" data-nav-key="nav_about">ABOUT</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-nav-key="mb_home">HOME</span></a>
+    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-nav-key="mb_products">PARTS</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-nav-key="mb_racing">RACING</span></a>
+    <a href="about.html" class="mb-item"><span class="mb-ico">🏢</span><span data-nav-key="mb_about">ABOUT</span></a>
+    <a href="contact.html" class="mb-item active"><span class="mb-ico">✉️</span><span data-nav-key="mb_contact">CONTACT</span></a>
+  </nav>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="photoLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="Preview" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="cms-data.js"></script>
+  <script src="channel-pages.js"></script>
+</body>
+</html>

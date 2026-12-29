@@ -16,28 +16,63 @@
   <header class="site-header" id="siteHeader">
     <div class="header-accent-bar"></div>
     <div class="container header-inner">
-      <a href="#top" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
+      <a href="index.html" class="brand-lockup" aria-label="ATAKA RACING and MUTAKIN Home">
         <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING Official Logo" class="nav-logo nav-logo-ataka" />
         <span class="nav-logo-divider">×</span>
         <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN Genuine Parts Official Logo" class="nav-logo nav-logo-mutakin" />
       </a>
 
       <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
-        <a href="index.html" class="nav-active" data-i18n="nav_home">HOME</a>
-        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
-        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
-        <a href="racing.html" data-i18n="nav_racing">RACING</a>
-        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
-        <a href="#stores" data-i18n="nav_stores">STORES</a>
+        <div class="nav-item-dd">
+          <a href="index.html" class="nav-dd-trigger nav-active" data-nav-page="home" data-nav-key="nav_home">HOME</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="index.html#categories" data-nav-key="nav_home_cats">Product Categories</a>
+            <a href="index.html#catalog" data-nav-key="nav_home_featured">Featured Parts</a>
+            <a href="index.html#craftsmanship" data-nav-key="nav_home_craft">CNC Quality</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="products.html" class="nav-dd-trigger" data-nav-page="products" data-nav-key="nav_products">PRODUCTS</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown" id="navProductsDropdown"></div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="racing.html" class="nav-dd-trigger" data-nav-page="racing" data-nav-key="nav_racing">RACING</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="racing.html#champions" data-nav-key="nav_race_champs">Championship Wall</a>
+            <a href="racing.html#track" data-nav-key="nav_race_track">Track Highlights</a>
+            <a href="racing.html#ambassadors" data-nav-key="nav_race_expo">Moto Shows</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="about.html" class="nav-dd-trigger" data-nav-page="about" data-nav-key="nav_about">ABOUT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="about.html#story" data-nav-key="nav_about_story">Our Story</a>
+            <a href="about.html#philosophy" data-nav-key="nav_about_phil">Brand Philosophy</a>
+            <a href="about.html#standards" data-nav-key="nav_about_std">Quality Standards</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="contact.html" class="nav-dd-trigger" data-nav-page="contact" data-nav-key="nav_contact">CONTACT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="contact.html#contact-form" data-nav-key="nav_contact_form">Send a Message</a>
+            <a href="contact.html#stores" data-nav-key="nav_contact_stores">Official Stores</a>
+            <a href="contact.html#faq" data-nav-key="nav_contact_faq">FAQ</a>
+          </div>
+        </div>
       </nav>
 
       <div class="header-right">
-        <button class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20l-3.5-3.5"></path>
-          </svg>
-        </button>
+        <div class="header-search-wrap">
+          <form class="header-search-form" id="headerSearchForm" role="search">
+            <input type="search" class="header-search-input" id="headerSearchInput" placeholder="Search parts..." aria-label="Search parts" />
+            <button type="button" class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
         <div class="lang-switcher" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
@@ -70,8 +105,8 @@
               Championship-proven CNC 4V superheads, racing radiators, programmable CDI, forged sport rims &amp; adjustable suspension — trusted by drag &amp; circuit winners across Southeast Asia.
             </p>
             <div class="hero-btn-row">
-              <a href="#catalog" class="btn-moto btn-red" data-i18n="hero_btn_shop">EXPLORE PRODUCTS</a>
-              <a href="#parts-finder" class="btn-moto btn-outline-white" data-i18n="hero_btn_finder">PARTS FINDER</a>
+              <a href="products.html" class="btn-moto btn-red" data-i18n="hero_btn_shop">EXPLORE PRODUCTS</a>
+              <a href="about.html" class="btn-moto btn-outline-white" data-nav-key="nav_about">ABOUT US</a>
             </div>
           </div>
         </div>
@@ -190,43 +225,6 @@
     </div>
   </section>
 
-  <!-- Section 3: Parts Finder with REAL Official YAMAHA & HONDA Logos -->
-  <section class="finder-band" id="parts-finder">
-    <div class="container">
-      <div class="finder-shell">
-        <div class="finder-top">
-          <div>
-            <span class="mini-eyebrow" data-i18n="finder_kicker">PRECISION FITMENT FINDER</span>
-            <h2 class="section-condensed" data-i18n="finder_title">SELECT YOUR MOTORCYCLE PLATFORM</h2>
-          </div>
-
-          <div class="bike-make-cards" role="group" aria-label="Select motorcycle make">
-            <button class="make-logo-btn active" data-make="all">
-              <span class="make-all-txt" data-i18n="make_all">ALL MODELS</span>
-            </button>
-            <button class="make-logo-btn" data-make="yamaha" aria-label="Yamaha">
-              <img src="assets/official/bike-logos/yamaha-logo.png" alt="YAMAHA Official Logo" />
-            </button>
-            <button class="make-logo-btn" data-make="honda" aria-label="Honda">
-              <img src="assets/official/bike-logos/honda-logo.png" alt="HONDA Official Logo" />
-            </button>
-          </div>
-        </div>
-
-        <div class="model-pills-bar" id="modelPillsBar">
-          <button class="mpill active" data-model="all" data-make="all" data-i18n="model_all">All SEA Bikes</button>
-          <button class="mpill" data-model="exciter" data-make="yamaha">Exciter 150 / 155 VVA · Y15ZR / Sniper</button>
-          <button class="mpill" data-model="spark" data-make="yamaha">Spark 135 · LC135 · X-1R</button>
-          <button class="mpill" data-model="nmax" data-make="yamaha">NMAX 155 · Aerox 155 / NVX</button>
-          <button class="mpill" data-model="click" data-make="honda">Click 125–160 · Vario</button>
-          <button class="mpill" data-model="pcx" data-make="honda">PCX 150/160 · ADV 150/160</button>
-          <button class="mpill" data-model="sonic" data-make="honda">RS150 · Sonic 150 · CBR150</button>
-          <button class="mpill" data-model="wave" data-make="honda">Wave 110/125i · Giorno · Beat</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- Section 4: Dual-Brand World (REAL Logos + REAL Brand Graffiti Posters) -->
   <section class="dual-brand-section" id="brands">
     <div class="container">
@@ -274,15 +272,8 @@
     <div class="container">
       <div class="catalog-head">
         <div>
-          <span class="mini-eyebrow" data-i18n="catalog_kicker">OFFICIAL FLAGSHIP CATALOG</span>
+          <span class="mini-eyebrow" data-i18n="catalog_kicker">FEATURED RECOMMENDATIONS</span>
           <h2 class="section-condensed" data-i18n="catalog_title">ATAKA &amp; MUTAKIN FEATURED PARTS</h2>
-        </div>
-        <div class="catalog-search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20l-3.5-3.5"></path>
-          </svg>
-          <input type="search" id="catalogSearch" placeholder="Search CDI, Superhead, Radiator, 511 Rim, NMAX..." data-i18n-placeholder="search_ph" />
         </div>
       </div>
 
@@ -293,15 +284,7 @@
           <button class="bf-tab bf-mutakin" data-brand="MUTAKIN">MUTAKIN</button>
         </div>
 
-        <div class="cat-filter-group" role="group" aria-label="Filter by category">
-          <button class="cf-pill active" data-cat="all" data-i18n="cat_all">All</button>
-          <button class="cf-pill" data-cat="engine" data-i18n="cat_engine">Engine &amp; 4V Heads</button>
-          <button class="cf-pill" data-cat="wheels" data-i18n="cat_wheels">Sport Rims</button>
-          <button class="cf-pill" data-cat="suspension" data-i18n="cat_suspension">Suspension</button>
-          <button class="cf-pill" data-cat="brakes" data-i18n="cat_brakes">Brakes &amp; Chassis</button>
-          <button class="cf-pill" data-cat="cooling" data-i18n="cat_cooling">Cooling &amp; CDI</button>
-          <button class="cf-pill" data-cat="gear" data-i18n="cat_gear">Touring &amp; Gear</button>
-        </div>
+        <div class="cat-filter-group" id="homeCatFilterGroup" role="group" aria-label="Filter by category"></div>
       </div>
 
       <div class="active-filter-bar" id="activeFilterBar" hidden>
@@ -533,24 +516,7 @@
         <h2 class="section-condensed" data-i18n="store_title">SHOP AUTHENTIC PARTS ACROSS SOUTHEAST ASIA</h2>
         <span class="active-region-badge" id="storesRegionBadge">🌐 International · USD ($)</span>
       </div>
-      <div class="stores-grid" id="storesGrid">
-        <a href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer" class="store-card st-aliexpress">
-          <span class="st-badge">AE</span>
-          <div>
-            <h3>AliExpress Global Store</h3>
-            <p>Worldwide shipping with buyer protection</p>
-          </div>
-          <span class="st-go">↗</span>
-        </a>
-        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="store-card st-wa">
-          <span class="st-badge">WA</span>
-          <div>
-            <h3>WhatsApp Tech Desk</h3>
-            <p>Ask about valve/block sizing &amp; bike fitment</p>
-          </div>
-          <span class="st-go">↗</span>
-        </a>
-      </div>
+      <div class="stores-grid" id="storesGrid"></div>
     </div>
   </section>
 
@@ -570,28 +536,21 @@
 
       <div class="footer-col">
         <h4 data-i18n="ft_nav">EXPLORE</h4>
-        <a href="#categories" data-i18n="nav_categories">CATEGORIES</a>
-        <a href="#parts-finder" data-i18n="nav_finder">PARTS FINDER</a>
-        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
-        <a href="#champions" data-i18n="nav_racing">RACING</a>
-        <a href="#ambassadors" data-i18n="nav_expo">MOTO SHOW</a>
+        <a href="index.html" data-nav-key="nav_home">HOME</a>
+        <a href="products.html" data-nav-key="nav_products">PRODUCTS</a>
+        <a href="racing.html" data-nav-key="nav_racing">RACING</a>
+        <a href="about.html" data-nav-key="nav_about">ABOUT</a>
+        <a href="contact.html" data-nav-key="nav_contact">CONTACT</a>
       </div>
 
       <div class="footer-col">
         <h4 data-i18n="ft_lines">PRODUCT LINES</h4>
-        <a href="products.html?cat=engine" data-i18n="cat_engine">Engine &amp; 4V Heads</a>
-        <a href="products.html?cat=wheels" data-i18n="cat_wheels">Sport Rims</a>
-        <a href="products.html?cat=suspension" data-i18n="cat_suspension">Suspension</a>
-        <a href="products.html?cat=brakes" data-i18n="cat_brakes">Brakes &amp; Chassis</a>
-        <a href="products.html?cat=cooling" data-i18n="cat_cooling">Cooling &amp; CDI</a>
+        <div id="footerProductLines" style="display:flex;flex-direction:column;gap:9px;"></div>
       </div>
 
       <div class="footer-col">
         <h4 data-i18n="ft_channels">OFFICIAL CHANNELS</h4>
-        <div id="footerChannels" style="display:flex;flex-direction:column;gap:9px;">
-          <a href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer">AliExpress Global Store</a>
-          <a href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp Tech Desk</a>
-        </div>
+        <div id="footerChannels" style="display:flex;flex-direction:column;gap:9px;"></div>
       </div>
     </div>
 
@@ -602,11 +561,11 @@
 
   <!-- Mobile Bottom App Bar (Only shown on Mobile <= 820px) -->
   <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
-    <a href="#top" class="mb-item active"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
-    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-i18n="nav_products">PRODUCTS</span></a>
-    <a href="#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="nav_finder">BIKES</span></a>
-    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-i18n="nav_racing">RACING</span></a>
-    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+    <a href="index.html" class="mb-item active"><span class="mb-ico">🏠</span><span data-nav-key="mb_home">HOME</span></a>
+    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-nav-key="mb_products">PARTS</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-nav-key="mb_racing">RACING</span></a>
+    <a href="about.html" class="mb-item"><span class="mb-ico">🏢</span><span data-nav-key="mb_about">ABOUT</span></a>
+    <a href="contact.html" class="mb-item"><span class="mb-ico">✉️</span><span data-nav-key="mb_contact">CONTACT</span></a>
   </nav>
 
   <!-- Product Detail Modal -->
@@ -635,9 +594,9 @@
           </div>
 
           <div class="modal-actions">
-            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-black-solid" id="modalBuyTk" data-i18n="buy_tk">BUY ON TIKTOK SHOP</a>
-            <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-red" id="modalBuySp" data-i18n="buy_sp">SHOPEE OFFICIAL</a>
-            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-outline-dark" id="modalAskWa" data-i18n="ask_wa">WHATSAPP</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-moto btn-black-solid" id="modalBuyTk" data-i18n="buy_tk" hidden>BUY ON TIKTOK SHOP</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-moto btn-red" id="modalBuySp" data-i18n="buy_sp" hidden>SHOPEE OFFICIAL</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-moto btn-outline-dark" id="modalAskWa" data-i18n="ask_wa" hidden>WHATSAPP</a>
           </div>
         </div>
       </div>

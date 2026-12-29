@@ -845,9 +845,6 @@ const state = {
   region: "GLOBAL",
   brand: "ALL",
   category: "all",
-  make: "all",
-  model: "all",
-  search: "",
   slide: 0,
   slideTimer: null
 };
@@ -855,20 +852,17 @@ const state = {
 const el = {
   mobileMenuBtn: document.getElementById("mobileMenuBtn"),
   mainNav: document.getElementById("mainNav"),
-  headerSearchBtn: document.getElementById("headerSearchBtn"),
   storesGrid: document.getElementById("storesGrid"),
   footerChannels: document.getElementById("footerChannels"),
+  footerProductLines: document.getElementById("footerProductLines"),
   footerFlags: document.getElementById("footerFlags"),
   storesRegionBadge: document.getElementById("storesRegionBadge"),
   heroTrack: document.getElementById("heroTrack"),
   heroDots: document.getElementById("heroDots"),
   heroPrev: document.getElementById("heroPrev"),
   heroNext: document.getElementById("heroNext"),
-  makeBtns: document.querySelectorAll(".make-logo-btn"),
-  modelPills: document.querySelectorAll(".mpill"),
   brandTabs: document.querySelectorAll(".bf-tab"),
-  catPills: document.querySelectorAll(".cf-pill"),
-  searchInput: document.getElementById("catalogSearch"),
+  catFilterGroup: document.getElementById("homeCatFilterGroup"),
   activeFilterBar: document.getElementById("activeFilterBar"),
   activeFilterSummary: document.getElementById("activeFilterSummary"),
   resetFiltersBtn: document.getElementById("resetFiltersBtn"),
@@ -881,7 +875,6 @@ const el = {
   trackGrid: document.getElementById("trackGrid"),
   ambassadorGrid: document.getElementById("ambassadorGrid"),
   faqList: document.getElementById("faqList"),
-  backendModePill: document.getElementById("backendModePill"),
   modal: document.getElementById("productModal"),
   modalCloseBtn: document.getElementById("modalCloseBtn"),
   modalMainImg: document.getElementById("modalMainImg"),
@@ -906,15 +899,29 @@ function t(key) {
 }
 
 function getCatLabel(cat) {
-  const map = {
-    engine: "cat_engine",
-    wheels: "cat_wheels",
-    suspension: "cat_suspension",
-    brakes: "cat_brakes",
-    cooling: "cat_cooling",
-    gear: "cat_gear"
-  };
-  return t(map[cat] || "cat_all");
+  if (cat === "all") return t("cat_all");
+  return window.getCategoryLabel(CMS, cat, state.lang);
+}
+
+function renderDynamicCategoryControls() {
+  const esc = window.escapeHtml;
+  const cats = window.getCMSCategories(CMS);
+  if (el.catFilterGroup) {
+    el.catFilterGroup.innerHTML = [
+      `<button class="cf-pill ${state.category === "all" ? "active" : ""}" data-cat="all">${esc(t("cat_all"))}</button>`,
+      ...cats.map(
+        (c) => `<button class="cf-pill ${state.category === c.slug ? "active" : ""}" data-cat="${esc(c.slug)}">${esc(window.getCategoryLabel(CMS, c.slug, state.lang))}</button>`
+      )
+    ].join("");
+  }
+  if (el.footerProductLines) {
+    el.footerProductLines.innerHTML = cats
+      .slice(0, 6)
+      .map(
+        (c) => `<a href="products.html?cat=${encodeURIComponent(c.slug)}">${esc(window.getCategoryLabel(CMS, c.slug, state.lang))}</a>`
+      )
+      .join("");
+  }
 }
 
 /* ==========================================================================
@@ -923,6 +930,9 @@ function getCatLabel(cat) {
 function renderHero() {
   const slides = CMS.heroSlides || [];
   const isZh = state.lang === "zh";
+  const esc = window.escapeHtml;
+  const escTitle = window.escapeHeroTitle;
+  const safeUrl = window.safeHttpUrl;
 
   el.heroTrack.innerHTML = slides
     .map(
@@ -934,17 +944,17 @@ function renderHero() {
               <img src="assets/official/logos/ataka-logo.png" alt="ATAKA RACING" class="hero-mini-logo" />
               <img src="assets/official/logos/mutakin-logo.png" alt="MUTAKIN" class="hero-mini-logo" />
             </div>
-            <span class="hero-kicker">${isZh ? s.kickerZh || s.kickerEn : s.kickerEn}</span>
-            <h1 class="hero-h1">${isZh ? s.titleZh || s.titleEn : s.titleEn}</h1>
-            <p class="hero-desc">${isZh ? s.descZh || s.descEn : s.descEn}</p>
+            <span class="hero-kicker">${esc(isZh ? s.kickerZh || s.kickerEn : s.kickerEn)}</span>
+            <h1 class="hero-h1">${escTitle(isZh ? s.titleZh || s.titleEn : s.titleEn)}</h1>
+            <p class="hero-desc">${esc(isZh ? s.descZh || s.descEn : s.descEn)}</p>
             <div class="hero-btn-row">
-              <a href="#catalog" class="btn-moto btn-red">${t("hero_btn_shop")}</a>
-              <a href="#parts-finder" class="btn-moto btn-outline-white">${t("hero_btn_finder")}</a>
+              <a href="products.html" class="btn-moto btn-red">${esc(t("hero_btn_shop"))}</a>
+              <a href="about.html" class="btn-moto btn-outline-white">${esc((window.NAV_I18N[state.lang] || window.NAV_I18N.en).nav_about)}</a>
             </div>
           </div>
         </div>
         <div class="hero-right-visual">
-          <img src="${s.img}" alt="${(s.titleEn || "").replace(/<[^>]+>/g, " ")}" />
+          <img src="${esc(safeUrl(s.img, true))}" alt="${esc((s.titleEn || "").replace(/<[^>]+>/g, " "))}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
         </div>
       </article>`
     )
@@ -972,19 +982,22 @@ function startCarousel() {
 
 function renderChampionsAndTrack() {
   const isZh = state.lang === "zh";
+  const esc = window.escapeHtml;
+  const safeUrl = window.safeHttpUrl;
   el.championsGrid.innerHTML = (CMS.champions || [])
     .map((c) => {
       const title = isZh ? c.titleZh || c.titleEn : c.titleEn;
       const sub = isZh ? c.subZh || c.subEn : c.subEn;
+      const img = safeUrl(c.img, true);
       return `
-        <article class="champ-card" data-lightbox="${c.img}" data-caption="${title} — ${sub}">
+        <article class="champ-card" data-lightbox="${esc(img)}" data-caption="${esc(title)} — ${esc(sub)}">
           <div class="champ-poster">
-            <span class="champ-pill">${c.badge || "CHAMPION"}</span>
-            <img src="${c.img}" alt="${title}" loading="lazy" />
+            <span class="champ-pill">${esc(c.badge || "CHAMPION")}</span>
+            <img src="${esc(img)}" alt="${esc(title)}" loading="lazy" />
           </div>
           <div class="champ-meta">
-            <strong>${title}</strong>
-            <span>${sub}</span>
+            <strong>${esc(title)}</strong>
+            <span>${esc(sub)}</span>
           </div>
         </article>`;
     })
@@ -994,12 +1007,13 @@ function renderChampionsAndTrack() {
     .map((tr) => {
       const title = isZh ? tr.titleZh || tr.titleEn : tr.titleEn;
       const sub = isZh ? tr.subZh || tr.subEn : tr.subEn;
+      const img = safeUrl(tr.img, true);
       return `
-        <article class="track-card" data-lightbox="${tr.img}" data-caption="${title}">
-          <img src="${tr.img}" alt="${title}" loading="lazy" />
+        <article class="track-card" data-lightbox="${esc(img)}" data-caption="${esc(title)}">
+          <img src="${esc(img)}" alt="${esc(title)}" loading="lazy" />
           <div class="track-card-body">
-            <strong>${title}</strong>
-            <span>${sub}</span>
+            <strong>${esc(title)}</strong>
+            <span>${esc(sub)}</span>
           </div>
         </article>`;
     })
@@ -1008,13 +1022,16 @@ function renderChampionsAndTrack() {
 
 function renderAmbassadors() {
   const isZh = state.lang === "zh";
+  const esc = window.escapeHtml;
+  const safeUrl = window.safeHttpUrl;
   el.ambassadorGrid.innerHTML = (CMS.ambassadors || [])
     .map((a) => {
       const cap = isZh ? a.capZh || a.capEn : a.capEn;
+      const img = safeUrl(a.img, true);
       return `
-        <article class="amb-card" data-lightbox="${a.img}" data-caption="${cap}">
-          <img src="${a.img}" alt="${cap}" loading="lazy" />
-          <div class="amb-cap">${cap}</div>
+        <article class="amb-card" data-lightbox="${esc(img)}" data-caption="${esc(cap)}">
+          <img src="${esc(img)}" alt="${esc(cap)}" loading="lazy" />
+          <div class="amb-cap">${esc(cap)}</div>
         </article>`;
     })
     .join("");
@@ -1022,6 +1039,7 @@ function renderAmbassadors() {
 
 function renderFAQs() {
   const isZh = state.lang === "zh";
+  const esc = window.escapeHtml;
   el.faqList.innerHTML = (CMS.faqs || [])
     .map((f, i) => {
       const q = isZh ? f.qZh || f.qEn : f.qEn;
@@ -1029,10 +1047,10 @@ function renderFAQs() {
       return `
         <div class="faq-item ${i === 0 ? "open" : ""}">
           <button class="faq-q" aria-expanded="${i === 0 ? "true" : "false"}">
-            <span>${q}</span>
+            <span>${esc(q)}</span>
             <span class="faq-chevron">▾</span>
           </button>
-          <div class="faq-a"><p>${a}</p></div>
+          <div class="faq-a"><p>${esc(a)}</p></div>
         </div>`;
     })
     .join("");
@@ -1066,56 +1084,26 @@ function applyGlobalSettings() {
 }
 
 function getFilteredProducts() {
-  const q = state.search.trim().toLowerCase();
   const list = (CMS.products || []).filter(
     (p) => p.published !== false && window.isProductAvailableInRegion(p, state.region)
   );
-  const yamahaModels = ["exciter", "spark", "nmax"];
-  const hondaModels = ["click", "pcx", "sonic", "wave"];
-
   return list.filter((p) => {
     if (state.brand !== "ALL") {
       if (state.brand === "ATAKA" && p.brand !== "ATAKA") return false;
       if (state.brand === "MUTAKIN" && p.brand !== "MUTAKIN" && !p.isCollab) return false;
     }
     if (state.category !== "all" && p.category !== state.category) return false;
-    if (state.model !== "all") {
-      if (!(p.models || []).includes(state.model)) return false;
-    } else if (state.make === "yamaha") {
-      if (!(p.models || []).some((m) => yamahaModels.includes(m))) return false;
-    } else if (state.make === "honda") {
-      if (!(p.models || []).some((m) => hondaModels.includes(m))) return false;
-    }
-    if (q) {
-      const hay = [
-        p.id,
-        p.brand,
-        p.badge,
-        p.name?.en,
-        p.name?.zh,
-        (p.fitment || []).join(" "),
-        Object.values(p.specs || {}).join(" ")
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
     return true;
   });
 }
 
 function renderProducts() {
   const items = getFilteredProducts();
-  const hasFilter =
-    state.brand !== "ALL" ||
-    state.category !== "all" ||
-    state.make !== "all" ||
-    state.model !== "all" ||
-    state.search.trim().length > 0;
+  const hasFilter = state.brand !== "ALL" || state.category !== "all";
 
   if (hasFilter) {
     el.activeFilterBar.hidden = false;
-    el.activeFilterSummary.textContent = `${t("showing_prefix")} ${items.length} ${t("showing_suffix")}`;
+    el.activeFilterSummary.textContent = `${t("showing_prefix")} ${Math.min(items.length, 8)} / ${items.length} ${t("showing_suffix")}`;
   } else {
     el.activeFilterBar.hidden = true;
   }
@@ -1127,9 +1115,11 @@ function renderProducts() {
   }
 
   el.emptyCatalog.hidden = true;
+  const esc = window.escapeHtml;
+  const safeUrl = window.safeHttpUrl;
   const regionCfg = getCurrentRegionCfg();
-  const isMobile = document.documentElement.classList.contains("is-mobile-device");
-  const displayItems = isMobile && !hasFilter ? items.slice(0, 6) : items;
+  // Home page strictly caps at 8 featured recommendation cards (4x2 desktop, 2x4 mobile)
+  const displayItems = items.slice(0, 8);
   el.productGrid.innerHTML = displayItems
     .map((p) => {
       const title = (p.name && (p.name[state.lang] || p.name.en)) || p.id;
@@ -1137,24 +1127,27 @@ function renderProducts() {
       const bLbl = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
       const fits = (p.fitment || [])
         .slice(0, 3)
-        .map((f) => `<span class="fit-tag">${f}</span>`)
+        .map((f) => `<span class="fit-tag">${esc(f)}</span>`)
         .join("");
-      const priceText = p.price ? window.formatPriceRange(p.price, regionCfg, p) : "";
+      const localBasePrice = window.getProductLocalBasePrice(p, regionCfg);
+      const priceText = localBasePrice > 0 ? window.formatPriceRange(p.price, regionCfg, p) : "";
+      const fbSrc = safeUrl(p.fallback || "assets/ataka-engine.jpg", true) || "assets/ataka-engine.jpg";
+      const imgSrc = safeUrl(p.img || fbSrc, true) || fbSrc;
 
       return `
-        <article class="product-card ${p.brand === "MUTAKIN" ? "is-mutakin" : ""}" data-pid="${p.id}" tabindex="0" role="button">
+        <article class="product-card ${p.brand === "MUTAKIN" ? "is-mutakin" : ""}" data-pid="${esc(p.id)}" tabindex="0" role="button">
           <div class="p-thumb ${p.isPoster ? "is-poster" : ""}">
-            <span class="p-brand ${bCls}">${bLbl}</span>
-            <img src="${p.img}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${p.fallback || "assets/ataka-engine.jpg"}';" />
-            <span class="p-badge">${p.badge || ""}</span>
+            <span class="p-brand ${bCls}">${esc(bLbl)}</span>
+            <img src="${esc(imgSrc)}" alt="${esc(title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(fbSrc)}';" />
+            <span class="p-badge">${esc(p.badge || "")}</span>
           </div>
           <div class="p-info">
-            <span class="p-cat">${getCatLabel(p.category)}</span>
-            <h3 class="p-name">${title}</h3>
+            <span class="p-cat">${esc(getCatLabel(p.category))}</span>
+            <h3 class="p-name">${esc(title)}</h3>
             <div class="p-fits">${fits}</div>
             <div class="p-cta" style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:0.9rem;color:#0f172a;">${priceText}</strong>
-              <span>${t("view_specs")}</span>
+              <strong style="font-size:0.9rem;color:#0f172a;">${esc(priceText)}</strong>
+              <span>${esc(t("view_specs"))}</span>
             </div>
           </div>
         </article>`;
@@ -1164,22 +1157,16 @@ function renderProducts() {
 
 function syncFilterUI() {
   el.brandTabs.forEach((b) => b.classList.toggle("active", b.dataset.brand === state.brand));
-  el.catPills.forEach((c) => c.classList.toggle("active", c.dataset.cat === state.category));
-  el.makeBtns.forEach((m) => m.classList.toggle("active", m.dataset.make === state.make));
-  el.modelPills.forEach((mp) => {
-    const visible = state.make === "all" || mp.dataset.make === "all" || mp.dataset.make === state.make;
-    mp.hidden = !visible;
-    mp.classList.toggle("active", mp.dataset.model === state.model);
-  });
+  if (el.catFilterGroup) {
+    el.catFilterGroup.querySelectorAll(".cf-pill").forEach((c) => {
+      c.classList.toggle("active", c.dataset.cat === state.category);
+    });
+  }
 }
 
 function resetFilters() {
   state.brand = "ALL";
   state.category = "all";
-  state.make = "all";
-  state.model = "all";
-  state.search = "";
-  el.searchInput.value = "";
   syncFilterUI();
   renderProducts();
 }
@@ -1198,11 +1185,15 @@ function applyLanguage(lang) {
     n.placeholder = t(n.dataset.i18nPlaceholder);
   });
 
+  if (typeof window.renderSharedHeaderUI === "function") {
+    window.renderSharedHeaderUI(CMS, state.lang, "home");
+  }
   renderAllDynamic();
 }
 
 function renderAllDynamic() {
   renderHero();
+  renderDynamicCategoryControls();
   renderProducts();
   renderChampionsAndTrack();
   renderAmbassadors();
@@ -1246,16 +1237,18 @@ function openProductModal(pid) {
     <span class="fit-tag">${p.badge || ""}</span>
   `;
   const regionCfg = getCurrentRegionCfg();
+  const localBase = window.getProductLocalBasePrice(p, regionCfg);
   el.modalTitle.textContent = title;
-  el.modalSku.textContent = p.price
+  el.modalSku.textContent = localBase > 0
     ? `${window.formatLocalPrice(p.price, regionCfg, p)} ${regionCfg.currency}`
     : "";
   el.modalDesc.textContent = desc;
 
+  const esc = window.escapeHtml;
   el.modalSpecs.innerHTML = Object.entries(p.specs || {})
-    .map(([k, v]) => `<div class="spec-item"><span>${k}</span><strong>${v}</strong></div>`)
+    .map(([k, v]) => `<div class="spec-item"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`)
     .join("");
-  el.modalFitment.innerHTML = (p.fitment || []).map((f) => `<span class="fit-tag">${f}</span>`).join("");
+  el.modalFitment.innerHTML = (p.fitment || []).map((f) => `<span class="fit-tag">${esc(f)}</span>`).join("");
 
   const links = window.getRegionStoreLinks(CMS, state.region, p);
   el.modalBuyTk.href = links.tiktokUrl;
@@ -1312,18 +1305,6 @@ async function init() {
     const open = el.mainNav.classList.toggle("open");
     el.mobileMenuBtn.setAttribute("aria-expanded", String(open));
   });
-  el.mainNav.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => {
-      el.mainNav.classList.remove("open");
-      el.mobileMenuBtn.setAttribute("aria-expanded", "false");
-    })
-  );
-
-  // Header search quick jump
-  el.headerSearchBtn.addEventListener("click", () => {
-    document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => el.searchInput.focus(), 420);
-  });
 
   // Language switcher
   document.querySelectorAll(".lang-btn").forEach((b) =>
@@ -1349,53 +1330,15 @@ async function init() {
     startCarousel();
   });
 
-  // Bento Category Tiles & Footer Category Links
+  // Bento Category Tiles navigate directly to products.html?cat=<slug>
   document.querySelectorAll("[data-cat-jump]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.category = btn.dataset.catJump;
-      state.brand = "ALL";
-      syncFilterUI();
-      renderProducts();
-      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+      const cat = btn.dataset.catJump;
+      location.href = cat ? `products.html?cat=${encodeURIComponent(cat)}` : "products.html";
     });
   });
 
-  document.getElementById("viewAllCatsBtn").addEventListener("click", resetFilters);
-
-  // Dual-Brand Jump CTAs
-  document.querySelectorAll("[data-brand-jump]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.brand = btn.dataset.brandJump;
-      state.category = "all";
-      state.make = "all";
-      state.model = "all";
-      syncFilterUI();
-      renderProducts();
-      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-    });
-  });
-
-  // Parts Finder Make Logos (Yamaha / Honda)
-  el.makeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.make = btn.dataset.make;
-      state.model = "all";
-      syncFilterUI();
-      renderProducts();
-    });
-  });
-
-  // Parts Finder Model Pills
-  el.modelPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      state.model = pill.dataset.model;
-      syncFilterUI();
-      renderProducts();
-      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-    });
-  });
-
-  // Catalog filters
+  // Catalog filters (delegated so dynamic categories work seamlessly)
   el.brandTabs.forEach((b) =>
     b.addEventListener("click", () => {
       state.brand = b.dataset.brand;
@@ -1403,17 +1346,15 @@ async function init() {
       renderProducts();
     })
   );
-  el.catPills.forEach((c) =>
-    c.addEventListener("click", () => {
-      state.category = c.dataset.cat;
+  if (el.catFilterGroup) {
+    el.catFilterGroup.addEventListener("click", (e) => {
+      const pill = e.target.closest(".cf-pill");
+      if (!pill) return;
+      state.category = pill.dataset.cat;
       syncFilterUI();
       renderProducts();
-    })
-  );
-  el.searchInput.addEventListener("input", (e) => {
-    state.search = e.target.value;
-    renderProducts();
-  });
+    });
+  }
   el.resetFiltersBtn.addEventListener("click", resetFilters);
   el.emptyResetBtn.addEventListener("click", resetFilters);
 
@@ -1491,15 +1432,22 @@ async function init() {
     }
   });
 
-  // Hydrate immediately with sync data, then fetch live Python Backend API + IP region if online
-  applyLanguage("en");
+  // Fetch filtered public storefront bootstrap (single request, no silent seed fallback on error)
+  const boot = await window.loadPublicBootstrapAsync();
+  if (!boot.ok) {
+    el.productGrid.innerHTML = `
+      <div style="grid-column:1 / -1;padding:36px 20px;text-align:center;background:#fff;border:1px solid var(--border);border-radius:14px;">
+        <p style="margin:0 0 12px;color:#b91c1c;font-weight:700;">Failed to load storefront data (${window.escapeHtml(boot.error || "network error")})</p>
+        <button type="button" class="btn-moto btn-red" id="homeRetryBtn">Retry</button>
+      </div>`;
+    const retryBtn = document.getElementById("homeRetryBtn");
+    if (retryBtn) retryBtn.addEventListener("click", () => location.reload());
+    return;
+  }
+  CMS = boot.cms;
+  state.region = boot.regionInfo.regionCode;
+  applyLanguage(window.resolveLangForRegion(boot.regionInfo.regionCode, boot.regionInfo.source));
   startCarousel();
-
-  CMS = await window.loadCMSDataAsync();
-  const regInfo = await window.detectRegionAsync(CMS);
-  state.region = regInfo.regionCode;
-  const autoLang = window.resolveLangForRegion(regInfo.regionCode, regInfo.source);
-  applyLanguage(autoLang);
 }
 
 document.addEventListener("DOMContentLoaded", init);

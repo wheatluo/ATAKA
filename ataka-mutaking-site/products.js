@@ -387,16 +387,38 @@ function t(k) {
 }
 
 function getCatLabel(cat) {
-  const m = {
-    engine: "cat_engine",
-    wheels: "cat_wheels",
-    suspension: "cat_suspension",
-    brakes: "cat_brakes",
-    cooling: "cat_cooling",
-    gear: "cat_gear"
-  };
-  return t(m[cat] || cat);
+  return window.getCategoryLabel(CMS, cat, state.lang);
 }
+
+function renderCategoryCheckboxes() {
+  const wrap = document.getElementById("catFilterList");
+  if (!wrap) return;
+  const esc = window.escapeHtml;
+  const cats = window.getCMSCategories(CMS);
+  wrap.innerHTML = cats
+    .map((c) => {
+      const slug = String(c.slug || "");
+      const label = window.getCategoryLabel(CMS, slug, state.lang);
+      const checked = state.categories.has(slug) ? "checked" : "";
+      return `
+        <label class="chk-row">
+          <input type="checkbox" name="category" value="${esc(slug)}" ${checked} />
+          <span>${esc(label)}</span>
+        </label>`;
+    })
+    .join("");
+  el.catChecks = wrap.querySelectorAll('input[name="category"]');
+}
+
+window.applyHeaderSearchQuery = function (q) {
+  state.search = String(q || "");
+  if (el.shopSearch) el.shopSearch.value = state.search;
+  const hInp = document.getElementById("headerSearchInput");
+  if (hInp) hInp.value = state.search;
+  state.page = 1;
+  renderCatalog();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 function updateBrandCounts() {
   const pub = (CMS.products || []).filter(
@@ -462,20 +484,7 @@ function getFilteredProducts() {
     if (state.minPrice !== null && usdEquiv < state.minPrice) return false;
     if (state.maxPrice !== null && usdEquiv > state.maxPrice) return false;
 
-    if (q) {
-      const hay = [
-        p.id,
-        p.brand,
-        p.badge,
-        p.name?.en,
-        p.name?.zh,
-        (p.fitment || []).join(" "),
-        Object.values(p.specs || {}).join(" ")
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (q && !window.productMatchesSearch(p, q)) return false;
     return true;
   });
 
@@ -523,7 +532,7 @@ function renderActiveChips() {
 
   el.activeChips.hidden = false;
   el.activeChips.innerHTML = chips
-    .map((c, i) => `<span class="achip">${c.label} <button data-chip-idx="${i}" aria-label="Remove">×</button></span>`)
+    .map((c, i) => `<span class="achip">${window.escapeHtml(c.label)} <button data-chip-idx="${i}" aria-label="Remove">×</button></span>`)
     .join("");
 
   el.activeChips.querySelectorAll("button").forEach((btn) => {
@@ -575,6 +584,8 @@ function renderCatalog() {
   }
 
   el.shopEmpty.hidden = true;
+  const esc = window.escapeHtml;
+  const safeUrl = window.safeHttpUrl;
   const regionCfg = getCurrentRegionCfg();
   el.shopGrid.innerHTML = pageItems
     .map((p) => {
@@ -583,24 +594,27 @@ function renderCatalog() {
       const bLbl = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
       const fits = (p.fitment || [])
         .slice(0, 2)
-        .map((f) => `<span class="fit-tag">${f}</span>`)
+        .map((f) => `<span class="fit-tag">${esc(f)}</span>`)
         .join("");
-      const priceText = p.price ? window.formatPriceRange(p.price, regionCfg, p) : "";
+      const localBasePrice = window.getProductLocalBasePrice(p, regionCfg);
+      const priceText = localBasePrice > 0 ? window.formatPriceRange(p.price, regionCfg, p) : "";
+      const fbSrc = safeUrl(p.fallback || "assets/ataka-engine.jpg", true) || "assets/ataka-engine.jpg";
+      const imgSrc = safeUrl(p.img || fbSrc, true) || fbSrc;
 
       return `
-        <article class="product-card ${p.brand === "MUTAKIN" ? "is-mutakin" : ""}" data-pid="${p.id}" tabindex="0" role="button">
+        <article class="product-card ${p.brand === "MUTAKIN" ? "is-mutakin" : ""}" data-pid="${esc(p.id)}" tabindex="0" role="button">
           <div class="p-thumb ${p.isPoster ? "is-poster" : ""}">
-            <span class="p-brand ${bCls}">${bLbl}</span>
-            <img src="${p.img}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${p.fallback || "assets/ataka-engine.jpg"}';" />
-            <span class="p-badge">${p.badge || ""}</span>
+            <span class="p-brand ${bCls}">${esc(bLbl)}</span>
+            <img src="${esc(imgSrc)}" alt="${esc(title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(fbSrc)}';" />
+            <span class="p-badge">${esc(p.badge || "")}</span>
           </div>
           <div class="p-info">
-            <span class="p-cat">${getCatLabel(p.category)}</span>
-            <h3 class="p-name">${title}</h3>
+            <span class="p-cat">${esc(getCatLabel(p.category))}</span>
+            <h3 class="p-name">${esc(title)}</h3>
             <div class="p-fits">${fits}</div>
             <div class="p-price-row">
-              <strong class="p-price-val">${priceText}</strong>
-              <span class="p-view-lbl">${t("view_specs")}</span>
+              <strong class="p-price-val">${esc(priceText)}</strong>
+              <span class="p-view-lbl">${esc(t("view_specs"))}</span>
             </div>
           </div>
         </article>`;
@@ -646,6 +660,10 @@ function applyLanguage(lang) {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => {
     n.placeholder = t(n.dataset.i18nPlaceholder);
   });
+  if (typeof window.renderSharedHeaderUI === "function") {
+    window.renderSharedHeaderUI(CMS, state.lang, "products");
+  }
+  renderCategoryCheckboxes();
   updatePriceFilterLabels();
   renderCatalog();
 }
@@ -680,16 +698,18 @@ function openProductModal(pid) {
     <span class="fit-tag">${p.badge || ""}</span>
   `;
   const regionCfg = getCurrentRegionCfg();
+  const localBase = window.getProductLocalBasePrice(p, regionCfg);
   el.modalTitle.textContent = title;
-  el.modalPrice.textContent = p.price
+  el.modalPrice.textContent = localBase > 0
     ? `${window.formatLocalPrice(p.price, regionCfg, p)} ${regionCfg.currency}`
     : "";
   el.modalDesc.textContent = desc;
 
+  const esc = window.escapeHtml;
   el.modalSpecs.innerHTML = Object.entries(p.specs || {})
-    .map(([k, v]) => `<div class="spec-item"><span>${k}</span><strong>${v}</strong></div>`)
+    .map(([k, v]) => `<div class="spec-item"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`)
     .join("");
-  el.modalFitment.innerHTML = (p.fitment || []).map((f) => `<span class="fit-tag">${f}</span>`).join("");
+  el.modalFitment.innerHTML = (p.fitment || []).map((f) => `<span class="fit-tag">${esc(f)}</span>`).join("");
 
   const links = window.getRegionStoreLinks(CMS, state.region, p);
   el.modalBuyTk.href = links.tiktokUrl;
@@ -719,6 +739,8 @@ async function initShop() {
   if (params.get("q")) {
     state.search = params.get("q");
     el.shopSearch.value = state.search;
+    const hInp = document.getElementById("headerSearchInput");
+    if (hInp) hInp.value = state.search;
   }
 
   // Mobile nav & sidebar
@@ -758,15 +780,17 @@ async function initShop() {
     });
   });
 
-  // Category checkboxes
-  el.catChecks.forEach((cb) => {
-    cb.addEventListener("change", () => {
-      if (cb.checked) state.categories.add(cb.value);
-      else state.categories.delete(cb.value);
+  // Category checkboxes (delegated for dynamically added categories)
+  const catWrap = document.getElementById("catFilterList");
+  if (catWrap) {
+    catWrap.addEventListener("change", (e) => {
+      if (e.target.name !== "category") return;
+      if (e.target.checked) state.categories.add(e.target.value);
+      else state.categories.delete(e.target.value);
       state.page = 1;
       renderCatalog();
     });
-  });
+  }
 
   // Price presets
   el.pricePresets.forEach((btn) => {
@@ -851,16 +875,25 @@ async function initShop() {
   });
 
   syncSidebarUI();
-  updateBrandCounts();
-  applyLanguage("en");
 
-  // Fetch live backend API + IP region if online
-  CMS = await window.loadCMSDataAsync();
-  const regInfo = await window.detectRegionAsync(CMS);
-  state.region = regInfo.regionCode;
+  // Fetch filtered public storefront bootstrap (single request, no stale seed fallback on error)
+  const boot = await window.loadPublicBootstrapAsync();
+  if (!boot.ok) {
+    el.shopEmpty.hidden = true;
+    el.resultMeta.textContent = state.lang === "zh" ? "加载失败" : "Failed to load";
+    el.shopGrid.innerHTML = `
+      <div style="grid-column:1 / -1;padding:42px 20px;text-align:center;background:#fff;border:1px solid var(--border);border-radius:14px;">
+        <p style="margin:0 0 14px;color:#b91c1c;font-weight:700;">Failed to load catalog (${window.escapeHtml(boot.error || "network error")})</p>
+        <button type="button" class="btn-moto btn-red" id="shopRetryBtn">Retry</button>
+      </div>`;
+    const retryBtn = document.getElementById("shopRetryBtn");
+    if (retryBtn) retryBtn.addEventListener("click", () => location.reload());
+    return;
+  }
+  CMS = boot.cms;
+  state.region = boot.regionInfo.regionCode;
   updateBrandCounts();
-  const autoLang = window.resolveLangForRegion(regInfo.regionCode, regInfo.source);
-  applyLanguage(autoLang);
+  applyLanguage(window.resolveLangForRegion(boot.regionInfo.regionCode, boot.regionInfo.source));
 }
 
 document.addEventListener("DOMContentLoaded", initShop);

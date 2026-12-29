@@ -1,17 +1,12 @@
 /* ==========================================================================
-   ATAKA RACING × MUTAKIN — Full-Stack CMS Admin Studio Logic
-   Supports BOTH Real Python Backend API (/api/cms, /api/upload, /api/auth)
-   AND zero-server localStorage fallback!
+   ATAKA RACING × MUTAKIN — Full-Stack CMS Admin Studio Logic (v5.1)
+   - Strict auth-first flow (no unauthenticated /api/cms fetch)
+   - Optimistic locking (If-Match version) on full publish
+   - Single-product atomic CRUD endpoints (safe for concurrent editors & 500+/country)
+   - 50/page product table pagination + cross-language search
+   - Bound previewId bulk import with auto-invalidation on option changes
+   - Strict error feedback (never fakes success or drops user edits on failure)
    ========================================================================== */
-
-const CAT_LABELS = {
-  engine: "引擎与四气门缸头",
-  wheels: "CNC 运动轮毂",
-  suspension: "前后减震系统",
-  brakes: "刹车与底盘平叉",
-  cooling: "散热与 CDI 电控",
-  gear: "尾箱与骑行装备"
-};
 
 const PANEL_TITLES = {
   overview: "后台总览",
@@ -19,19 +14,165 @@ const PANEL_TITLES = {
   hero: "首页轮播海报",
   racing: "赛事冠军与赛场",
   ambassadors: "摩展模特大片",
-  settings: "店铺链接与 FAQ"
+  settings: "店铺链接与 FAQ",
+  inquiries: "客户留言"
 };
 
-let cmsData = window.loadCMSDataSync();
-let activeSettingsRegion = "TH";
-let pendingImportPayload = null;
+const INQ_TOPIC_LABELS = {
+  fitment: "适配与参数",
+  order: "官方订单",
+  product: "产品咨询",
+  other: "其他问题"
+};
 
-function showToast(msg) {
+const INQ_STATUS_LABELS = {
+  unread: "未读",
+  read: "已读",
+  replied: "已回复"
+};
+
+const ADMIN_PAGE_SIZE = 50;
+
+let cmsData = { settings: { regions: window.DEFAULT_REGIONS }, categories: JSON.parse(JSON.stringify(window.DEFAULT_CATEGORIES)), heroSlides: [], champions: [], trackHighlights: [], ambassadors: [], faqs: [], products: [], version: 1 };
+let inquiriesList = [];
+let activeSettingsRegion = "TH";
+
+function getCatLabel(slug) {
+  return window.getCategoryLabel(cmsData, slug, "zh");
+}
+
+function syncCategorySelects() {
+  const cats = window.getCMSCategories(cmsData);
+  const filterEl = document.getElementById("adminCatFilter");
+  if (filterEl) {
+    const prev = filterEl.value || "all";
+    filterEl.innerHTML = [
+      `<option value="all">全部分类</option>`,
+      ...cats.map((c) => `<option value="${esc(c.slug)}">${esc(c.nameZh || c.nameEn || c.slug)}</option>`)
+    ].join("");
+    filterEl.value = cats.some((c) => c.slug === prev) ? prev : "all";
+  }
+  const pfEl = document.getElementById("pfCategory");
+  if (pfEl) {
+    const prev = pfEl.value || (cats[0] && cats[0].slug) || "engine";
+    pfEl.innerHTML = cats
+      .map((c) => `<option value="${esc(c.slug)}">${esc(c.nameZh || c.nameEn || c.slug)}</option>`)
+      .join("");
+    if (cats.some((c) => c.slug === prev)) pfEl.value = prev;
+  }
+}
+
+function renderCatManagerTable() {
+  const tbody = document.getElementById("catMgrTbody");
+  if (!tbody) return;
+  const cats = window.getCMSCategories(cmsData);
+  const counts = {};
+  (cmsData.products || []).forEach((p) => {
+    const k = String(p.category || "").toLowerCase();
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  tbody.innerHTML = cats
+    .map((c) => {
+      const cnt = counts[String(c.slug || "").toLowerCase()] || 0;
+      return `
+        <tr>
+          <td><code>${esc(c.slug)}</code></td>
+          <td><strong>${esc(c.nameZh || "")}</strong></td>
+          <td>${esc(c.nameEn || "")}</td>
+          <td>${cnt}</td>
+          <td style="text-align:right;">
+            <button type="button" class="act-btn del del-cat-btn" data-slug="${esc(c.slug)}" ${cnt > 0 ? 'title="仍有产品使用该分类"' : ""}>删除</button>
+          </td>
+        </tr>`;
+    })
+    .join("");
+}
+
+function renderInquiriesTable() {
+  const tbody = document.getElementById("adminInqTbody");
+  const countBadge = document.getElementById("navInqCount");
+  const unreadCnt = inquiriesList.filter((x) => x.status === "unread").length;
+  if (countBadge) countBadge.textContent = unreadCnt || inquiriesList.length;
+  if (!tbody) return;
+
+  const filterEl = document.getElementById("inqStatusFilter");
+  const statusF = filterEl ? filterEl.value : "all";
+  const rows = inquiriesList.filter((x) => statusF === "all" || x.status === statusF);
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:28px;">暂无客户留言</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map((x) => {
+      const st = x.status || "unread";
+      const stCls = st === "replied" ? "inq-status-replied" : st === "read" ? "inq-status-read" : "inq-status-unread";
+      return `
+        <tr>
+          <td>
+            <div style="font-size:0.78rem;font-weight:700;">${esc(x.createdAt || "")}</div>
+            <div style="font-size:0.68rem;color:#64748b;">${esc(x.id || "")}</div>
+          </td>
+          <td>
+            <div style="font-weight:700;">${esc(x.name || "")}</div>
+            <div style="font-size:0.72rem;color:#64748b;">${esc(x.region || "GLOBAL")}</div>
+          </td>
+          <td>
+            <div style="font-size:0.78rem;">${esc(x.email || "")}</div>
+            <div style="font-size:0.74rem;color:#475569;">${esc(x.phone || "")}</div>
+          </td>
+          <td><span class="tag-mk">${esc(INQ_TOPIC_LABELS[x.topic] || x.topic || "general")}</span></td>
+          <td class="inq-msg-cell">${esc(x.message || "")}</td>
+          <td><span class="inq-status-badge ${stCls}">${esc(INQ_STATUS_LABELS[st] || st)}</span></td>
+          <td>
+            <div class="row-actions" style="flex-wrap:wrap;justify-content:flex-end;">
+              ${st !== "replied" ? `<button type="button" class="act-btn mark-inq" data-id="${esc(x.id)}" data-status="replied">标已回复</button>` : ""}
+              ${st === "unread" ? `<button type="button" class="act-btn mark-inq" data-id="${esc(x.id)}" data-status="read">标已读</button>` : ""}
+              <button type="button" class="act-btn del del-inq" data-id="${esc(x.id)}">删除</button>
+            </div>
+          </td>
+        </tr>`;
+    })
+    .join("");
+}
+
+async function loadInquiriesFromServer() {
+  if (!window.CMS_BACKEND_ONLINE) {
+    inquiriesList = [];
+    renderInquiriesTable();
+    return;
+  }
+  const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+  try {
+    const res = await fetch("/api/admin/inquiries", {
+      headers: { "X-Admin-Token": token },
+      cache: "no-store"
+    });
+    if (res.status === 401) return;
+    if (!res.ok) return;
+    const out = await res.json();
+    inquiriesList = Array.isArray(out.inquiries) ? out.inquiries : [];
+    renderInquiriesTable();
+  } catch (_) {}
+}
+let adminProdPage = 1;
+let editingOrigProductId = null;
+let pendingPreviewId = null;
+let isPublishing = false;
+let isSubmittingProduct = false;
+let isImporting = false;
+
+const esc = (v) => window.escapeHtml(v);
+const safeImg = (v, fb = "assets/ataka-engine.jpg") => window.safeHttpUrl(v, true) || fb;
+
+function showToast(msg, isError = false) {
   const el = document.getElementById("toast");
   el.textContent = msg;
+  el.style.background = isError ? "#b91c1c" : "#0a0d14";
   el.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+  showToast._t = setTimeout(() => el.classList.remove("show"), isError ? 4200 : 3000);
 }
 
 function openLoginModal() {
@@ -51,18 +192,21 @@ function updateBackendBadge() {
   const title = document.getElementById("backendStatusTitle");
   const desc = document.getElementById("backendStatusDesc");
   const loginBtn = document.getElementById("openLoginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
 
   if (window.CMS_BACKEND_ONLINE) {
     dot.classList.add("online");
     const hasToken = !!sessionStorage.getItem(window.CMS_TOKEN_KEY);
     title.textContent = hasToken ? "后端 API 已连接（已登录）" : "后端 API 已连接（待登录）";
-    desc.innerHTML = "修改将真实写入服务器 <code>data/cms.json</code>，上传图片保存至 <code>assets/uploads/</code>。";
+    desc.innerHTML = "修改将写入服务器 <code>data/cms.json</code>（自动快照备份），图片保存至 <code>assets/uploads/</code>。";
     loginBtn.hidden = hasToken;
+    if (logoutBtn) logoutBtn.hidden = !hasToken;
   } else {
     dot.classList.remove("online");
     title.textContent = "本地离线预览模式";
-    desc.innerHTML = "双击 <code>start-server.bat</code> 启动 Python 后端即可开启持久化数据库与真实文件上传。";
+    desc.innerHTML = "运行 <code>start-server.bat</code> 启动 Python 后端即可开启持久化与鉴权。";
     loginBtn.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = true;
   }
 }
 
@@ -85,90 +229,117 @@ function renderKPIs() {
   document.getElementById("navRaceCount").textContent =
     (cmsData.champions || []).length + (cmsData.trackHighlights || []).length;
   document.getElementById("navAmbCount").textContent = (cmsData.ambassadors || []).length;
-  document.getElementById("lastSavedText").textContent = `上次发布：${cmsData.updatedAt || "默认初始版"}`;
+  const verStr = cmsData.version ? ` · v${cmsData.version}` : "";
+  document.getElementById("lastSavedText").textContent = `上次发布：${cmsData.updatedAt || "未发布"}${verStr}`;
 }
 
 function renderProductsTable() {
-  const q = document.getElementById("adminProdSearch").value.trim().toLowerCase();
+  const q = document.getElementById("adminProdSearch").value.trim();
   const brandF = document.getElementById("adminBrandFilter").value;
   const catF = document.getElementById("adminCatFilter").value;
   const modelF = document.getElementById("adminModelFilter").value;
   const priceF = document.getElementById("adminPriceFilter").value;
   const marketF = document.getElementById("adminMarketFilter").value;
   const tbody = document.getElementById("adminProdTbody");
+  const pagEl = document.getElementById("adminProdPagination");
   const regions = (cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
   const activeRegionCodes = window.ALL_REGION_CODES || ["TH", "PH", "ID", "BR", "VN", "CN", "GLOBAL", "MY"];
 
-  const rows = (cmsData.products || [])
-    .map((p, idx) => ({ p, idx }))
-    .filter(({ p }) => {
-      if (brandF !== "ALL" && p.brand !== brandF) return false;
-      if (catF !== "all" && p.category !== catF) return false;
-      if (modelF !== "all" && !(p.models || []).includes(modelF)) return false;
-      if (marketF !== "all" && !window.isProductAvailableInRegion(p, marketF)) return false;
-      if (priceF !== "all") {
-        const [mn, mx] = priceF.split("-").map(Number);
-        const pr = Number(p.price || 0);
-        if (pr < mn || pr > mx) return false;
-      }
-      if (q) {
-        const hay = `${p.id} ${p.name?.zh || ""} ${p.name?.en || ""} ${(p.fitment || []).join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+  const filtered = (cmsData.products || []).filter((p) => {
+    if (brandF !== "ALL" && p.brand !== brandF) return false;
+    if (catF !== "all" && p.category !== catF) return false;
+    if (modelF !== "all" && !(p.models || []).includes(modelF)) return false;
+    if (marketF !== "all" && !window.isProductAvailableInRegion(p, marketF)) return false;
+    if (priceF !== "all") {
+      const [mn, mx] = priceF.split("-").map(Number);
+      const pr = Number(p.price || 0);
+      if (pr < mn || pr > mx) return false;
+    }
+    if (q && !window.productMatchesSearch(p, q)) return false;
+    return true;
+  });
 
-  tbody.innerHTML = rows
-    .map(({ p, idx }) => {
-      const isPub = p.published !== false;
-      const bCls = p.isCollab ? "tag-collab" : p.brand === "MUTAKIN" ? "tag-mutakin" : "tag-ataka";
-      const bTxt = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
-      const fits = (p.fitment || []).slice(0, 2).map((f) => `<span class="tag-fit">${f}</span>`).join("");
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
+  if (adminProdPage > totalPages) adminProdPage = totalPages;
+  const start = (adminProdPage - 1) * ADMIN_PAGE_SIZE;
+  const pageRows = filtered.slice(start, start + ADMIN_PAGE_SIZE);
 
-      const enabledCodes = activeRegionCodes.filter((c) => window.isProductAvailableInRegion(p, c));
-      const marketTags =
-        enabledCodes.length === activeRegionCodes.length
-          ? `<span class="tag-mk">全站 8 区</span>`
-          : enabledCodes.length === 0
-            ? `<span class="tag-mk" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">未分配国家</span>`
-            : enabledCodes
-                .slice(0, 6)
-                .map((c) => `<span class="tag-mk ${c === "MY" ? "is-my" : ""}">${c}</span>`)
-                .join("") + (enabledCodes.length > 6 ? `<span class="tag-mk">+${enabledCodes.length - 6}</span>` : "");
+  if (!pageRows.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:28px;">没有匹配的产品</td></tr>`;
+  } else {
+    tbody.innerHTML = pageRows
+      .map((p) => {
+        const isPub = p.published !== false;
+        const bCls = p.isCollab ? "tag-collab" : p.brand === "MUTAKIN" ? "tag-mutakin" : "tag-ataka";
+        const bTxt = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
+        const fits = (p.fitment || []).length
+          ? (p.fitment || []).slice(0, 2).map((f) => `<span class="tag-fit">${esc(f)}</span>`).join("")
+          : `<span class="tag-mk" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">适配待核实</span>`;
 
-      const displayPrice =
-        marketF !== "all" && regions[marketF]
-          ? window.formatLocalPrice(p.price, regions[marketF], p)
-          : `$${p.price || 0}`;
+        const enabledCodes = activeRegionCodes.filter((c) => window.isProductAvailableInRegion(p, c));
+        const marketTags =
+          enabledCodes.length === activeRegionCodes.length
+            ? `<span class="tag-mk">全站 8 区</span>`
+            : enabledCodes.length === 0
+              ? `<span class="tag-mk" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">未分配国家</span>`
+              : enabledCodes
+                  .slice(0, 6)
+                  .map((c) => `<span class="tag-mk ${c === "MY" ? "is-my" : ""}">${esc(c)}</span>`)
+                  .join("") + (enabledCodes.length > 6 ? `<span class="tag-mk">+${enabledCodes.length - 6}</span>` : "");
 
-      return `
-        <tr class="${isPub ? "" : "is-draft"}">
-          <td><img class="tbl-thumb" src="${p.img}" alt="" onerror="this.src='${p.fallback || "assets/ataka-engine.jpg"}'" /></td>
-          <td>
-            <span class="tbl-name-zh">${p.name?.zh || p.name?.en || p.id}</span>
-            <span class="tbl-name-en">${p.name?.en || ""}</span>
-            <span class="tbl-sku">#${p.id} · ${p.badge || ""}</span>
-          </td>
-          <td><span class="tag-brand ${bCls}">${bTxt}</span></td>
-          <td>${CAT_LABELS[p.category] || p.category}</td>
-          <td><strong style="color:#0f172a;">${displayPrice}</strong></td>
-          <td>${marketTags}</td>
-          <td>${fits}</td>
-          <td>
-            <label class="switch">
-              <input type="checkbox" class="toggle-pub" data-idx="${idx}" ${isPub ? "checked" : ""} />
-              <span class="slider"></span>
-            </label>
-          </td>
-          <td>
-            <div class="row-actions">
-              <button class="act-btn edit-prod" data-idx="${idx}">编辑</button>
-              <button class="act-btn del del-prod" data-idx="${idx}">删除</button>
-            </div>
-          </td>
-        </tr>`;
-    })
-    .join("");
+        const displayPrice =
+          marketF !== "all" && regions[marketF]
+            ? (window.formatLocalPrice(p.price, regions[marketF], p) || "—")
+            : `$${Number(p.price || 0)}`;
+        const fb = safeImg(p.fallback || "assets/ataka-engine.jpg");
+        const img = safeImg(p.img || fb, fb);
+        const pidEsc = esc(p.id);
+
+        return `
+          <tr class="${isPub ? "" : "is-draft"}">
+            <td><img class="tbl-thumb" src="${esc(img)}" alt="" onerror="this.onerror=null;this.src='${esc(fb)}'" /></td>
+            <td>
+              <span class="tbl-name-zh">${esc(p.name?.zh || p.name?.en || p.id)}</span>
+              <span class="tbl-name-en">${esc(p.name?.en || "")}</span>
+              <span class="tbl-sku">#${pidEsc} · ${esc(p.badge || "")}</span>
+            </td>
+            <td><span class="tag-brand ${bCls}">${esc(bTxt)}</span></td>
+            <td>${esc(getCatLabel(p.category))}</td>
+            <td><strong style="color:#0f172a;">${esc(displayPrice)}</strong></td>
+            <td>${marketTags}</td>
+            <td>${fits}</td>
+            <td>
+              <label class="switch">
+                <input type="checkbox" class="toggle-pub" data-id="${pidEsc}" ${isPub ? "checked" : ""} />
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="act-btn edit-prod" data-id="${pidEsc}">编辑</button>
+                <button class="act-btn del del-prod" data-id="${pidEsc}">删除</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  if (pagEl) {
+    const end = Math.min(start + ADMIN_PAGE_SIZE, total);
+    let btns = `<button type="button" class="admin-page-btn" data-p="${adminProdPage - 1}" ${adminProdPage <= 1 ? "disabled" : ""}>上一页</button>`;
+    const winStart = Math.max(1, adminProdPage - 2);
+    const winEnd = Math.min(totalPages, winStart + 4);
+    for (let i = winStart; i <= winEnd; i++) {
+      btns += `<button type="button" class="admin-page-btn ${i === adminProdPage ? "active" : ""}" data-p="${i}">${i}</button>`;
+    }
+    btns += `<button type="button" class="admin-page-btn" data-p="${adminProdPage + 1}" ${adminProdPage >= totalPages ? "disabled" : ""}>下一页</button>`;
+    pagEl.innerHTML = `
+      <span>共 ${total} 款产品，当前显示 ${total ? start + 1 : 0} – ${end}</span>
+      <div class="admin-page-btns">${totalPages > 1 ? btns : ""}</div>
+    `;
+  }
 }
 
 function renderHeroEditors() {
@@ -178,23 +349,23 @@ function renderHeroEditors() {
       <div class="media-editor-card">
         <div class="media-editor-grid">
           <div>
-            <div class="media-preview-box"><img src="${s.img}" id="heroPrev_${i}" alt="" /></div>
+            <div class="media-preview-box"><img src="${esc(safeImg(s.img))}" id="heroPrev_${i}" alt="" /></div>
             <div class="field">
               <label>海报路径 / URL</label>
-              <input type="text" class="hero-f" data-idx="${i}" data-key="img" value="${s.img}" />
+              <input type="text" class="hero-f" data-idx="${i}" data-key="img" value="${esc(s.img || "")}" />
             </div>
             <label class="upload-btn">📁 上传新海报<input type="file" class="hero-up" data-idx="${i}" accept="image/*" hidden /></label>
           </div>
           <div>
             <h3 style="margin:0 0 10px;">首屏轮播 #${i + 1}</h3>
             <div class="form-grid-2">
-              <div class="field"><label>中文角标</label><input type="text" class="hero-f" data-idx="${i}" data-key="kickerZh" value="${s.kickerZh || ""}" /></div>
-              <div class="field"><label>英文角标</label><input type="text" class="hero-f" data-idx="${i}" data-key="kickerEn" value="${s.kickerEn || ""}" /></div>
-              <div class="field"><label>中文主标题（可用 &lt;br/&gt;）</label><input type="text" class="hero-f" data-idx="${i}" data-key="titleZh" value="${(s.titleZh || "").replace(/"/g, "&quot;")}" /></div>
-              <div class="field"><label>英文主标题（可用 &lt;br/&gt;）</label><input type="text" class="hero-f" data-idx="${i}" data-key="titleEn" value="${(s.titleEn || "").replace(/"/g, "&quot;")}" /></div>
+              <div class="field"><label>中文角标</label><input type="text" class="hero-f" data-idx="${i}" data-key="kickerZh" value="${esc(s.kickerZh || "")}" /></div>
+              <div class="field"><label>英文角标</label><input type="text" class="hero-f" data-idx="${i}" data-key="kickerEn" value="${esc(s.kickerEn || "")}" /></div>
+              <div class="field"><label>中文主标题（可用 &lt;br/&gt;）</label><input type="text" class="hero-f" data-idx="${i}" data-key="titleZh" value="${esc(s.titleZh || "")}" /></div>
+              <div class="field"><label>英文主标题（可用 &lt;br/&gt;）</label><input type="text" class="hero-f" data-idx="${i}" data-key="titleEn" value="${esc(s.titleEn || "")}" /></div>
             </div>
-            <div class="field"><label>中文副标题</label><textarea rows="2" class="hero-f" data-idx="${i}" data-key="descZh">${s.descZh || ""}</textarea></div>
-            <div class="field"><label>英文副标题</label><textarea rows="2" class="hero-f" data-idx="${i}" data-key="descEn">${s.descEn || ""}</textarea></div>
+            <div class="field"><label>中文副标题</label><textarea rows="2" class="hero-f" data-idx="${i}" data-key="descZh">${esc(s.descZh || "")}</textarea></div>
+            <div class="field"><label>英文副标题</label><textarea rows="2" class="hero-f" data-idx="${i}" data-key="descEn">${esc(s.descEn || "")}</textarea></div>
           </div>
         </div>
       </div>`
@@ -209,8 +380,8 @@ function renderRacingEditors() {
       <div class="media-editor-card">
         <div class="media-editor-grid">
           <div>
-            <div class="media-preview-box portrait"><img src="${c.img}" id="champPrev_${i}" alt="" /></div>
-            <div class="field"><label>海报路径</label><input type="text" class="champ-f" data-idx="${i}" data-key="img" value="${c.img}" /></div>
+            <div class="media-preview-box portrait"><img src="${esc(safeImg(c.img))}" id="champPrev_${i}" alt="" /></div>
+            <div class="field"><label>海报路径</label><input type="text" class="champ-f" data-idx="${i}" data-key="img" value="${esc(c.img || "")}" /></div>
             <div class="upload-row">
               <label class="upload-btn">📁 上传新海报<input type="file" class="champ-up" data-idx="${i}" accept="image/*" hidden /></label>
               <button type="button" class="act-btn del del-champ" data-idx="${i}">删除</button>
@@ -218,12 +389,12 @@ function renderRacingEditors() {
           </div>
           <div>
             <div class="form-grid-2">
-              <div class="field"><label>顶部红色徽章（如 🇲🇾 NATIONAL RECORD）</label><input type="text" class="champ-f" data-idx="${i}" data-key="badge" value="${c.badge || ""}" /></div>
-              <div class="field"><label>中文标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="titleZh" value="${c.titleZh || ""}" /></div>
-              <div class="field"><label>英文标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="titleEn" value="${c.titleEn || ""}" /></div>
-              <div class="field"><label>中文副标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="subZh" value="${c.subZh || ""}" /></div>
+              <div class="field"><label>顶部红色徽章</label><input type="text" class="champ-f" data-idx="${i}" data-key="badge" value="${esc(c.badge || "")}" /></div>
+              <div class="field"><label>中文标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="titleZh" value="${esc(c.titleZh || "")}" /></div>
+              <div class="field"><label>英文标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="titleEn" value="${esc(c.titleEn || "")}" /></div>
+              <div class="field"><label>中文副标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="subZh" value="${esc(c.subZh || "")}" /></div>
             </div>
-            <div class="field"><label>英文副标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="subEn" value="${c.subEn || ""}" /></div>
+            <div class="field"><label>英文副标题</label><input type="text" class="champ-f" data-idx="${i}" data-key="subEn" value="${esc(c.subEn || "")}" /></div>
           </div>
         </div>
       </div>`
@@ -236,8 +407,8 @@ function renderRacingEditors() {
       <div class="media-editor-card">
         <div class="media-editor-grid">
           <div>
-            <div class="media-preview-box"><img src="${tr.img}" id="trkPrev_${i}" alt="" /></div>
-            <div class="field"><label>图片路径</label><input type="text" class="trk-f" data-idx="${i}" data-key="img" value="${tr.img}" /></div>
+            <div class="media-preview-box"><img src="${esc(safeImg(tr.img))}" id="trkPrev_${i}" alt="" /></div>
+            <div class="field"><label>图片路径</label><input type="text" class="trk-f" data-idx="${i}" data-key="img" value="${esc(tr.img || "")}" /></div>
             <div class="upload-row">
               <label class="upload-btn">📁 上传赛场图<input type="file" class="trk-up" data-idx="${i}" accept="image/*" hidden /></label>
               <button type="button" class="act-btn del del-trk" data-idx="${i}">删除</button>
@@ -245,10 +416,10 @@ function renderRacingEditors() {
           </div>
           <div>
             <div class="form-grid-2">
-              <div class="field"><label>中文标题</label><input type="text" class="trk-f" data-idx="${i}" data-key="titleZh" value="${tr.titleZh || ""}" /></div>
-              <div class="field"><label>英文标题</label><input type="text" class="trk-f" data-idx="${i}" data-key="titleEn" value="${tr.titleEn || ""}" /></div>
-              <div class="field"><label>中文说明</label><input type="text" class="trk-f" data-idx="${i}" data-key="subZh" value="${tr.subZh || ""}" /></div>
-              <div class="field"><label>英文说明</label><input type="text" class="trk-f" data-idx="${i}" data-key="subEn" value="${tr.subEn || ""}" /></div>
+              <div class="field"><label>中文标题</label><input type="text" class="trk-f" data-idx="${i}" data-key="titleZh" value="${esc(tr.titleZh || "")}" /></div>
+              <div class="field"><label>英文标题</label><input type="text" class="trk-f" data-idx="${i}" data-key="titleEn" value="${esc(tr.titleEn || "")}" /></div>
+              <div class="field"><label>中文说明</label><input type="text" class="trk-f" data-idx="${i}" data-key="subZh" value="${esc(tr.subZh || "")}" /></div>
+              <div class="field"><label>英文说明</label><input type="text" class="trk-f" data-idx="${i}" data-key="subEn" value="${esc(tr.subEn || "")}" /></div>
             </div>
           </div>
         </div>
@@ -262,10 +433,10 @@ function renderAmbEditors() {
     .map(
       (a, i) => `
       <div class="media-editor-card">
-        <div class="media-preview-box portrait"><img src="${a.img}" id="ambPrev_${i}" alt="" /></div>
-        <div class="field"><label>图片路径</label><input type="text" class="amb-f" data-idx="${i}" data-key="img" value="${a.img}" /></div>
-        <div class="field"><label>中文标题</label><input type="text" class="amb-f" data-idx="${i}" data-key="capZh" value="${a.capZh || ""}" /></div>
-        <div class="field"><label>英文标题</label><input type="text" class="amb-f" data-idx="${i}" data-key="capEn" value="${a.capEn || ""}" /></div>
+        <div class="media-preview-box portrait"><img src="${esc(safeImg(a.img))}" id="ambPrev_${i}" alt="" /></div>
+        <div class="field"><label>图片路径</label><input type="text" class="amb-f" data-idx="${i}" data-key="img" value="${esc(a.img || "")}" /></div>
+        <div class="field"><label>中文标题</label><input type="text" class="amb-f" data-idx="${i}" data-key="capZh" value="${esc(a.capZh || "")}" /></div>
+        <div class="field"><label>英文标题</label><input type="text" class="amb-f" data-idx="${i}" data-key="capEn" value="${esc(a.capEn || "")}" /></div>
         <div class="upload-row">
           <label class="upload-btn">📁 替换图片<input type="file" class="amb-up" data-idx="${i}" accept="image/*" hidden /></label>
           <button type="button" class="act-btn del del-amb" data-idx="${i}">删除</button>
@@ -305,8 +476,8 @@ function renderRegionEditor(code) {
 
   const qsCode = isGlobal ? "US" : activeSettingsRegion;
   const extra = !isGlobal && !feCb.checked ? "&preview_hidden=1" : "";
-  document.getElementById("regionTestHomeLink").href = `index.html?country=${qsCode}${extra}`;
-  document.getElementById("regionTestShopLink").href = `products.html?country=${qsCode}${extra}`;
+  document.getElementById("regionTestHomeLink").href = `index.html?country=${encodeURIComponent(qsCode)}${extra}`;
+  document.getElementById("regionTestShopLink").href = `products.html?country=${encodeURIComponent(qsCode)}${extra}`;
 
   document.getElementById("regCurrency").value = cfg.currency || "";
   document.getElementById("regSymbol").value = cfg.symbol || "";
@@ -317,20 +488,20 @@ function renderRegionEditor(code) {
   document.getElementById("regChannelsEditor").innerHTML = order
     .map((key) => {
       const meta = window.CHANNEL_META[key] || { badge: key.toUpperCase(), names: { zh: key } };
-      const ch = chs[key] || { enabled: true, url: "" };
-      const enabled = ch.enabled !== false;
+      const ch = chs[key] || { enabled: false, url: "" };
+      const enabled = ch.enabled === true && !window.isPlaceholderChannelUrl(ch.url || "");
       const bg = CH_BADGE_COLORS[key] || "#0f172a";
       return `
-        <div class="reg-ch-row ${enabled ? "" : "is-off"}" data-ch-key="${key}">
+        <div class="reg-ch-row ${enabled ? "" : "is-off"}" data-ch-key="${esc(key)}">
           <div class="reg-ch-brand">
-            <span class="reg-ch-badge" style="background:${bg};">${meta.badge}</span>
-            <span>${meta.names?.zh || meta.names?.en || key}</span>
+            <span class="reg-ch-badge" style="background:${bg};">${esc(meta.badge)}</span>
+            <span>${esc(meta.names?.zh || meta.names?.en || key)}</span>
           </div>
           <label class="reg-ch-switch">
-            <input type="checkbox" class="reg-ch-toggle" data-ch-key="${key}" ${enabled ? "checked" : ""} />
+            <input type="checkbox" class="reg-ch-toggle" data-ch-key="${esc(key)}" ${enabled ? "checked" : ""} />
             <span>${enabled ? "已开启" : "已关闭"}</span>
           </label>
-          <input type="url" class="reg-ch-url" data-ch-key="${key}" value="${ch.url || ""}" placeholder="填写该平台官方店铺链接..." />
+          <input type="url" class="reg-ch-url" data-ch-key="${esc(key)}" value="${esc(ch.url || "")}" placeholder="填写真实官方店铺链接（留空或仅填平台首页不可开启）" />
         </div>`;
     })
     .join("");
@@ -350,7 +521,7 @@ function saveCurrentRegionInputsToState() {
     const urlInp = row.querySelector(".reg-ch-url");
     if (!key) return;
     channels[key] = {
-      enabled: toggle ? toggle.checked : true,
+      enabled: toggle ? toggle.checked : false,
       url: urlInp ? urlInp.value.trim() : ""
     };
   });
@@ -364,24 +535,24 @@ function saveCurrentRegionInputsToState() {
     rate: Number(document.getElementById("regRate").value) || prev.rate || 1,
     channels
   };
-  const flatMap = {
-    tiktok: "tiktokUrl",
-    shopee: "shopeeUrl",
-    lazada: "lazadaUrl",
-    aliexpress: "aliexpressUrl",
-    taobao: "taobaoUrl",
-    pinduoduo: "pinduoduoUrl",
-    douyin: "douyinUrl",
-    whatsapp: "whatsappUrl",
-    wechat: "wechatUrl"
-  };
-  Object.keys(channels).forEach((k) => {
-    if (flatMap[k]) updated[flatMap[k]] = channels[k].url;
-  });
   cmsData.settings.regions[activeSettingsRegion] = updated;
-  if (activeSettingsRegion === "GLOBAL") {
-    cmsData.settings.whatsappUrl = updated.whatsappUrl || "https://wa.me/";
+}
+
+function validateAllChannelsBeforePublish() {
+  const regions = (cmsData.settings && cmsData.settings.regions) || {};
+  for (const [code, rc] of Object.entries(regions)) {
+    const chs = rc && rc.channels;
+    if (!chs) continue;
+    for (const [chKey, ch] of Object.entries(chs)) {
+      if (ch && ch.enabled) {
+        const clean = window.safeHttpUrl(ch.url || "", false);
+        if (!clean || window.isPlaceholderChannelUrl(clean)) {
+          return `${code} 的 ${chKey} 渠道已开启但未填写有效官方店铺链接（不能留空或仅填平台首页）`;
+        }
+      }
+    }
   }
+  return null;
 }
 
 function renderSettingsAndFaqs() {
@@ -400,10 +571,10 @@ function renderSettingsAndFaqs() {
           <button type="button" class="act-btn del del-faq" data-idx="${i}">删除</button>
         </div>
         <div class="form-grid-2">
-          <div class="field"><label>中文问题</label><input type="text" class="faq-f" data-idx="${i}" data-key="qZh" value="${f.qZh || ""}" /></div>
-          <div class="field"><label>英文问题</label><input type="text" class="faq-f" data-idx="${i}" data-key="qEn" value="${f.qEn || ""}" /></div>
-          <div class="field"><label>中文回答</label><textarea rows="2" class="faq-f" data-idx="${i}" data-key="aZh">${f.aZh || ""}</textarea></div>
-          <div class="field"><label>英文回答</label><textarea rows="2" class="faq-f" data-idx="${i}" data-key="aEn">${f.aEn || ""}</textarea></div>
+          <div class="field"><label>中文问题</label><input type="text" class="faq-f" data-idx="${i}" data-key="qZh" value="${esc(f.qZh || "")}" /></div>
+          <div class="field"><label>英文问题</label><input type="text" class="faq-f" data-idx="${i}" data-key="qEn" value="${esc(f.qEn || "")}" /></div>
+          <div class="field"><label>中文回答</label><textarea rows="2" class="faq-f" data-idx="${i}" data-key="aZh">${esc(f.aZh || "")}</textarea></div>
+          <div class="field"><label>英文回答</label><textarea rows="2" class="faq-f" data-idx="${i}" data-key="aEn">${esc(f.aEn || "")}</textarea></div>
         </div>
       </div>`
     )
@@ -411,22 +582,21 @@ function renderSettingsAndFaqs() {
 }
 
 function renderAllAdmin() {
+  syncCategorySelects();
   renderKPIs();
   renderProductsTable();
   renderHeroEditors();
   renderRacingEditors();
   renderAmbEditors();
   renderSettingsAndFaqs();
+  renderInquiriesTable();
   updateBackendBadge();
 }
 
 /* Product Drawer */
-function openProductDrawer(idx) {
+function openProductDrawerById(pid) {
   const drawer = document.getElementById("prodDrawer");
-  const isNew = idx === -1;
-  document.getElementById("drawerTitle").textContent = isNew ? "新增产品" : "编辑产品";
-  document.getElementById("pfIndex").value = idx;
-
+  const isNew = !pid;
   const p = isNew
     ? {
         id: `NEW-${Date.now().toString().slice(-6)}`,
@@ -434,27 +604,37 @@ function openProductDrawer(idx) {
         isCollab: false,
         isPoster: false,
         category: "engine",
-        badge: "CNC Racing",
+        badge: "",
+        price: 0,
         name: { zh: "", en: "" },
         desc: { zh: "", en: "" },
         img: "assets/ataka-engine.jpg",
         fallback: "assets/ataka-engine.jpg",
-        models: ["exciter"],
-        fitment: ["Exciter 150/155"],
-        specs: { Material: "6061-T6 CNC Alloy", Fitment: "Direct Bolt-On" },
-        tiktokUrl: "",
-        shopeeUrl: "",
-        published: true
+        models: [],
+        fitment: [],
+        specs: {},
+        markets: {},
+        published: false
       }
-    : cmsData.products[idx];
+    : (cmsData.products || []).find((x) => x.id === pid);
 
-  document.getElementById("pfImgPreview").src = p.img;
-  document.getElementById("pfImgUrl").value = p.img;
+  if (!p) {
+    showToast("⚠️ 未找到该产品，请刷新列表重试", true);
+    return;
+  }
+
+  editingOrigProductId = isNew ? null : p.id;
+  document.getElementById("drawerTitle").textContent = isNew ? "新增产品" : "编辑产品";
+  document.getElementById("pfIndex").value = isNew ? "-1" : p.id;
+
+  const fb = safeImg(p.fallback || "assets/ataka-engine.jpg");
+  document.getElementById("pfImgPreview").src = safeImg(p.img || fb, fb);
+  document.getElementById("pfImgUrl").value = p.img || "";
   document.getElementById("pfIsPoster").checked = !!p.isPoster;
   document.getElementById("pfBrand").value = p.isCollab ? "COLLAB" : p.brand;
   document.getElementById("pfCategory").value = p.category;
   document.getElementById("pfId").value = p.id;
-  document.getElementById("pfPrice").value = p.price || 59;
+  document.getElementById("pfPrice").value = p.price ?? 0;
   document.getElementById("pfBadge").value = p.badge || "";
   document.getElementById("pfNameZh").value = p.name?.zh || "";
   document.getElementById("pfNameEn").value = p.name?.en || "";
@@ -464,8 +644,6 @@ function openProductDrawer(idx) {
   document.getElementById("pfSpecs").value = Object.entries(p.specs || {})
     .map(([k, v]) => `${k}: ${v}`)
     .join("\n");
-  document.getElementById("pfTiktok").value = p.tiktokUrl || "";
-  document.getElementById("pfShopee").value = p.shopeeUrl || "";
   document.getElementById("pfPublished").checked = p.published !== false;
 
   const mset = new Set(p.models || []);
@@ -473,26 +651,38 @@ function openProductDrawer(idx) {
     cb.checked = mset.has(cb.value);
   });
 
-  // Render per-country availability & independent price inputs
+  // Per-country availability, independent local price, AND isolated per-country deep links
   const regions = (cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
   const codes = window.ALL_REGION_CODES || ["TH", "PH", "ID", "BR", "VN", "CN", "GLOBAL", "MY"];
   document.getElementById("pfMarketsGrid").innerHTML = codes
     .map((code) => {
       const rc = regions[code] || window.DEFAULT_REGIONS[code];
       const mk = (p.markets && p.markets[code]) || {};
+      const mkUrls = mk.urls || {};
       const enabled = mk.enabled !== false;
       const localPrice = mk.price && Number(mk.price) > 0 ? mk.price : "";
       const label = code === "MY" ? "🇲🇾 马来西亚 (预留)" : `${rc.flag} ${rc.nameZh.replace(/（.*）/, "")}`;
+      const urlKeys = (rc.channelOrder || []).filter((k) => k !== "whatsapp" && k !== "wechat").slice(0, 3);
+      const urlInputs = urlKeys
+        .map((ck) => {
+          const chName = (window.CHANNEL_META[ck] && window.CHANNEL_META[ck].badge) || ck.toUpperCase();
+          return `<input type="url" class="pf-mk-url-input" data-mk-code="${esc(code)}" data-ch-key="${esc(ck)}" placeholder="${esc(chName)} 单品链接（可选）" value="${esc(mkUrls[ck] || "")}" />`;
+        })
+        .join("");
+
       return `
-        <div class="pf-mk-row ${code === "MY" ? "is-reserved" : ""}" data-mk-code="${code}">
-          <label class="pf-mk-check">
-            <input type="checkbox" class="pf-mk-cb" value="${code}" ${enabled ? "checked" : ""} />
-            <span>${label}</span>
-          </label>
-          <div class="pf-mk-price-wrap">
-            <span>${rc.symbol.trim()}</span>
-            <input type="number" class="pf-mk-price" data-mk-code="${code}" min="0" step="1" placeholder="自动折算" value="${localPrice}" />
+        <div class="pf-mk-row pf-mk-row-stack ${code === "MY" ? "is-reserved" : ""}" data-mk-code="${esc(code)}">
+          <div class="pf-mk-top">
+            <label class="pf-mk-check">
+              <input type="checkbox" class="pf-mk-cb" value="${esc(code)}" ${enabled ? "checked" : ""} />
+              <span>${esc(label)}</span>
+            </label>
+            <div class="pf-mk-price-wrap" style="width:128px;">
+              <span>${esc(rc.symbol.trim())}</span>
+              <input type="number" class="pf-mk-price" data-mk-code="${esc(code)}" min="0" step="0.01" placeholder="自动折算" value="${esc(localPrice)}" />
+            </div>
           </div>
+          ${urlInputs ? `<div class="pf-mk-urls">${urlInputs}</div>` : ""}
         </div>`;
     })
     .join("");
@@ -505,36 +695,54 @@ function closeProductDrawer() {
   const drawer = document.getElementById("prodDrawer");
   drawer.classList.remove("open");
   drawer.setAttribute("aria-hidden", "true");
+  editingOrigProductId = null;
 }
 
 async function publishAll() {
+  if (isPublishing) return;
   saveCurrentRegionInputsToState();
-  const gCfg = (cmsData.settings.regions && cmsData.settings.regions.GLOBAL) || window.DEFAULT_REGIONS.GLOBAL;
+
+  const chErr = validateAllChannelsBeforePublish();
+  if (chErr) {
+    showToast("⚠️ " + chErr, true);
+    return;
+  }
+
   cmsData.settings = {
     ...(cmsData.settings || {}),
-    tiktokUrl: gCfg.tiktokUrl || "https://www.tiktok.com/",
-    shopeeUrl: gCfg.shopeeUrl || "https://shopee.com/",
-    lazadaUrl: gCfg.lazadaUrl || "https://www.lazada.com/",
-    whatsappUrl: gCfg.whatsappUrl || "https://wa.me/",
     skuStat: document.getElementById("setSkuStat").value.trim() || "550+",
     marketsStat: document.getElementById("setMarketsStat").value.trim() || "5",
     recordStat: document.getElementById("setRecordStat").value.trim() || "6.76s"
   };
 
+  const btn = document.getElementById("publishAllBtn");
+  isPublishing = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "保存中...";
+  }
   try {
     cmsData = await window.saveCMSDataAsync(cmsData);
     renderKPIs();
     showToast(
       window.CMS_BACKEND_ONLINE
-        ? "✅ 已写入服务器 data/cms.json，官网实时生效！"
-        : "✅ 已保存至本地预览，刷新官网即可查看！"
+        ? `✅ 已写入服务器 data/cms.json (v${cmsData.version})`
+        : "✅ 已保存至本地预览"
     );
   } catch (err) {
     if (err.code === 401) {
-      showToast("🔐 请先登录管理员账号再发布");
+      showToast("🔐 登录已过期，请重新登录后保存", true);
       openLoginModal();
+    } else if (err.code === 409) {
+      showToast(`⚠️ 版本冲突：其他窗口已保存新版本 (v${err.currentVersion || "?"})，当前修改未覆盖，请刷新后核对再保存`, true);
     } else {
-      showToast("⚠️ 保存失败：" + err.message);
+      showToast("⚠️ 保存失败：" + err.message, true);
+    }
+  } finally {
+    isPublishing = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "保存并发布到官网";
     }
   }
 }
@@ -542,66 +750,110 @@ async function publishAll() {
 async function handleImageUpload(file, onSuccess) {
   if (!file) return;
   try {
-    showToast("⏳ 正在处理图片...");
+    showToast("⏳ 正在上传图片...");
     const url = await window.uploadImageAsync(file);
     onSuccess(url);
     showToast(
       window.CMS_BACKEND_ONLINE
-        ? "✅ 图片已真实上传至服务器 assets/uploads/"
-        : "✅ 图片已载入预览，点「保存并发布」生效"
+        ? "✅ 图片已上传至服务器 assets/uploads/"
+        : "✅ 图片已载入本地预览"
     );
   } catch (err) {
     if (err.code === 401) {
-      showToast("🔐 请先登录后再上传文件");
+      showToast("🔐 请先登录后再上传文件", true);
       openLoginModal();
     } else {
-      showToast("⚠️ 上传失败：" + err.message);
+      showToast("⚠️ 上传失败：" + err.message, true);
     }
   }
 }
 
-async function initAdmin() {
-  // Load from real backend if running on http://localhost:8080, else localStorage
-  cmsData = await window.loadCMSDataAsync();
-  renderAllAdmin();
+function invalidateImportPreview(msg) {
+  pendingPreviewId = null;
+  const commitBtn = document.getElementById("importCommitBtn");
+  const resultArea = document.getElementById("importResultArea");
+  const hint = document.getElementById("importStatusHint");
+  if (commitBtn) commitBtn.disabled = true;
+  if (resultArea) resultArea.hidden = true;
+  if (hint && msg) hint.textContent = msg;
+}
 
-  // Check backend auth session
-  if (window.CMS_BACKEND_ONLINE) {
-    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
-    try {
-      const res = await fetch("/api/auth/check", { headers: { "X-Admin-Token": token } });
-      const data = await res.json();
-      if (!data.authenticated) {
-        sessionStorage.removeItem(window.CMS_TOKEN_KEY);
-        updateBackendBadge();
-        openLoginModal();
-      }
-    } catch (_) {}
+async function loadAdminStateFromServer() {
+  try {
+    cmsData = await window.loadAdminCMSAsync();
+    renderAllAdmin();
+    loadInquiriesFromServer();
+    return true;
+  } catch (err) {
+    if (err.code === 401) {
+      sessionStorage.removeItem(window.CMS_TOKEN_KEY);
+      updateBackendBadge();
+      openLoginModal();
+      return false;
+    }
+    showToast("⚠️ 无法加载后台数据：" + err.message, true);
+    return false;
+  }
+}
+
+async function initAdmin() {
+  // Check auth FIRST before fetching full CMS data
+  const auth = await window.checkAdminAuthAsync();
+  updateBackendBadge();
+  if (auth.online) {
+    if (auth.authenticated) {
+      await loadAdminStateFromServer();
+    } else {
+      sessionStorage.removeItem(window.CMS_TOKEN_KEY);
+      updateBackendBadge();
+      openLoginModal();
+    }
+  } else {
+    cmsData = window.loadCMSDataSync();
+    renderAllAdmin();
   }
 
-  // Login form
+  // Login / Logout
   document.getElementById("openLoginBtn").addEventListener("click", openLoginModal);
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+      try {
+        await fetch("/api/auth/logout", { method: "POST", headers: { "X-Admin-Token": token } });
+      } catch (_) {}
+      sessionStorage.removeItem(window.CMS_TOKEN_KEY);
+      cmsData = { settings: { regions: window.DEFAULT_REGIONS }, heroSlides: [], champions: [], trackHighlights: [], ambassadors: [], faqs: [], products: [], version: 1 };
+      renderAllAdmin();
+      showToast("已安全退出登录");
+      openLoginModal();
+    });
+  }
+
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("loginErr");
     errEl.hidden = true;
     const username = document.getElementById("loginUser").value.trim();
-    const password = document.getElementById("loginPass").value.trim();
+    const password = document.getElementById("loginPass").value;
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
       });
-      const out = await res.json();
+      let out = {};
+      try { out = await res.json(); } catch (_) {}
       if (!res.ok || !out.ok) {
-        errEl.textContent = out.error || "登录失败";
+        errEl.textContent = out.error || `登录失败 (HTTP ${res.status})`;
         errEl.hidden = false;
         return;
       }
       sessionStorage.setItem(window.CMS_TOKEN_KEY, out.token);
+      document.getElementById("loginPass").value = "";
       closeLoginModal();
       updateBackendBadge();
+      await loadAdminStateFromServer();
       showToast("🔓 管理员登录成功");
     } catch (err) {
       errEl.textContent = "无法连接后端服务器";
@@ -630,15 +882,27 @@ async function initAdmin() {
   });
 
   document.getElementById("resetDefaultBtn").addEventListener("click", async () => {
-    if (!confirm("确定重置为默认初始数据吗？")) return;
+    if (!confirm("确定重置为默认初始数据吗？（服务器会自动先备份当前快照）")) return;
     if (window.CMS_BACKEND_ONLINE) {
       const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
-      const res = await fetch("/api/reset", { method: "POST", headers: { "X-Admin-Token": token } });
-      if (res.status === 401) {
-        openLoginModal();
+      try {
+        const res = await fetch("/api/reset", { method: "POST", headers: { "X-Admin-Token": token } });
+        if (res.status === 401) {
+          showToast("🔐 登录已过期，请重新登录", true);
+          openLoginModal();
+          return;
+        }
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok) {
+          showToast(`⚠️ 重置失败：${(data && data.error) || `HTTP ${res.status}`}`, true);
+          return;
+        }
+        cmsData = data;
+      } catch (err) {
+        showToast("⚠️ 重置请求失败：" + err.message, true);
         return;
       }
-      if (res.ok) cmsData = await res.json();
     } else {
       localStorage.removeItem(window.CMS_STORAGE_KEY);
       cmsData = window.loadCMSDataSync();
@@ -648,15 +912,25 @@ async function initAdmin() {
   });
 
   // Products controls
-  document.getElementById("adminProdSearch").addEventListener("input", renderProductsTable);
-  document.getElementById("adminBrandFilter").addEventListener("change", renderProductsTable);
-  document.getElementById("adminCatFilter").addEventListener("change", renderProductsTable);
-  document.getElementById("adminModelFilter").addEventListener("change", renderProductsTable);
-  document.getElementById("adminPriceFilter").addEventListener("change", renderProductsTable);
-  document.getElementById("adminMarketFilter").addEventListener("change", renderProductsTable);
-  document.getElementById("addNewProdBtn").addEventListener("click", () => openProductDrawer(-1));
+  const resetPageAndRender = () => {
+    adminProdPage = 1;
+    renderProductsTable();
+  };
+  document.getElementById("adminProdSearch").addEventListener("input", resetPageAndRender);
+  document.getElementById("adminBrandFilter").addEventListener("change", resetPageAndRender);
+  document.getElementById("adminCatFilter").addEventListener("change", resetPageAndRender);
+  document.getElementById("adminModelFilter").addEventListener("change", resetPageAndRender);
+  document.getElementById("adminPriceFilter").addEventListener("change", resetPageAndRender);
+  document.getElementById("adminMarketFilter").addEventListener("change", resetPageAndRender);
+  document.getElementById("addNewProdBtn").addEventListener("click", () => openProductDrawerById(null));
 
-  // Quick market selection buttons inside product drawer
+  document.getElementById("adminProdPagination").addEventListener("click", (e) => {
+    const btn = e.target.closest(".admin-page-btn");
+    if (!btn || btn.disabled) return;
+    adminProdPage = Number(btn.dataset.p) || 1;
+    renderProductsTable();
+  });
+
   document.getElementById("mkSelectAllBtn").addEventListener("click", () => {
     document.querySelectorAll("#pfMarketsGrid .pf-mk-cb").forEach((cb) => { cb.checked = true; });
   });
@@ -668,24 +942,61 @@ async function initAdmin() {
     document.querySelectorAll("#pfMarketsGrid .pf-mk-cb").forEach((cb) => { cb.checked = false; });
   });
 
-  document.getElementById("adminProdTbody").addEventListener("change", (e) => {
-    if (e.target.classList.contains("toggle-pub")) {
-      cmsData.products[Number(e.target.dataset.idx)].published = e.target.checked;
-      publishAll();
+  document.getElementById("adminProdTbody").addEventListener("change", async (e) => {
+    if (!e.target.classList.contains("toggle-pub")) return;
+    const pid = e.target.dataset.id;
+    const targetState = e.target.checked;
+    e.target.disabled = true;
+    try {
+      if (window.CMS_BACKEND_ONLINE) {
+        const res = await window.toggleAdminProductPublishedAsync(pid, targetState);
+        const target = (cmsData.products || []).find((p) => p.id === pid);
+        if (target) target.published = res.product.published;
+        cmsData.version = res.version;
+      } else {
+        const target = (cmsData.products || []).find((p) => p.id === pid);
+        if (target) target.published = targetState;
+        await window.saveCMSDataAsync(cmsData);
+      }
+      renderKPIs();
       renderProductsTable();
+      showToast(targetState ? "✅ 产品已上架" : "已切换为草稿/下架");
+    } catch (err) {
+      e.target.checked = !targetState;
+      if (err.code === 401) openLoginModal();
+      showToast("⚠️ 切换状态失败：" + err.message, true);
+    } finally {
+      e.target.disabled = false;
     }
   });
 
-  document.getElementById("adminProdTbody").addEventListener("click", (e) => {
+  document.getElementById("adminProdTbody").addEventListener("click", async (e) => {
     const ed = e.target.closest(".edit-prod");
-    if (ed) openProductDrawer(Number(ed.dataset.idx));
+    if (ed) {
+      openProductDrawerById(ed.dataset.id);
+      return;
+    }
     const dl = e.target.closest(".del-prod");
     if (dl) {
-      const idx = Number(dl.dataset.idx);
-      if (confirm(`确认删除产品「${cmsData.products[idx].name?.zh || cmsData.products[idx].id}」？`)) {
-        cmsData.products.splice(idx, 1);
-        publishAll();
+      const pid = dl.dataset.id;
+      const prod = (cmsData.products || []).find((p) => p.id === pid);
+      if (!prod) return;
+      if (!confirm(`确认删除产品「${prod.name?.zh || prod.name?.en || pid}」？`)) return;
+      dl.disabled = true;
+      try {
+        if (window.CMS_BACKEND_ONLINE) {
+          const res = await window.deleteAdminProductAsync(pid);
+          cmsData.version = res.version;
+        }
+        cmsData.products = (cmsData.products || []).filter((p) => p.id !== pid);
+        if (!window.CMS_BACKEND_ONLINE) await window.saveCMSDataAsync(cmsData);
+        renderKPIs();
         renderProductsTable();
+        showToast("🗑️ 产品已删除");
+      } catch (err) {
+        if (err.code === 401) openLoginModal();
+        showToast("⚠️ 删除失败：" + err.message, true);
+        dl.disabled = false;
       }
     }
   });
@@ -697,7 +1008,8 @@ async function initAdmin() {
     if (e.target.id === "prodDrawer") closeProductDrawer();
   });
   document.getElementById("pfImgUrl").addEventListener("input", (e) => {
-    if (e.target.value.trim()) document.getElementById("pfImgPreview").src = e.target.value.trim();
+    const safe = window.safeHttpUrl(e.target.value.trim(), true);
+    if (safe) document.getElementById("pfImgPreview").src = safe;
   });
   document.getElementById("pfImgFile").addEventListener("change", (e) => {
     handleImageUpload(e.target.files[0], (url) => {
@@ -706,12 +1018,15 @@ async function initAdmin() {
     });
   });
 
-  document.getElementById("prodForm").addEventListener("submit", (e) => {
+  document.getElementById("prodForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const idx = Number(document.getElementById("pfIndex").value);
+    if (isSubmittingProduct) return;
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const isNew = !editingOrigProductId;
     const bVal = document.getElementById("pfBrand").value;
     const isCollab = bVal === "COLLAB";
     const brand = isCollab ? "ATAKA" : bVal;
+    // Do NOT force default exciter when no models are selected
     const models = Array.from(document.querySelectorAll("#pfModelsGrid input:checked")).map((c) => c.value);
     const fitment = document
       .getElementById("pfFitment")
@@ -727,7 +1042,7 @@ async function initAdmin() {
         if (i > 0) specs[l.slice(0, i).trim()] = l.slice(i + 1).trim();
       });
 
-    const ex = idx >= 0 ? cmsData.products[idx] : null;
+    const ex = isNew ? null : (cmsData.products || []).find((p) => p.id === editingOrigProductId);
     const nameEn = document.getElementById("pfNameEn").value.trim();
     const nameZh = document.getElementById("pfNameZh").value.trim();
     const descEn = document.getElementById("pfDescEn").value.trim();
@@ -739,9 +1054,15 @@ async function initAdmin() {
       const cb = row.querySelector(".pf-mk-cb");
       const pr = row.querySelector(".pf-mk-price");
       const pVal = pr && pr.value.trim() !== "" ? Number(pr.value) : null;
+      const urls = {};
+      row.querySelectorAll(".pf-mk-url-input").forEach((inp) => {
+        const u = inp.value.trim();
+        if (u) urls[inp.dataset.chKey] = u;
+      });
       markets[code] = {
         enabled: cb ? cb.checked : true,
-        price: pVal && pVal > 0 ? pVal : null
+        price: pVal && pVal > 0 ? pVal : null,
+        ...(Object.keys(urls).length ? { urls } : {})
       };
     });
 
@@ -759,20 +1080,52 @@ async function initAdmin() {
       markets,
       img: document.getElementById("pfImgUrl").value.trim() || "assets/ataka-engine.jpg",
       fallback: brand === "MUTAKIN" ? "assets/mutaking-chassis.jpg" : "assets/ataka-engine.jpg",
-      models: models.length ? models : ["exciter"],
-      fitment: fitment.length ? fitment : ["Universal SEA"],
+      models,
+      fitment,
       specs,
-      tiktokUrl: document.getElementById("pfTiktok").value.trim(),
-      shopeeUrl: document.getElementById("pfShopee").value.trim(),
       published: document.getElementById("pfPublished").checked
     };
 
-    if (idx >= 0) cmsData.products[idx] = item;
-    else cmsData.products.unshift(item);
-
-    closeProductDrawer();
-    publishAll();
-    renderProductsTable();
+    isSubmittingProduct = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "保存中...";
+    }
+    try {
+      if (window.CMS_BACKEND_ONLINE) {
+        const res = isNew
+          ? await window.createAdminProductAsync(item)
+          : await window.updateAdminProductAsync(editingOrigProductId, item);
+        if (isNew) {
+          cmsData.products.unshift(res.product);
+        } else {
+          const pos = cmsData.products.findIndex((p) => p.id === editingOrigProductId);
+          if (pos >= 0) cmsData.products[pos] = res.product;
+        }
+        cmsData.version = res.version;
+      } else {
+        if (isNew) cmsData.products.unshift(item);
+        else {
+          const pos = cmsData.products.findIndex((p) => p.id === editingOrigProductId);
+          if (pos >= 0) cmsData.products[pos] = item;
+        }
+        cmsData = await window.saveCMSDataAsync(cmsData);
+      }
+      closeProductDrawer();
+      renderKPIs();
+      renderProductsTable();
+      showToast(isNew ? "✅ 产品已新增" : "✅ 产品已保存");
+    } catch (err) {
+      // Keep drawer OPEN so user doesn't lose edits
+      if (err.code === 401) openLoginModal();
+      showToast("⚠️ 保存产品失败：" + err.message, true);
+    } finally {
+      isSubmittingProduct = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "保存该产品";
+      }
+    }
   });
 
   // Hero editors
@@ -780,7 +1133,7 @@ async function initAdmin() {
     if (!e.target.classList.contains("hero-f")) return;
     const i = Number(e.target.dataset.idx);
     cmsData.heroSlides[i][e.target.dataset.key] = e.target.value;
-    if (e.target.dataset.key === "img") document.getElementById(`heroPrev_${i}`).src = e.target.value;
+    if (e.target.dataset.key === "img") document.getElementById(`heroPrev_${i}`).src = safeImg(e.target.value);
   });
   document.getElementById("heroEditorList").addEventListener("change", (e) => {
     if (!e.target.classList.contains("hero-up")) return;
@@ -800,8 +1153,8 @@ async function initAdmin() {
       badge: "🏆 CHAMPION",
       titleEn: "NEW RACING CHAMPIONSHIP",
       titleZh: "新增赛事荣誉海报",
-      subEn: "Southeast Asia Official Partner",
-      subZh: "东南亚官方赛事赞助"
+      subEn: "Official Partner",
+      subZh: "官方赛事赞助"
     });
     renderRacingEditors();
     renderKPIs();
@@ -823,11 +1176,11 @@ async function initAdmin() {
     if (e.target.classList.contains("champ-f")) {
       const i = Number(e.target.dataset.idx);
       cmsData.champions[i][e.target.dataset.key] = e.target.value;
-      if (e.target.dataset.key === "img") document.getElementById(`champPrev_${i}`).src = e.target.value;
+      if (e.target.dataset.key === "img") document.getElementById(`champPrev_${i}`).src = safeImg(e.target.value);
     } else if (e.target.classList.contains("trk-f")) {
       const i = Number(e.target.dataset.idx);
       cmsData.trackHighlights[i][e.target.dataset.key] = e.target.value;
-      if (e.target.dataset.key === "img") document.getElementById(`trkPrev_${i}`).src = e.target.value;
+      if (e.target.dataset.key === "img") document.getElementById(`trkPrev_${i}`).src = safeImg(e.target.value);
     }
   });
   document.getElementById("panel-racing").addEventListener("change", (e) => {
@@ -877,7 +1230,7 @@ async function initAdmin() {
     if (!e.target.classList.contains("amb-f")) return;
     const i = Number(e.target.dataset.idx);
     cmsData.ambassadors[i][e.target.dataset.key] = e.target.value;
-    if (e.target.dataset.key === "img") document.getElementById(`ambPrev_${i}`).src = e.target.value;
+    if (e.target.dataset.key === "img") document.getElementById(`ambPrev_${i}`).src = safeImg(e.target.value);
   });
   document.getElementById("ambEditorList").addEventListener("change", (e) => {
     if (!e.target.classList.contains("amb-up")) return;
@@ -930,15 +1283,20 @@ async function initAdmin() {
     renderRegionEditor(activeSettingsRegion);
   });
   document.getElementById("regChannelsEditor").addEventListener("change", (e) => {
-    if (e.target.classList.contains("reg-ch-toggle")) {
-      const row = e.target.closest(".reg-ch-row");
-      if (row) {
-        row.classList.toggle("is-off", !e.target.checked);
-        const span = e.target.nextElementSibling;
-        if (span) span.textContent = e.target.checked ? "已开启" : "已关闭";
-      }
-      saveCurrentRegionInputsToState();
+    if (!e.target.classList.contains("reg-ch-toggle")) return;
+    const row = e.target.closest(".reg-ch-row");
+    const urlInp = row ? row.querySelector(".reg-ch-url") : null;
+    const urlVal = urlInp ? urlInp.value.trim() : "";
+    if (e.target.checked && (!window.safeHttpUrl(urlVal, false) || window.isPlaceholderChannelUrl(urlVal))) {
+      e.target.checked = false;
+      showToast("⚠️ 请先填写有效的官方店铺链接（不可为空或平台首页），再开启该平台", true);
     }
+    if (row) {
+      row.classList.toggle("is-off", !e.target.checked);
+      const span = e.target.nextElementSibling;
+      if (span) span.textContent = e.target.checked ? "已开启" : "已关闭";
+    }
+    saveCurrentRegionInputsToState();
   });
   document.getElementById("regChannelsEditor").addEventListener("input", (e) => {
     if (e.target.classList.contains("reg-ch-url")) {
@@ -949,23 +1307,35 @@ async function initAdmin() {
   // Bulk Excel / CSV Product Import Modal
   const importModal = document.getElementById("importModal");
   const importFileInput = document.getElementById("importFileInput");
+  const importCurrency = document.getElementById("importCurrency");
+  const importTargetMarket = document.getElementById("importTargetMarket");
+  const importDupStrategy = document.getElementById("importDupStrategy");
   const importStatusHint = document.getElementById("importStatusHint");
   const importResultArea = document.getElementById("importResultArea");
   const importCommitBtn = document.getElementById("importCommitBtn");
 
   function openImportModal() {
-    pendingImportPayload = null;
+    invalidateImportPreview("");
     importFileInput.value = "";
-    importStatusHint.textContent = "";
-    importResultArea.hidden = true;
-    importCommitBtn.disabled = true;
     importModal.classList.add("open");
     importModal.setAttribute("aria-hidden", "false");
   }
   function closeImportModal() {
     importModal.classList.remove("open");
     importModal.setAttribute("aria-hidden", "true");
+    invalidateImportPreview("");
   }
+
+  // Changing ANY import option immediately invalidates the old preview
+  [importFileInput, importCurrency, importTargetMarket, importDupStrategy].forEach((node) => {
+    if (node) {
+      node.addEventListener("change", () => {
+        if (pendingPreviewId) {
+          invalidateImportPreview("选项或文件已更改，请重新点击「解析表格并预览」");
+        }
+      });
+    }
+  });
 
   document.getElementById("openImportBtn").addEventListener("click", openImportModal);
   document.getElementById("importCloseBtn").addEventListener("click", closeImportModal);
@@ -990,35 +1360,51 @@ async function initAdmin() {
   });
 
   async function runBulkImport(mode) {
+    if (isImporting) return;
     if (!window.CMS_BACKEND_ONLINE) {
-      showToast("⚠️ 批量导入表格需要先运行 start-server.bat 启动 Python 后端");
+      showToast("⚠️ 批量导入表格需要先运行 start-server.bat 启动 Python 后端", true);
       return;
     }
-    const file = importFileInput.files && importFileInput.files[0];
-    if (!file && !pendingImportPayload) {
-      showToast("请先选择一个 .xlsx 或 .csv 文件");
-      return;
-    }
+    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+    let bodyObj = null;
 
-    let payload = pendingImportPayload;
-    if (mode === "preview" || !payload) {
+    if (mode === "preview") {
+      const file = importFileInput.files && importFileInput.files[0];
+      if (!file) {
+        showToast("请先选择一个 .xlsx 或 .csv 文件", true);
+        return;
+      }
       const contentBase64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error("读取表格失败"));
         reader.readAsDataURL(file);
       });
-      payload = {
+      bodyObj = {
+        mode: "preview",
         filename: file.name,
         contentBase64,
-        sourceCurrency: document.getElementById("importCurrency").value,
-        duplicateStrategy: document.getElementById("importDupStrategy").value
+        sourceCurrency: importCurrency.value,
+        targetMarket: importTargetMarket ? importTargetMarket.value : "ALL",
+        duplicateStrategy: importDupStrategy.value
       };
-      pendingImportPayload = payload;
+    } else {
+      if (!pendingPreviewId) {
+        showToast("⚠️ 请先解析表格并预览，再确认导入", true);
+        return;
+      }
+      bodyObj = {
+        mode: "commit",
+        previewId: pendingPreviewId
+      };
     }
 
+    isImporting = true;
+    importCommitBtn.disabled = true;
+    const previewBtn = document.getElementById("importPreviewBtn");
+    if (previewBtn) previewBtn.disabled = true;
     importStatusHint.textContent = mode === "commit" ? "⏳ 正在写入产品库..." : "⏳ 正在解析并过滤杂牌...";
-    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+
     try {
       const res = await fetch("/api/products/import", {
         method: "POST",
@@ -1026,36 +1412,40 @@ async function initAdmin() {
           "Content-Type": "application/json",
           "X-Admin-Token": token
         },
-        body: JSON.stringify({ ...payload, mode })
+        body: JSON.stringify(bodyObj)
       });
       if (res.status === 401) {
         importStatusHint.textContent = "🔐 请先登录管理员账号";
         openLoginModal();
         return;
       }
-      const data = await res.json();
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
       if (!res.ok || !data.ok) {
-        importStatusHint.textContent = "❌ " + (data.error || "解析失败");
+        if (mode === "commit") pendingPreviewId = null;
+        importStatusHint.textContent = "❌ " + (data.error || `请求失败 (HTTP ${res.status})`);
+        showToast("⚠️ 导入操作失败：" + (data.error || `HTTP ${res.status}`), true);
         return;
       }
 
       const s = data.summary;
       if (mode === "commit") {
-        cmsData = await window.loadCMSDataAsync();
-        renderAllAdmin();
+        pendingPreviewId = null;
+        await loadAdminStateFromServer();
         closeImportModal();
-        showToast(`✅ 成功导入 ${s.createdCount} 款新品，更新 ${s.updatedCount} 款（已自动过滤 ${s.skippedBrandCount} 条杂牌）`);
+        showToast(`✅ 成功导入 ${s.createdCount} 款新品，无损更新 ${s.updatedCount} 款（已过滤 ${s.skippedBrandCount} 条杂牌，适配待核实草稿 ${s.unverifiedCount || 0} 款）`);
         return;
       }
 
-      importStatusHint.textContent = `解析完成：共扫描 ${s.totalRows} 行数据`;
+      pendingPreviewId = data.previewId;
+      importStatusHint.textContent = `解析完成：共扫描 ${s.totalRows} 行数据（目标市场：${s.targetMarket}）`;
       importResultArea.hidden = false;
       importCommitBtn.disabled = s.readyCount === 0;
 
       document.getElementById("importKpiRow").innerHTML = `
         <div class="import-kpi ok"><span>可导入自有品牌</span><strong>${s.readyCount}</strong></div>
         <div class="import-kpi"><span>ATAKA / MUTAKIN</span><strong>${s.atakaCount} / ${s.mutakinCount}</strong></div>
-        <div class="import-kpi warn"><span>已自动拦截杂牌</span><strong>${s.skippedBrandCount}</strong></div>
+        <div class="import-kpi warn"><span>拦截杂牌 / 待核实草稿</span><strong>${s.skippedBrandCount} / ${s.unverifiedCount || 0}</strong></div>
         <div class="import-kpi"><span>跳过重复 / 合并行</span><strong>${s.skippedDupCount}</strong></div>
       `;
 
@@ -1063,17 +1453,22 @@ async function initAdmin() {
         .map((p) => {
           const bCls = p.isCollab ? "tag-collab" : p.brand === "MUTAKIN" ? "tag-mutakin" : "tag-ataka";
           const bTxt = p.isCollab ? "ATAKA × MUTAKIN" : p.brand;
+          const fb = safeImg(p.fallback || "assets/ataka-engine.jpg");
+          const img = safeImg(p.img || fb, fb);
+          const fitTxt = (p.fitment || []).length
+            ? esc((p.fitment || []).slice(0, 2).join(", "))
+            : `<span style="color:#b91c1c;font-weight:700;">适配待核实 (存草稿)</span>`;
           return `
             <tr>
-              <td><img class="tbl-thumb" style="width:40px;height:40px;" src="${p.img}" alt="" onerror="this.src='${p.fallback}'" /></td>
+              <td><img class="tbl-thumb" style="width:40px;height:40px;" src="${esc(img)}" alt="" onerror="this.onerror=null;this.src='${esc(fb)}'" /></td>
               <td>
-                <div style="font-weight:700;color:#0f172a;">${p.name?.en || p.id}</div>
-                <div style="font-size:0.7rem;color:#64748b;">#${p.id} · ${p.badge || ""}</div>
+                <div style="font-weight:700;color:#0f172a;">${esc(p.name?.en || p.id)}</div>
+                <div style="font-size:0.7rem;color:#64748b;">#${esc(p.id)} · ${esc(p.badge || "")}</div>
               </td>
-              <td><span class="tag-brand ${bCls}">${bTxt}</span></td>
-              <td>${CAT_LABELS[p.category] || p.category}</td>
-              <td><strong>$${p.price || 0}</strong></td>
-              <td>${(p.fitment || []).slice(0, 2).join(", ")}</td>
+              <td><span class="tag-brand ${bCls}">${esc(bTxt)}</span></td>
+              <td>${esc(getCatLabel(p.category))}</td>
+              <td><strong>$${Number(p.price || 0).toFixed(2)}</strong></td>
+              <td>${fitTxt}</td>
             </tr>`;
         })
         .join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">未检测到符合条件的 ATAKA / MUTAKIN 自有品牌产品</td></tr>`;
@@ -1083,15 +1478,172 @@ async function initAdmin() {
       skipBox.hidden = skipped.length === 0;
       document.getElementById("importSkippedSummary").textContent = `🚫 查看已自动拦截的杂牌/非自有品牌明细（${s.skippedBrandCount} 条）`;
       document.getElementById("importSkippedList").innerHTML = skipped
-        .map((x) => `<li><strong>${x.name}</strong> — <span>${x.reason}</span></li>`)
+        .map((x) => `<li><strong>${esc(x.name)}</strong> — <span>${esc(x.reason)}</span></li>`)
         .join("");
     } catch (err) {
       importStatusHint.textContent = "❌ 请求失败：" + err.message;
+      showToast("⚠️ 请求失败：" + err.message, true);
+    } finally {
+      isImporting = false;
+      if (previewBtn) previewBtn.disabled = false;
     }
   }
 
   document.getElementById("importPreviewBtn").addEventListener("click", () => runBulkImport("preview"));
   importCommitBtn.addEventListener("click", () => runBulkImport("commit"));
+
+  // Dynamic Category Manager Modal
+  const catModal = document.getElementById("catManagerModal");
+  const openCatModal = () => {
+    renderCatManagerTable();
+    catModal.classList.add("open");
+    catModal.setAttribute("aria-hidden", "false");
+  };
+  const closeCatModal = () => {
+    catModal.classList.remove("open");
+    catModal.setAttribute("aria-hidden", "true");
+  };
+  document.getElementById("openCatMgrBtn").addEventListener("click", openCatModal);
+  document.getElementById("catMgrCloseBtn").addEventListener("click", closeCatModal);
+  document.getElementById("catMgrDoneBtn").addEventListener("click", closeCatModal);
+  catModal.addEventListener("click", (e) => { if (e.target === catModal) closeCatModal(); });
+
+  document.getElementById("catAddForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("catAddSubmitBtn");
+    const payload = {
+      slug: document.getElementById("catSlugInput").value.trim().toLowerCase(),
+      nameZh: document.getElementById("catNameZhInput").value.trim(),
+      nameEn: document.getElementById("catNameEnInput").value.trim(),
+      nameTh: document.getElementById("catNameThInput").value.trim(),
+      nameId: document.getElementById("catNameIdInput").value.trim(),
+      nameVi: document.getElementById("catNameViInput").value.trim(),
+      namePt: document.getElementById("catNamePtInput").value.trim()
+    };
+    if (!window.CMS_BACKEND_ONLINE) {
+      showToast("⚠️ 管理分类需先启动 Python 后端", true);
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+      const res = await fetch("/api/admin/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+        body: JSON.stringify(payload)
+      });
+      if (res.status === 401) { openLoginModal(); return; }
+      const out = await res.json();
+      if (!res.ok || !out.ok) {
+        showToast("⚠️ " + (out.error || "新增分类失败"), true);
+        return;
+      }
+      cmsData.categories = out.categories;
+      cmsData.version = out.version;
+      e.target.reset();
+      syncCategorySelects();
+      renderCatManagerTable();
+      renderProductsTable();
+      renderKPIs();
+      showToast(`✅ 已新增分类「${payload.nameZh}」，前台导航与筛选已同步`);
+    } catch (err) {
+      showToast("⚠️ 请求失败：" + err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById("catMgrTbody").addEventListener("click", async (e) => {
+    const delBtn = e.target.closest(".del-cat-btn");
+    if (!delBtn) return;
+    const slug = delBtn.dataset.slug;
+    if (!confirm(`确定删除分类「${slug}」吗？`)) return;
+    delBtn.disabled = true;
+    try {
+      const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+      const res = await fetch(`/api/admin/categories/${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+        headers: { "X-Admin-Token": token }
+      });
+      if (res.status === 401) { openLoginModal(); return; }
+      const out = await res.json();
+      if (!res.ok || !out.ok) {
+        showToast("⚠️ " + (out.error || "删除分类失败"), true);
+        delBtn.disabled = false;
+        return;
+      }
+      cmsData.categories = out.categories;
+      cmsData.version = out.version;
+      syncCategorySelects();
+      renderCatManagerTable();
+      renderProductsTable();
+      renderKPIs();
+      showToast(`已删除分类「${slug}」`);
+    } catch (err) {
+      showToast("⚠️ 删除失败：" + err.message, true);
+      delBtn.disabled = false;
+    }
+  });
+
+  // Customer Inquiries Panel Events
+  document.getElementById("inqStatusFilter").addEventListener("change", renderInquiriesTable);
+  document.getElementById("refreshInqBtn").addEventListener("click", loadInquiriesFromServer);
+  document.getElementById("adminInqTbody").addEventListener("click", async (e) => {
+    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+    const markBtn = e.target.closest(".mark-inq");
+    if (markBtn) {
+      const id = markBtn.dataset.id;
+      const status = markBtn.dataset.status;
+      markBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+          body: JSON.stringify({ status })
+        });
+        if (res.status === 401) { openLoginModal(); return; }
+        const out = await res.json();
+        if (!res.ok || !out.ok) {
+          showToast("⚠️ " + (out.error || "更新失败"), true);
+          return;
+        }
+        const target = inquiriesList.find((x) => x.id === id);
+        if (target) target.status = status;
+        renderInquiriesTable();
+        showToast("已更新留言状态");
+      } catch (err) {
+        showToast("⚠️ 更新失败：" + err.message, true);
+      } finally {
+        markBtn.disabled = false;
+      }
+      return;
+    }
+    const delBtn = e.target.closest(".del-inq");
+    if (delBtn) {
+      const id = delBtn.dataset.id;
+      if (!confirm(`确定删除留言「${id}」吗？`)) return;
+      delBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: { "X-Admin-Token": token }
+        });
+        if (res.status === 401) { openLoginModal(); return; }
+        const out = await res.json();
+        if (!res.ok || !out.ok) {
+          showToast("⚠️ " + (out.error || "删除失败"), true);
+          delBtn.disabled = false;
+          return;
+        }
+        inquiriesList = inquiriesList.filter((x) => x.id !== id);
+        renderInquiriesTable();
+        showToast("已删除留言");
+      } catch (err) {
+        showToast("⚠️ 删除失败：" + err.message, true);
+        delBtn.disabled = false;
+      }
+    }
+  });
 }
 
 document.addEventListener("DOMContentLoaded", initAdmin);

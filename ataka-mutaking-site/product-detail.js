@@ -215,33 +215,108 @@ const PDP_I18N = {
   }
 };
 
-let CMS = window.loadCMSDataSync();
-const state = { lang: "en", region: "GLOBAL", product: null };
+let CMS = { settings: { regions: window.DEFAULT_REGIONS }, products: [] };
+const state = {
+  lang: "en",
+  region: "GLOBAL",
+  product: null,
+  availableInRegion: true,
+  buyChannels: [],
+  related: [],
+  status: "loading",
+  errorMsg: ""
+};
 
 function t(k) {
   return (PDP_I18N[state.lang] && PDP_I18N[state.lang][k]) || PDP_I18N.en[k] || k;
 }
 
 function getCatLabel(cat) {
-  return t(`cat_${cat}`) || cat;
+  return window.getCategoryLabel(CMS, cat, state.lang);
+}
+
+function getStateTexts(kind) {
+  const map = {
+    not_found: {
+      en: ["Product Not Found", "This part does not exist or is no longer published."],
+      zh: ["未找到该产品", "该配件不存在或已下架，请返回产品中心浏览其他在售配件。"],
+      th: ["ไม่พบสินค้านี้", "สินค้านี้ไม่มีอยู่ในระบบหรือถูกถอดออกแล้ว"],
+      id: ["Produk Tidak Ditemukan", "Produk ini tidak ada atau sudah tidak ditayangkan."],
+      vi: ["Không tìm thấy sản phẩm", "Sản phẩm này không tồn tại hoặc đã ngừng hiển thị."],
+      pt: ["Produto Não Encontrado", "Este produto não existe ou não está mais disponível."],
+      my: ["Produk Tidak Ditemui", "Produk ini tidak wujud atau telah dinyahaktifkan."]
+    },
+    error: {
+      en: ["Unable to Load Product", "Connection failed. Please retry in a moment."],
+      zh: ["加载失败", "无法连接到服务器获取商品信息，请稍后重试。"],
+      th: ["โหลดข้อมูลไม่สำเร็จ", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่"],
+      id: ["Gagal Memuat Produk", "Koneksi gagal. Silakan coba lagi."],
+      vi: ["Không thể tải sản phẩm", "Kết nối thất bại. Vui lòng thử lại."],
+      pt: ["Erro ao Carregar Produto", "Falha na conexão. Tente novamente."],
+      my: ["Gagal Memuatkan Produk", "Sambungan gagal. Sila cuba semula."]
+    }
+  };
+  return (map[kind] && map[kind][state.lang]) || map[kind].en;
+}
+
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
 }
 
 function renderProduct() {
-  const prods = (CMS.products || []).filter(
-    (p) => p.published !== false && window.isProductAvailableInRegion(p, state.region)
-  );
-  const allPub = (CMS.products || []).filter((p) => p.published !== false);
-  const params = new URLSearchParams(location.search);
-  const pid = params.get("id");
-  const p = prods.find((x) => x.id === pid) || allPub.find((x) => x.id === pid) || prods[0] || allPub[0];
-  if (!p) return;
-  state.product = p;
+  const esc = window.escapeHtml;
+  const safeUrl = window.safeHttpUrl;
+  const statePanel = document.getElementById("pdpStatePanel");
+  const contentEl = document.getElementById("pdpContent");
+  const relSec = document.getElementById("pdpRelatedSec");
+  const retryBtn = document.getElementById("pdpStateRetryBtn");
 
+  if (state.status === "loading") {
+    if (statePanel) statePanel.hidden = true;
+    if (relSec) relSec.hidden = true;
+    return;
+  }
+
+  if (state.status === "not_found" || state.status === "error" || !state.product) {
+    const kind = state.status === "error" ? "error" : "not_found";
+    const [stTitle, stDesc] = getStateTexts(kind);
+    if (contentEl) contentEl.hidden = true;
+    if (relSec) relSec.hidden = true;
+    if (statePanel) {
+      statePanel.hidden = false;
+      document.getElementById("pdpStateTitle").textContent = stTitle;
+      document.getElementById("pdpStateDesc").textContent = stDesc;
+      if (retryBtn) retryBtn.hidden = kind !== "error";
+    }
+    document.getElementById("pdpCrumbName").textContent = stTitle;
+    document.title = `${stTitle} — ATAKA RACING × MUTAKIN`;
+    return;
+  }
+
+  if (statePanel) statePanel.hidden = true;
+  if (contentEl) contentEl.hidden = false;
+
+  const p = state.product;
   const cfg = window.getRegionConfig(CMS, state.region);
   const title = (p.name && (p.name[state.lang] || p.name.en)) || p.id;
   const desc = (p.desc && (p.desc[state.lang] || p.desc.en)) || "";
   const bCls = p.isCollab ? "collab" : p.brand === "MUTAKIN" ? "mutakin" : "ataka";
   const bLbl = p.isCollab ? "ATAKA × MUTAKIN" : p.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
+  const fbSrc = safeUrl(p.fallback || "assets/ataka-engine.jpg", true) || "assets/ataka-engine.jpg";
+  const mainSrc = safeUrl(p.img || fbSrc, true) || fbSrc;
 
   document.title = `${title} — ATAKA RACING × MUTAKIN`;
   document.getElementById("pdpCrumbName").textContent = title;
@@ -251,32 +326,35 @@ function renderProduct() {
   const mainStage = document.getElementById("pdpMainStage");
   mainStage.classList.toggle("is-poster", !!p.isPoster);
   const mainImg = document.getElementById("pdpMainImg");
-  mainImg.src = p.img;
+  mainImg.src = mainSrc;
   mainImg.alt = title;
   mainImg.onerror = function () {
     this.onerror = null;
-    this.src = p.fallback || "assets/ataka-engine.jpg";
+    this.src = fbSrc;
   };
 
-  const gallery = p.gallery && p.gallery.length ? p.gallery : [p.img];
+  const gallery = Array.isArray(p.gallery) && p.gallery.length
+    ? p.gallery.map((g) => safeUrl(g, true)).filter(Boolean)
+    : [mainSrc];
   const thumbs = document.getElementById("pdpThumbs");
   thumbs.innerHTML =
     gallery.length > 1
       ? gallery
           .map(
             (src, i) =>
-              `<button class="pdp-thumb ${i === 0 ? "active" : ""}" data-src="${src}"><img src="${src}" alt="" /></button>`
+              `<button class="pdp-thumb ${i === 0 ? "active" : ""}" data-src="${esc(src)}"><img src="${esc(src)}" alt="" /></button>`
           )
           .join("")
       : "";
 
   document.getElementById("pdpBadges").innerHTML = `
-    <span class="p-brand ${bCls}" style="position:static;">${bLbl}</span>
-    <span class="fit-tag">${getCatLabel(p.category)}</span>
-    <span class="fit-tag">${p.badge || ""}</span>
+    <span class="p-brand ${bCls}" style="position:static;">${esc(bLbl)}</span>
+    <span class="fit-tag">${esc(getCatLabel(p.category))}</span>
+    ${p.badge ? `<span class="fit-tag">${esc(p.badge)}</span>` : ""}
   `;
 
-  document.getElementById("pdpPriceRange").textContent = p.price
+  const localBasePrice = window.getProductLocalBasePrice(p, cfg);
+  document.getElementById("pdpPriceRange").textContent = localBasePrice > 0
     ? window.formatPriceRange(p.price, cfg, p)
     : cfg.symbol + " —";
   const rName = state.lang === "zh" ? cfg.nameZh : cfg.nameEn;
@@ -284,30 +362,23 @@ function renderProduct() {
 
   const buyGrid = document.getElementById("pdpBuyGrid");
   if (buyGrid && typeof window.renderProductBuyButtonsHtml === "function") {
-    buyGrid.innerHTML = window.renderProductBuyButtonsHtml(CMS, state.region, state.lang, p);
+    buyGrid.innerHTML = window.renderProductBuyButtonsHtml(
+      CMS,
+      state.region,
+      state.lang,
+      p,
+      state.availableInRegion ? state.buyChannels : []
+    );
   }
 
   document.getElementById("pdpSpecs").innerHTML = Object.entries(p.specs || {})
-    .map(([k, v]) => `<div class="spec-item"><span>${k}</span><strong>${v}</strong></div>`)
+    .map(([k, v]) => `<div class="spec-item"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`)
     .join("");
   document.getElementById("pdpFitment").innerHTML = (p.fitment || [])
-    .map((f) => `<span class="fit-tag">${f}</span>`)
+    .map((f) => `<span class="fit-tag">${esc(f)}</span>`)
     .join("");
 
-  // Related products sharing bike models or category
-  const pModels = new Set(p.models || []);
-  const related = prods
-    .filter((x) => x.id !== p.id)
-    .map((x) => {
-      const modelOverlap = (x.models || []).filter((m) => pModels.has(m)).length;
-      const catMatch = x.category === p.category ? 1 : 0;
-      return { x, score: modelOverlap * 2 + catMatch };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
-    .map((o) => o.x);
-
-  const relSec = document.getElementById("pdpRelatedSec");
+  const related = Array.isArray(state.related) ? state.related : [];
   if (related.length) {
     relSec.hidden = false;
     document.getElementById("pdpRelatedGrid").innerHTML = related
@@ -315,25 +386,30 @@ function renderProduct() {
         const rt = (rp.name && (rp.name[state.lang] || rp.name.en)) || rp.id;
         const rCls = rp.isCollab ? "collab" : rp.brand === "MUTAKIN" ? "mutakin" : "ataka";
         const rLbl = rp.isCollab ? "ATAKA × MUTAKIN" : rp.brand === "MUTAKIN" ? "MUTAKIN" : "ATAKA RACING";
-        const rPrice = rp.price ? window.formatPriceRange(rp.price, cfg, rp) : "";
+        const rpBase = window.getProductLocalBasePrice(rp, cfg);
+        const rPrice = rpBase > 0 ? window.formatPriceRange(rp.price, cfg, rp) : "";
+        const rFb = safeUrl(rp.fallback || "assets/ataka-engine.jpg", true) || "assets/ataka-engine.jpg";
+        const rImg = safeUrl(rp.img || rFb, true) || rFb;
         return `
           <a href="product.html?id=${encodeURIComponent(rp.id)}" class="product-card ${rp.brand === "MUTAKIN" ? "is-mutakin" : ""}">
             <div class="p-thumb ${rp.isPoster ? "is-poster" : ""}">
-              <span class="p-brand ${rCls}">${rLbl}</span>
-              <img src="${rp.img}" alt="${rt}" loading="lazy" onerror="this.onerror=null;this.src='${rp.fallback || "assets/ataka-engine.jpg"}';" />
-              <span class="p-badge">${rp.badge || ""}</span>
+              <span class="p-brand ${rCls}">${esc(rLbl)}</span>
+              <img src="${esc(rImg)}" alt="${esc(rt)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(rFb)}';" />
+              <span class="p-badge">${esc(rp.badge || "")}</span>
             </div>
             <div class="p-info">
-              <span class="p-cat">${getCatLabel(rp.category)}</span>
-              <h3 class="p-name">${rt}</h3>
+              <span class="p-cat">${esc(getCatLabel(rp.category))}</span>
+              <h3 class="p-name">${esc(rt)}</h3>
               <div class="p-cta" style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:0.9rem;color:#0f172a;">${rPrice}</strong>
-                <span>${t("view_specs")}</span>
+                <strong style="font-size:0.9rem;color:#0f172a;">${esc(rPrice)}</strong>
+                <span>${esc(t("view_specs"))}</span>
               </div>
             </div>
           </a>`;
       })
       .join("");
+  } else {
+    relSec.hidden = true;
   }
 }
 
@@ -344,7 +420,37 @@ function applyLanguage(lang) {
   document.querySelectorAll("[data-i18n]").forEach((n) => {
     n.textContent = t(n.dataset.i18n);
   });
+  if (typeof window.renderSharedHeaderUI === "function") {
+    window.renderSharedHeaderUI(CMS, state.lang, "products");
+  }
   renderProduct();
+}
+
+async function loadAndRenderPDP() {
+  const pid = new URLSearchParams(location.search).get("id") || "";
+  const res = await window.loadPublicProductAsync(pid);
+  if (res.regionInfo) {
+    state.region = res.regionInfo.regionCode;
+    CMS = {
+      settings: { regions: res.regionInfo.regions || window.DEFAULT_REGIONS },
+      categories: res.categories || window.DEFAULT_CATEGORIES,
+      products: []
+    };
+  }
+  if (!res.ok) {
+    state.product = null;
+    state.buyChannels = [];
+    state.related = [];
+    state.status = res.status === "error" ? "error" : "not_found";
+    applyLanguage(window.resolveLangForRegion(state.region, res.regionInfo ? res.regionInfo.source : "fallback"));
+    return;
+  }
+  state.status = "ok";
+  state.product = res.product;
+  state.availableInRegion = res.availableInRegion !== false;
+  state.buyChannels = res.buyChannels || [];
+  state.related = res.related || [];
+  applyLanguage(window.resolveLangForRegion(state.region, res.regionInfo.source));
 }
 
 async function initPDP() {
@@ -392,20 +498,33 @@ async function initPDP() {
   document.getElementById("lightboxClose").addEventListener("click", closeLb);
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
 
-  // Copy link button
+  const retryBtn = document.getElementById("pdpStateRetryBtn");
+  if (retryBtn) {
+    retryBtn.addEventListener("click", () => loadAndRenderPDP());
+  }
+
+  // Copy link button (only report success when copy actually succeeds)
   document.getElementById("pdpCopyLinkBtn").addEventListener("click", async () => {
     const btn = document.getElementById("pdpCopyLinkBtn");
-    try {
-      await navigator.clipboard.writeText(location.href);
-    } catch (_) {}
-    btn.textContent = t("copied");
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        copied = true;
+      } catch (_) {}
+    }
+    if (!copied) {
+      copied = copyTextFallback(location.href);
+    }
+    if (copied) {
+      btn.textContent = t("copied");
+    } else {
+      btn.textContent = state.lang === "zh" ? "⚠️ 复制失败，请手动复制地址栏" : "⚠️ Copy failed — copy URL manually";
+    }
     setTimeout(() => { btn.textContent = t("copy_link"); }, 2200);
   });
 
-  CMS = await window.loadCMSDataAsync();
-  const regInfo = await window.detectRegionAsync(CMS);
-  state.region = regInfo.regionCode;
-  applyLanguage(window.resolveLangForRegion(regInfo.regionCode, regInfo.source));
+  await loadAndRenderPDP();
 }
 
 document.addEventListener("DOMContentLoaded", initPDP);

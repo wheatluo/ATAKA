@@ -254,6 +254,349 @@ window.UNAVAILABLE_LABELS = {
   my: "Belum tersedia"
 };
 
+window.PLACEHOLDER_HOSTS = new Set([
+  "tiktok.com", "www.tiktok.com",
+  "shopee.com", "www.shopee.com",
+  "shopee.co.th", "www.shopee.co.th",
+  "shopee.ph", "www.shopee.ph",
+  "shopee.co.id", "www.shopee.co.id",
+  "shopee.com.br", "www.shopee.com.br",
+  "shopee.vn", "www.shopee.vn",
+  "shopee.com.my", "www.shopee.com.my",
+  "lazada.com", "www.lazada.com",
+  "lazada.co.th", "www.lazada.co.th",
+  "lazada.com.ph", "www.lazada.com.ph",
+  "lazada.co.id", "www.lazada.co.id",
+  "lazada.vn", "www.lazada.vn",
+  "lazada.com.my", "www.lazada.com.my",
+  "aliexpress.com", "www.aliexpress.com",
+  "wa.me", "api.whatsapp.com",
+  "taobao.com", "www.taobao.com",
+  "pinduoduo.com", "www.pinduoduo.com",
+  "douyin.com", "www.douyin.com",
+  "weixin.qq.com"
+]);
+
+window.DEFAULT_CATEGORIES = [
+  {
+    slug: "engine",
+    nameZh: "引擎与四气门缸头",
+    nameEn: "Engine & 4V Heads",
+    nameTh: "เครื่องยนต์ & ฝาสูบ 4V",
+    nameId: "Mesin & Head 4V",
+    nameVi: "Động cơ & Đầu 4V",
+    namePt: "Motor & Cabeçotes 4V"
+  },
+  {
+    slug: "wheels",
+    nameZh: "CNC 运动轮毂",
+    nameEn: "Sport Rims",
+    nameTh: "ล้อแม็กสปอร์ต CNC",
+    nameId: "Velg Sport CNC",
+    nameVi: "Mâm CNC",
+    namePt: "Rodas CNC"
+  },
+  {
+    slug: "suspension",
+    nameZh: "前后减震系统",
+    nameEn: "Suspension & Forks",
+    nameTh: "โช้คอัพหน้า-หลัง",
+    nameId: "Suspensi & Sok",
+    nameVi: "Phuộc trước/sau",
+    namePt: "Suspensão & Bengalas"
+  },
+  {
+    slug: "brakes",
+    nameZh: "刹车与底盘平叉",
+    nameEn: "Brakes & Chassis",
+    nameTh: "เบรก & ช่วงล่าง",
+    nameId: "Rem & Sasis",
+    nameVi: "Phanh & Gắp",
+    namePt: "Freios & Balança"
+  },
+  {
+    slug: "cooling",
+    nameZh: "散热与 CDI 电控",
+    nameEn: "Cooling & CDI",
+    nameTh: "หม้อน้ำ & กล่องไฟ CDI",
+    nameId: "Radiator & CDI",
+    nameVi: "Két nước & CDI",
+    namePt: "Radiador & CDI"
+  },
+  {
+    slug: "gear",
+    nameZh: "尾箱与骑行装备",
+    nameEn: "Touring & Gear",
+    nameTh: "กล่องท้าย & อุปกรณ์ขี่",
+    nameId: "Touring & Gear",
+    nameVi: "Thùng & Đồ bảo hộ",
+    namePt: "Baús & Acessórios"
+  }
+];
+
+window.NAV_I18N = {
+  en: {
+    nav_home: "HOME",
+    nav_home_cats: "Product Categories",
+    nav_home_featured: "Featured Parts",
+    nav_home_craft: "CNC Quality",
+    nav_products: "PRODUCTS",
+    nav_prod_all: "All Products",
+    nav_prod_brands: "BY BRAND",
+    nav_prod_cats: "BY CATEGORY",
+    nav_racing: "RACING",
+    nav_race_champs: "Championship Wall",
+    nav_race_track: "Track Highlights",
+    nav_race_expo: "Moto Shows",
+    nav_about: "ABOUT",
+    nav_about_story: "Our Story",
+    nav_about_phil: "Brand Philosophy",
+    nav_about_std: "Quality Standards",
+    nav_contact: "CONTACT",
+    nav_contact_form: "Send a Message",
+    nav_contact_stores: "Official Stores",
+    nav_contact_faq: "FAQ",
+    mb_home: "HOME",
+    mb_products: "PARTS",
+    mb_racing: "RACING",
+    mb_about: "ABOUT",
+    mb_contact: "CONTACT",
+    header_search_ph: "Search parts..."
+  },
+  zh: {
+    nav_home: "首页",
+    nav_home_cats: "产品分类总览",
+    nav_home_featured: "精选推荐产品",
+    nav_home_craft: "CNC 精密工艺",
+    nav_products: "产品中心",
+    nav_prod_all: "全部产品",
+    nav_prod_brands: "按品牌浏览",
+    nav_prod_cats: "按配件分类",
+    nav_racing: "赛事摩展",
+    nav_race_champs: "冠军荣誉墙",
+    nav_race_track: "赛场实拍",
+    nav_race_expo: "国际摩展",
+    nav_about: "关于我们",
+    nav_about_story: "品牌故事",
+    nav_about_phil: "品牌理念",
+    nav_about_std: "品质标准",
+    nav_contact: "联系我们",
+    nav_contact_form: "在线留言",
+    nav_contact_stores: "官方直营店",
+    nav_contact_faq: "常见问题",
+    mb_home: "首页",
+    mb_products: "产品",
+    mb_racing: "赛事",
+    mb_about: "关于",
+    mb_contact: "联系",
+    header_search_ph: "搜索配件名称..."
+  },
+  th: {
+    nav_home: "หน้าแรก",
+    nav_home_cats: "หมวดหมู่สินค้า",
+    nav_home_featured: "สินค้าแนะนำ",
+    nav_home_craft: "งาน CNC",
+    nav_products: "สินค้า",
+    nav_prod_all: "สินค้าทั้งหมด",
+    nav_prod_brands: "ตามแบรนด์",
+    nav_prod_cats: "ตามหมวดหมู่",
+    nav_racing: "สนามแข่ง",
+    nav_race_champs: "ทำเนียบแชมป์",
+    nav_race_track: "ภาพสนามจริง",
+    nav_race_expo: "งานมอเตอร์โชว์",
+    nav_about: "เกี่ยวกับเรา",
+    nav_about_story: "เรื่องราวของเรา",
+    nav_about_phil: "ปรัชญาแบรนด์",
+    nav_about_std: "มาตรฐานคุณภาพ",
+    nav_contact: "ติดต่อเรา",
+    nav_contact_form: "ส่งข้อความ",
+    nav_contact_stores: "ร้านค้าทางการ",
+    nav_contact_faq: "คำถามที่พบบ่อย",
+    mb_home: "หน้าแรก",
+    mb_products: "สินค้า",
+    mb_racing: "แข่ง",
+    mb_about: "เกี่ยวกับ",
+    mb_contact: "ติดต่อ",
+    header_search_ph: "ค้นหาอะไหล่..."
+  },
+  id: {
+    nav_home: "BERANDA",
+    nav_home_cats: "Kategori Produk",
+    nav_home_featured: "Produk Unggulan",
+    nav_home_craft: "Kualitas CNC",
+    nav_products: "PRODUK",
+    nav_prod_all: "Semua Produk",
+    nav_prod_brands: "PER MEREK",
+    nav_prod_cats: "PER KATEGORI",
+    nav_racing: "BALAP",
+    nav_race_champs: "Dinding Juara",
+    nav_race_track: "Aksi Lintasan",
+    nav_race_expo: "Pameran Moto",
+    nav_about: "TENTANG",
+    nav_about_story: "Cerita Kami",
+    nav_about_phil: "Filosofi Merek",
+    nav_about_std: "Standar Kualitas",
+    nav_contact: "KONTAK",
+    nav_contact_form: "Kirim Pesan",
+    nav_contact_stores: "Toko Resmi",
+    nav_contact_faq: "FAQ",
+    mb_home: "BERANDA",
+    mb_products: "PRODUK",
+    mb_racing: "BALAP",
+    mb_about: "TENTANG",
+    mb_contact: "KONTAK",
+    header_search_ph: "Cari produk..."
+  },
+  vi: {
+    nav_home: "TRANG CHỦ",
+    nav_home_cats: "Danh mục",
+    nav_home_featured: "Sản phẩm nổi bật",
+    nav_home_craft: "Chất lượng CNC",
+    nav_products: "SẢN PHẨM",
+    nav_prod_all: "Tất cả sản phẩm",
+    nav_prod_brands: "THEO THƯƠNG HIỆU",
+    nav_prod_cats: "THEO DANH MỤC",
+    nav_racing: "ĐUA XE",
+    nav_race_champs: "Bảng vàng vô địch",
+    nav_race_track: "Hình ảnh đường đua",
+    nav_race_expo: "Triển lãm",
+    nav_about: "GIỚI THIỆU",
+    nav_about_story: "Câu chuyện",
+    nav_about_phil: "Triết lý thương hiệu",
+    nav_about_std: "Tiêu chuẩn chất lượng",
+    nav_contact: "LIÊN HỆ",
+    nav_contact_form: "Gửi tin nhắn",
+    nav_contact_stores: "Cửa hàng chính hãng",
+    nav_contact_faq: "FAQ",
+    mb_home: "TRANG",
+    mb_products: "SP",
+    mb_racing: "ĐUA",
+    mb_about: "HÃNG",
+    mb_contact: "LIÊN HỆ",
+    header_search_ph: "Tìm phụ tùng..."
+  },
+  pt: {
+    nav_home: "INÍCIO",
+    nav_home_cats: "Categorias",
+    nav_home_featured: "Destaques",
+    nav_home_craft: "Qualidade CNC",
+    nav_products: "PRODUTOS",
+    nav_prod_all: "Todos os Produtos",
+    nav_prod_brands: "POR MARCA",
+    nav_prod_cats: "POR CATEGORIA",
+    nav_racing: "CORRIDAS",
+    nav_race_champs: "Mural de Campeões",
+    nav_race_track: "Fotos de Pista",
+    nav_race_expo: "Moto Shows",
+    nav_about: "SOBRE",
+    nav_about_story: "Nossa História",
+    nav_about_phil: "Filosofia",
+    nav_about_std: "Padrão de Qualidade",
+    nav_contact: "CONTATO",
+    nav_contact_form: "Enviar Mensagem",
+    nav_contact_stores: "Lojas Oficiais",
+    nav_contact_faq: "FAQ",
+    mb_home: "INÍCIO",
+    mb_products: "PEÇAS",
+    mb_racing: "PISTA",
+    mb_about: "SOBRE",
+    mb_contact: "CONTATO",
+    header_search_ph: "Buscar peças..."
+  }
+};
+
+window.getCMSCategories = function (cmsData) {
+  const list = cmsData && Array.isArray(cmsData.categories) && cmsData.categories.length
+    ? cmsData.categories
+    : window.DEFAULT_CATEGORIES;
+  return list;
+};
+
+window.getCategoryLabel = function (cmsData, slug, lang) {
+  const l = (lang || "en").toLowerCase();
+  const s = String(slug || "").toLowerCase();
+  const cat = window.getCMSCategories(cmsData).find((c) => String(c.slug || "").toLowerCase() === s);
+  if (!cat) return slug || "";
+  const fieldMap = {
+    zh: "nameZh",
+    en: "nameEn",
+    th: "nameTh",
+    id: "nameId",
+    vi: "nameVi",
+    pt: "namePt"
+  };
+  const key = fieldMap[l] || "nameEn";
+  return cat[key] || cat.nameEn || cat.nameZh || cat.slug;
+};
+
+window.escapeHtml = function (val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+};
+
+window.escapeHeroTitle = function (val) {
+  return window.escapeHtml(val).replace(/&lt;br\s*\/?&gt;/gi, "<br/>");
+};
+
+window.safeHttpUrl = function (url, allowRelative = true) {
+  const raw = String(url ?? "").trim();
+  if (!raw) return "";
+  const low = raw.toLowerCase();
+  if (low.startsWith("javascript:") || low.startsWith("vbscript:") || low.startsWith("data:")) {
+    return "";
+  }
+  if (low.startsWith("http://") || low.startsWith("https://")) {
+    try {
+      const parsed = new URL(raw);
+      return (parsed.protocol === "http:" || parsed.protocol === "https:") ? raw : "";
+    } catch (_) {
+      return "";
+    }
+  }
+  if (allowRelative) {
+    const parts = raw.replace(/\\/g, "/").split("/");
+    if (parts.includes("..")) return "";
+    return raw;
+  }
+  return "";
+};
+
+window.isPlaceholderChannelUrl = function (url) {
+  const clean = window.safeHttpUrl(url, false);
+  if (!clean) return true;
+  try {
+    const parsed = new URL(clean);
+    const host = (parsed.hostname || "").toLowerCase();
+    const path = (parsed.pathname || "").replace(/^\/+|\/+$/g, "");
+    const query = (parsed.search || "").replace(/^\?/, "");
+    return window.PLACEHOLDER_HOSTS.has(host) && !path && !query;
+  } catch (_) {
+    return true;
+  }
+};
+
+window.productMatchesSearch = function (product, query) {
+  const q = String(query ?? "").normalize("NFKC").trim().toLowerCase();
+  if (!q) return true;
+  if (!product || typeof product !== "object") return false;
+  const hayParts = [
+    product.id,
+    product.brand,
+    product.badge,
+    ...Object.values(product.name || {}),
+    ...Object.values(product.desc || {}),
+    ...(product.fitment || []),
+    ...(product.models || []),
+    ...Object.values(product.specs || {})
+  ];
+  const hay = hayParts.filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
+  return hay.includes(q);
+};
+
 window.getDefaultLangForRegion = function (regionCode) {
   return window.REGION_DEFAULT_LANG[(regionCode || "GLOBAL").toUpperCase()] || "en";
 };
@@ -290,15 +633,11 @@ window.DEFAULT_REGIONS = {
     rate: 34.0,
     channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
     channels: {
-      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
-      shopee: { enabled: true, url: "https://shopee.co.th/" },
-      lazada: { enabled: true, url: "https://www.lazada.co.th/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.co.th/",
-    lazadaUrl: "https://www.lazada.co.th/",
-    whatsappUrl: "https://wa.me/"
+      tiktok: { enabled: false, url: "" },
+      shopee: { enabled: false, url: "" },
+      lazada: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   },
   PH: {
     code: "PH",
@@ -312,15 +651,11 @@ window.DEFAULT_REGIONS = {
     rate: 57.0,
     channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
     channels: {
-      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
-      shopee: { enabled: true, url: "https://shopee.ph/" },
-      lazada: { enabled: true, url: "https://www.lazada.com.ph/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.ph/",
-    lazadaUrl: "https://www.lazada.com.ph/",
-    whatsappUrl: "https://wa.me/"
+      tiktok: { enabled: false, url: "" },
+      shopee: { enabled: false, url: "" },
+      lazada: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   },
   ID: {
     code: "ID",
@@ -334,15 +669,11 @@ window.DEFAULT_REGIONS = {
     rate: 16000,
     channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
     channels: {
-      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
-      shopee: { enabled: true, url: "https://shopee.co.id/" },
-      lazada: { enabled: true, url: "https://www.lazada.co.id/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.co.id/",
-    lazadaUrl: "https://www.lazada.co.id/",
-    whatsappUrl: "https://wa.me/"
+      tiktok: { enabled: false, url: "" },
+      shopee: { enabled: false, url: "" },
+      lazada: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   },
   BR: {
     code: "BR",
@@ -356,15 +687,11 @@ window.DEFAULT_REGIONS = {
     rate: 5.8,
     channelOrder: ["shopee", "aliexpress", "tiktok", "whatsapp"],
     channels: {
-      shopee: { enabled: true, url: "https://shopee.com.br/" },
-      aliexpress: { enabled: true, url: "https://www.aliexpress.com/" },
-      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.com.br/",
-    aliexpressUrl: "https://www.aliexpress.com/",
-    whatsappUrl: "https://wa.me/"
+      shopee: { enabled: false, url: "" },
+      aliexpress: { enabled: false, url: "" },
+      tiktok: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   },
   VN: {
     code: "VN",
@@ -378,15 +705,11 @@ window.DEFAULT_REGIONS = {
     rate: 25400,
     channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
     channels: {
-      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
-      shopee: { enabled: true, url: "https://shopee.vn/" },
-      lazada: { enabled: true, url: "https://www.lazada.vn/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.vn/",
-    lazadaUrl: "https://www.lazada.vn/",
-    whatsappUrl: "https://wa.me/"
+      tiktok: { enabled: false, url: "" },
+      shopee: { enabled: false, url: "" },
+      lazada: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   },
   CN: {
     code: "CN",
@@ -400,15 +723,11 @@ window.DEFAULT_REGIONS = {
     rate: 7.25,
     channelOrder: ["taobao", "pinduoduo", "douyin", "wechat"],
     channels: {
-      taobao: { enabled: true, url: "https://www.taobao.com/" },
-      pinduoduo: { enabled: true, url: "https://www.pinduoduo.com/" },
-      douyin: { enabled: true, url: "https://www.douyin.com/" },
-      wechat: { enabled: true, url: "https://weixin.qq.com/" }
-    },
-    taobaoUrl: "https://www.taobao.com/",
-    pinduoduoUrl: "https://www.pinduoduo.com/",
-    douyinUrl: "https://www.douyin.com/",
-    wechatUrl: "https://weixin.qq.com/"
+      taobao: { enabled: false, url: "" },
+      pinduoduo: { enabled: false, url: "" },
+      douyin: { enabled: false, url: "" },
+      wechat: { enabled: false, url: "" }
+    }
   },
   GLOBAL: {
     code: "GLOBAL",
@@ -422,11 +741,9 @@ window.DEFAULT_REGIONS = {
     rate: 1.0,
     channelOrder: ["aliexpress", "whatsapp"],
     channels: {
-      aliexpress: { enabled: true, url: "https://www.aliexpress.com/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    aliexpressUrl: "https://www.aliexpress.com/",
-    whatsappUrl: "https://wa.me/"
+      aliexpress: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   },
   MY: {
     code: "MY",
@@ -440,15 +757,11 @@ window.DEFAULT_REGIONS = {
     rate: 4.45,
     channelOrder: ["tiktok", "shopee", "lazada", "whatsapp"],
     channels: {
-      tiktok: { enabled: true, url: "https://www.tiktok.com/" },
-      shopee: { enabled: true, url: "https://shopee.com.my/" },
-      lazada: { enabled: true, url: "https://www.lazada.com.my/" },
-      whatsapp: { enabled: true, url: "https://wa.me/" }
-    },
-    tiktokUrl: "https://www.tiktok.com/",
-    shopeeUrl: "https://shopee.com.my/",
-    lazadaUrl: "https://www.lazada.com.my/",
-    whatsappUrl: "https://wa.me/"
+      tiktok: { enabled: false, url: "" },
+      shopee: { enabled: false, url: "" },
+      lazada: { enabled: false, url: "" },
+      whatsapp: { enabled: false, url: "" }
+    }
   }
 };
 
@@ -1554,15 +1867,12 @@ function normalizeRegions(savedSettings) {
       const chDef = window.DEFAULT_REGIONS[code].channels[chKey];
       const chSaved = savedChannels[chKey] && typeof savedChannels[chKey] === "object" ? savedChannels[chKey] : {};
       const flatKey = flatMap[chKey];
-      let url = chSaved.url || (flatKey && savedCfg[flatKey]) || chDef.url;
-      if (code === "GLOBAL" && chKey === "whatsapp" && savedSettings && savedSettings.whatsappUrl && !chSaved.url) {
-        url = savedSettings.whatsappUrl;
-      }
-      channelsOut[chKey] = {
-        enabled: typeof chSaved.enabled === "boolean" ? chSaved.enabled : !!chDef.enabled,
-        url
-      };
-      if (flatKey) def[flatKey] = url;
+      const rawUrl = (typeof chSaved.url === "string" ? chSaved.url : (flatKey && typeof savedCfg[flatKey] === "string" ? savedCfg[flatKey] : chDef.url));
+      const cleanUrl = window.safeHttpUrl(rawUrl, false);
+      const isPlaceholder = window.isPlaceholderChannelUrl(cleanUrl);
+      const enabled = (typeof chSaved.enabled === "boolean" ? chSaved.enabled : !!chDef.enabled) && !isPlaceholder;
+      channelsOut[chKey] = { enabled, url: cleanUrl };
+      if (flatKey) def[flatKey] = cleanUrl;
     });
     def.channels = channelsOut;
     def.channelOrder = [...(window.DEFAULT_REGIONS[code].channelOrder || [])];
@@ -1583,13 +1893,15 @@ function normalizeCMSData(saved) {
   return {
     ...base,
     ...saved,
+    version: typeof saved.version === "number" && saved.version >= 1 ? saved.version : 1,
     settings: mergedSettings,
-    heroSlides: Array.isArray(saved.heroSlides) && saved.heroSlides.length ? saved.heroSlides : base.heroSlides,
-    champions: Array.isArray(saved.champions) && saved.champions.length ? saved.champions : base.champions,
-    trackHighlights: Array.isArray(saved.trackHighlights) && saved.trackHighlights.length ? saved.trackHighlights : base.trackHighlights,
-    ambassadors: Array.isArray(saved.ambassadors) && saved.ambassadors.length ? saved.ambassadors : base.ambassadors,
-    faqs: Array.isArray(saved.faqs) && saved.faqs.length ? saved.faqs : base.faqs,
-    products: Array.isArray(saved.products) && saved.products.length ? saved.products : base.products
+    categories: Array.isArray(saved.categories) && saved.categories.length ? saved.categories : JSON.parse(JSON.stringify(window.DEFAULT_CATEGORIES)),
+    heroSlides: Array.isArray(saved.heroSlides) ? saved.heroSlides : base.heroSlides,
+    champions: Array.isArray(saved.champions) ? saved.champions : base.champions,
+    trackHighlights: Array.isArray(saved.trackHighlights) ? saved.trackHighlights : base.trackHighlights,
+    ambassadors: Array.isArray(saved.ambassadors) ? saved.ambassadors : base.ambassadors,
+    faqs: Array.isArray(saved.faqs) ? saved.faqs : base.faqs,
+    products: Array.isArray(saved.products) ? saved.products : base.products
   };
 }
 
@@ -1656,10 +1968,105 @@ window.formatPriceRange = function (usdPrice, regionCfg, product) {
 };
 
 window.buildWhatsAppProductUrl = function (baseWaUrl, productName, badge) {
-  const base = (baseWaUrl || "https://wa.me/").trim();
+  const base = window.safeHttpUrl(baseWaUrl, false);
+  if (!base || window.isPlaceholderChannelUrl(base)) return "";
   const msg = `Hi! I'm interested in ${productName}${badge ? ` (${badge})` : ""}. Could you confirm fitment and price for my bike?`;
   const sep = base.includes("?") ? "&" : "?";
   return `${base}${sep}text=${encodeURIComponent(msg)}`;
+};
+
+window.executeHeaderSearch = function (rawQuery) {
+  const q = String(rawQuery || "").trim();
+  const isProductsPage = /\/products\.html$/i.test(location.pathname) || location.pathname.endsWith("products.html");
+  if (isProductsPage && typeof window.applyHeaderSearchQuery === "function") {
+    window.applyHeaderSearchQuery(q);
+    return;
+  }
+  location.href = q ? `products.html?q=${encodeURIComponent(q)}` : "products.html";
+};
+
+window.initHeaderSearch = function () {
+  const wrap = document.querySelector(".header-search-wrap");
+  const btn = document.getElementById("headerSearchBtn");
+  const form = document.getElementById("headerSearchForm");
+  const input = document.getElementById("headerSearchInput");
+  if (!wrap || !btn || !form || !input || wrap.dataset.searchBound === "1") return;
+  wrap.dataset.searchBound = "1";
+
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!wrap.classList.contains("open")) {
+      wrap.classList.add("open");
+      setTimeout(() => input.focus(), 60);
+      return;
+    }
+    if (input.value.trim()) {
+      window.executeHeaderSearch(input.value);
+    } else {
+      wrap.classList.remove("open");
+    }
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    window.executeHeaderSearch(input.value);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && wrap.classList.contains("open")) {
+      wrap.classList.remove("open");
+      input.blur();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrap.classList.contains("open")) return;
+    if (wrap.contains(e.target)) return;
+    if (!input.value.trim()) wrap.classList.remove("open");
+  });
+};
+
+window.renderSharedHeaderUI = function (cmsData, lang, activePage) {
+  const dict = window.NAV_I18N[lang] || window.NAV_I18N.en;
+  document.querySelectorAll("[data-nav-key]").forEach((node) => {
+    const key = node.dataset.navKey;
+    if (dict[key]) node.textContent = dict[key];
+  });
+
+  const input = document.getElementById("headerSearchInput");
+  if (input) input.placeholder = dict.header_search_ph || "Search parts...";
+  const mobInput = document.getElementById("mobileDrawerSearchInput");
+  if (mobInput) mobInput.placeholder = dict.header_search_ph || "Search parts...";
+
+  const dd = document.getElementById("navProductsDropdown");
+  if (dd) {
+    const esc = window.escapeHtml;
+    const cats = window.getCMSCategories(cmsData);
+    const catLinks = cats
+      .map((c) => {
+        const label = window.getCategoryLabel(cmsData, c.slug, lang);
+        return `<a href="products.html?cat=${encodeURIComponent(c.slug)}">${esc(label)}</a>`;
+      })
+      .join("");
+    dd.innerHTML = `
+      <a href="products.html" class="nav-dd-highlight">${esc(dict.nav_prod_all)}</a>
+      <div class="nav-dd-divider"></div>
+      <span class="nav-dd-group-lbl">${esc(dict.nav_prod_brands)}</span>
+      <a href="products.html?brand=ATAKA">ATAKA RACING</a>
+      <a href="products.html?brand=MUTAKIN">MUTAKIN</a>
+      <div class="nav-dd-divider"></div>
+      <span class="nav-dd-group-lbl">${esc(dict.nav_prod_cats)}</span>
+      ${catLinks}
+    `;
+  }
+
+  if (activePage) {
+    document.querySelectorAll(".main-nav .nav-dd-trigger").forEach((a) => {
+      a.classList.toggle("nav-active", a.dataset.navPage === activePage);
+    });
+  }
+
+  window.initHeaderSearch();
 };
 
 window.initMobileNavExtras = function () {
@@ -1668,6 +2075,22 @@ window.initMobileNavExtras = function () {
   const origSwitcher = document.querySelector(".header-right > .lang-switcher");
   if (!nav || nav.dataset.mobileEnhanced === "1") return;
   nav.dataset.mobileEnhanced = "1";
+
+  // Inject compact search form at top of mobile drawer
+  const sWrap = document.createElement("form");
+  sWrap.className = "mobile-drawer-search";
+  sWrap.innerHTML = `
+    <input type="search" id="mobileDrawerSearchInput" placeholder="Search parts..." aria-label="Search parts" />
+    <button type="submit" aria-label="Search">🔍</button>
+  `;
+  sWrap.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = sWrap.querySelector("input");
+    nav.classList.remove("open");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    window.executeHeaderSearch(inp ? inp.value : "");
+  });
+  nav.insertBefore(sWrap, nav.firstChild);
 
   if (origSwitcher) {
     const wrap = document.createElement("div");
@@ -1685,11 +2108,12 @@ window.initMobileNavExtras = function () {
     nav.appendChild(wrap);
   }
 
-  nav.querySelectorAll("a").forEach((a) => {
-    a.addEventListener("click", () => {
+  nav.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (link) {
       nav.classList.remove("open");
       if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
-    });
+    }
   });
 
   document.addEventListener("click", (e) => {
@@ -1698,6 +2122,8 @@ window.initMobileNavExtras = function () {
     nav.classList.remove("open");
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
   });
+
+  window.initHeaderSearch();
 };
 
 window.applyDeviceModeClass = function () {
@@ -1713,20 +2139,30 @@ window.applyDeviceModeClass = function () {
 };
 
 window.getRegionChannelsList = function (cmsData, regionCode, product) {
-  const cfg = window.getRegionConfig(cmsData, regionCode);
+  const code = (regionCode || "GLOBAL").toUpperCase();
+  if (product && (product.published === false || !window.isProductAvailableInRegion(product, code))) {
+    return [];
+  }
+  const cfg = window.getRegionConfig(cmsData, code);
   const order = cfg.channelOrder || Object.keys(cfg.channels || {});
   const channels = cfg.channels || {};
+  const mUrls = (product && product.markets && product.markets[code] && product.markets[code].urls) || {};
   return order
     .filter((key) => window.CHANNEL_META[key])
     .map((key) => {
       const ch = channels[key] || { enabled: false, url: "" };
-      let url = ch.url || "";
-      if (product && key === "tiktok" && product.tiktokUrl) url = product.tiktokUrl;
-      if (product && key === "shopee" && product.shopeeUrl) url = product.shopeeUrl;
+      // Strictly read per-country deep link only
+      const prodUrl = window.safeHttpUrl(mUrls[key] || "", false);
+      const storeUrl = window.safeHttpUrl(ch.url || "", false);
+      const finalUrl = prodUrl || storeUrl;
+      const placeholder = window.isPlaceholderChannelUrl(finalUrl);
+      const enabled = ch.enabled !== false && !!finalUrl && !placeholder;
       return {
         key,
-        enabled: ch.enabled !== false,
-        url,
+        enabled,
+        clickable: enabled,
+        placeholder,
+        url: enabled ? finalUrl : "",
         meta: window.CHANNEL_META[key]
       };
     });
@@ -1742,14 +2178,15 @@ window.getActiveRegionFlagsText = function (cmsData) {
 
 window.renderStoreCardsHtml = function (cmsData, regionCode, lang) {
   const l = lang || "en";
-  const offLabel = window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en;
+  const offLabel = window.escapeHtml(window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en);
   return window.getRegionChannelsList(cmsData, regionCode).map(({ key, enabled, url, meta }) => {
-    const title = (meta.names && (meta.names[l] || meta.names.en)) || key;
-    const desc = (meta.descs && (meta.descs[l] || meta.descs.en)) || "";
-    if (!enabled) {
+    const title = window.escapeHtml((meta.names && (meta.names[l] || meta.names.en)) || key);
+    const desc = window.escapeHtml((meta.descs && (meta.descs[l] || meta.descs.en)) || "");
+    const badge = window.escapeHtml(meta.badge);
+    if (!enabled || !url) {
       return `
         <div class="store-card ${meta.storeCls} is-channel-disabled" aria-disabled="true">
-          <span class="st-badge">${meta.badge}</span>
+          <span class="st-badge">${badge}</span>
           <div>
             <h3>${title}</h3>
             <p>${desc}</p>
@@ -1757,10 +2194,10 @@ window.renderStoreCardsHtml = function (cmsData, regionCode, lang) {
           <span class="st-off-tag">${offLabel}</span>
         </div>`;
     }
-    const safeUrl = url || "#";
+    const safeUrl = window.escapeHtml(window.safeHttpUrl(url, false));
     return `
       <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="store-card ${meta.storeCls}">
-        <span class="st-badge">${meta.badge}</span>
+        <span class="st-badge">${badge}</span>
         <div>
           <h3>${title}</h3>
           <p>${desc}</p>
@@ -1772,45 +2209,75 @@ window.renderStoreCardsHtml = function (cmsData, regionCode, lang) {
 
 window.renderFooterChannelsHtml = function (cmsData, regionCode, lang) {
   const l = lang || "en";
-  const offLabel = window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en;
+  const offLabel = window.escapeHtml(window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en);
   return window.getRegionChannelsList(cmsData, regionCode).map(({ key, enabled, url, meta }) => {
-    const title = (meta.names && (meta.names[l] || meta.names.en)) || key;
-    if (!enabled) {
+    const title = window.escapeHtml((meta.names && (meta.names[l] || meta.names.en)) || key);
+    if (!enabled || !url) {
       return `<span class="ft-channel-disabled" aria-disabled="true">${title} (${offLabel})</span>`;
     }
-    return `<a href="${url || "#"}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+    const safeUrl = window.escapeHtml(window.safeHttpUrl(url, false));
+    return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${title}</a>`;
   }).join("");
 };
 
-window.renderProductBuyButtonsHtml = function (cmsData, regionCode, lang, product) {
+window.renderProductBuyButtonsHtml = function (cmsData, regionCode, lang, product, serverBuyChannels) {
   const l = lang || "en";
-  const offLabel = window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en;
+  const offLabel = window.escapeHtml(window.UNAVAILABLE_LABELS[l] || window.UNAVAILABLE_LABELS.en);
+  if (product && (product.published === false || !window.isProductAvailableInRegion(product, regionCode))) {
+    const msgMap = {
+      en: "Not currently available in this region",
+      zh: "该产品暂未在当前国家/地区开放销售",
+      th: "สินค้านี้ยังไม่เปิดจำหน่ายในภูมิภาคนี้",
+      id: "Produk belum tersedia di wilayah ini",
+      vi: "Sản phẩm chưa mở bán tại khu vực này",
+      pt: "Produto indisponível nesta região",
+      my: "Produk belum tersedia di wilayah ini"
+    };
+    return `<div class="pdp-buy-btn is-channel-disabled" style="grid-column:1 / -1;" aria-disabled="true">${window.escapeHtml(msgMap[l] || msgMap.en)}</div>`;
+  }
   const pName = (product && product.name && (product.name.en || product.name[l])) || "";
   const pBadge = (product && product.badge) || "";
-  return window.getRegionChannelsList(cmsData, regionCode, product).map(({ key, enabled, url, meta }) => {
-    const title = (meta.names && (meta.names[l] || meta.names.en)) || key;
-    if (!enabled) {
+  const list = Array.isArray(serverBuyChannels)
+    ? serverBuyChannels
+        .filter((c) => window.CHANNEL_META[c.key])
+        .map((c) => ({ ...c, meta: window.CHANNEL_META[c.key] }))
+    : window.getRegionChannelsList(cmsData, regionCode, product);
+
+  if (!list.length) {
+    return `<div class="pdp-buy-btn is-channel-disabled" style="grid-column:1 / -1;" aria-disabled="true">${offLabel}</div>`;
+  }
+
+  return list.map(({ key, enabled, clickable, url, meta }) => {
+    const title = window.escapeHtml((meta.names && (meta.names[l] || meta.names.en)) || key);
+    const isActive = (typeof clickable === "boolean" ? clickable : enabled) && !!url && !window.isPlaceholderChannelUrl(url);
+    if (!isActive) {
       return `<span class="pdp-buy-btn ${meta.btnCls} is-channel-disabled" aria-disabled="true">${title} · ${offLabel}</span>`;
     }
     const finalUrl = key === "whatsapp"
       ? window.buildWhatsAppProductUrl(url, pName, pBadge)
-      : (url || "#");
-    return `<a href="${finalUrl}" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn ${meta.btnCls}">${title} ↗</a>`;
+      : window.safeHttpUrl(url, false);
+    if (!finalUrl) {
+      return `<span class="pdp-buy-btn ${meta.btnCls} is-channel-disabled" aria-disabled="true">${title} · ${offLabel}</span>`;
+    }
+    return `<a href="${window.escapeHtml(finalUrl)}" target="_blank" rel="noopener noreferrer" class="pdp-buy-btn ${meta.btnCls}">${title} ↗</a>`;
   }).join("");
 };
 
 window.getRegionStoreLinks = function (cmsData, regionCode, product) {
-  const cfg = window.getRegionConfig(cmsData, regionCode);
-  const chs = cfg.channels || {};
+  const list = window.getRegionChannelsList(cmsData, regionCode, product);
+  const byKey = {};
+  list.forEach((item) => {
+    if (item.enabled && item.url) byKey[item.key] = item.url;
+  });
   return {
-    tiktokUrl: (product && product.tiktokUrl) || (chs.tiktok && chs.tiktok.url) || cfg.tiktokUrl || "https://www.tiktok.com/",
-    shopeeUrl: (product && product.shopeeUrl) || (chs.shopee && chs.shopee.url) || cfg.shopeeUrl || "https://shopee.com/",
-    lazadaUrl: (product && product.lazadaUrl) || (chs.lazada && chs.lazada.url) || cfg.lazadaUrl || "https://www.lazada.com/",
-    whatsappUrl: (chs.whatsapp && chs.whatsapp.url) || cfg.whatsappUrl || "https://wa.me/"
+    tiktokUrl: byKey.tiktok || "",
+    shopeeUrl: byKey.shopee || "",
+    lazadaUrl: byKey.lazada || "",
+    whatsappUrl: byKey.whatsapp || ""
   };
 };
 
-window.detectRegionAsync = async function (cmsData) {
+window.getRegionQuerySuffix = function () {
   const params = new URLSearchParams(location.search);
   const rawQueryCountry = (params.get("country") || "").trim().toUpperCase();
   const queryPreviewHidden = params.get("preview_hidden") === "1";
@@ -1835,6 +2302,19 @@ window.detectRegionAsync = async function (cmsData) {
     effectivePreviewHidden = sessionStorage.getItem(window.REGION_PREVIEW_HIDDEN_KEY) === "1";
   } catch (_) {}
 
+  const qs = new URLSearchParams();
+  if (effectiveQuery) qs.set("country", effectiveQuery);
+  if (effectivePreviewHidden) qs.set("preview_hidden", "1");
+  return {
+    queryString: qs.toString(),
+    rawQueryCountry,
+    effectiveQuery,
+    effectivePreviewHidden
+  };
+};
+
+window.detectRegionAsync = async function (cmsData) {
+  const { queryString, rawQueryCountry, effectiveQuery, effectivePreviewHidden } = window.getRegionQuerySuffix();
   const regions = (cmsData && cmsData.settings && cmsData.settings.regions) || window.DEFAULT_REGIONS;
 
   if (effectiveQuery) {
@@ -1850,7 +2330,8 @@ window.detectRegionAsync = async function (cmsData) {
 
   if (location.protocol === "http:" || location.protocol === "https:") {
     try {
-      const res = await fetch("/api/region", { cache: "no-store" });
+      const url = queryString ? `/api/region?${queryString}` : "/api/region";
+      const res = await fetch(url, { cache: "no-store" });
       if (res.ok) {
         const info = await res.json();
         const code = window.ALL_REGION_CODES.includes(info.regionCode) ? info.regionCode : "GLOBAL";
@@ -1875,82 +2356,257 @@ window.loadCMSDataSync = function () {
   }
 };
 
-window.loadCMSDataAsync = async function () {
+window.loadPublicBootstrapAsync = async function () {
+  const { queryString, rawQueryCountry } = window.getRegionQuerySuffix();
   if (location.protocol === "http:" || location.protocol === "https:") {
     try {
-      const res = await fetch("/api/cms", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
+      const url = queryString ? `/api/public/cms?${queryString}` : "/api/public/cms";
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) {
         window.CMS_BACKEND_ONLINE = true;
-        return normalizeCMSData(data);
+        return { ok: false, error: `HTTP ${res.status}` };
       }
+      const data = await res.json();
+      window.CMS_BACKEND_ONLINE = true;
+      const cms = normalizeCMSData(data.cms);
+      const regInfo = data.regionInfo || { regionCode: "GLOBAL", source: "fallback" };
+      const code = window.ALL_REGION_CODES.includes(regInfo.regionCode) ? regInfo.regionCode : "GLOBAL";
+      return {
+        ok: true,
+        cms,
+        regionInfo: {
+          regionCode: code,
+          source: rawQueryCountry ? "query" : (regInfo.source || "ip"),
+          config: window.getRegionConfig(cms, code)
+        }
+      };
     } catch (e) {
-      // Fallback gracefully to localStorage when backend isn't running
+      return { ok: false, error: e.message || "Network error" };
     }
   }
   window.CMS_BACKEND_ONLINE = false;
+  const cms = window.loadCMSDataSync();
+  const regionInfo = await window.detectRegionAsync(cms);
+  return { ok: true, cms, regionInfo };
+};
+
+window.loadPublicProductAsync = async function (pid) {
+  const { queryString, rawQueryCountry } = window.getRegionQuerySuffix();
+  if (!pid) {
+    return { ok: false, status: "not_found" };
+  }
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    try {
+      const qs = new URLSearchParams(queryString);
+      qs.set("id", pid);
+      const res = await fetch(`/api/public/product?${qs.toString()}`, { cache: "no-store" });
+      if (res.status === 404) {
+        window.CMS_BACKEND_ONLINE = true;
+        return { ok: false, status: "not_found" };
+      }
+      if (!res.ok) {
+        window.CMS_BACKEND_ONLINE = true;
+        return { ok: false, status: "error", error: `HTTP ${res.status}` };
+      }
+      const data = await res.json();
+      window.CMS_BACKEND_ONLINE = true;
+      const regInfo = data.regionInfo || { regionCode: "GLOBAL", source: "fallback" };
+      const code = window.ALL_REGION_CODES.includes(regInfo.regionCode) ? regInfo.regionCode : "GLOBAL";
+      return {
+        ok: true,
+        status: "ok",
+        availableInRegion: data.availableInRegion !== false,
+        product: data.product,
+        categories: Array.isArray(data.categories) ? data.categories : window.DEFAULT_CATEGORIES,
+        buyChannels: Array.isArray(data.buyChannels) ? data.buyChannels : [],
+        related: Array.isArray(data.related) ? data.related : [],
+        regionInfo: {
+          regionCode: code,
+          source: rawQueryCountry ? "query" : (regInfo.source || "ip"),
+          config: (regInfo.regions && regInfo.regions[code]) || window.DEFAULT_REGIONS[code] || window.DEFAULT_REGIONS.GLOBAL,
+          regions: regInfo.regions || window.DEFAULT_REGIONS
+        }
+      };
+    } catch (e) {
+      return { ok: false, status: "error", error: e.message || "Network error" };
+    }
+  }
+  // file:// fallback mirrors strict not-found & region availability semantics
+  const cms = window.loadCMSDataSync();
+  const regionInfo = await window.detectRegionAsync(cms);
+  const target = (cms.products || []).find((p) => p.id === pid && p.published !== false);
+  if (!target) {
+    return { ok: false, status: "not_found", regionInfo };
+  }
+  const available = window.isProductAvailableInRegion(target, regionInfo.regionCode);
+  const buyChannels = available ? window.getRegionChannelsList(cms, regionInfo.regionCode, target) : [];
+  const tModels = new Set(target.models || []);
+  const related = (cms.products || [])
+    .filter((p) => p.published !== false && p.id !== pid && window.isProductAvailableInRegion(p, regionInfo.regionCode))
+    .map((p) => {
+      const overlap = (p.models || []).filter((m) => tModels.has(m)).length;
+      return { p, score: overlap * 2 + (p.category === target.category ? 1 : 0) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map((x) => x.p);
+  return {
+    ok: true,
+    status: "ok",
+    availableInRegion: available,
+    product: target,
+    buyChannels,
+    related,
+    regionInfo: { ...regionInfo, regions: cms.settings.regions }
+  };
+};
+
+window.checkAdminAuthAsync = async function () {
+  if (location.protocol !== "http:" && location.protocol !== "https:") {
+    window.CMS_BACKEND_ONLINE = false;
+    return { online: false, authenticated: false };
+  }
+  try {
+    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+    const res = await fetch("/api/auth/check", {
+      headers: token ? { "X-Admin-Token": token } : {},
+      cache: "no-store"
+    });
+    if (!res.ok) {
+      window.CMS_BACKEND_ONLINE = false;
+      return { online: false, authenticated: false };
+    }
+    window.CMS_BACKEND_ONLINE = true;
+    const data = await res.json();
+    return { online: true, authenticated: !!data.authenticated, user: data.user || null };
+  } catch (_) {
+    window.CMS_BACKEND_ONLINE = false;
+    return { online: false, authenticated: false };
+  }
+};
+
+window.loadAdminCMSAsync = async function () {
+  if (window.CMS_BACKEND_ONLINE && (location.protocol === "http:" || location.protocol === "https:")) {
+    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+    const res = await fetch("/api/cms", {
+      headers: { "X-Admin-Token": token },
+      cache: "no-store"
+    });
+    if (res.status === 401) {
+      const err = new Error("UNAUTHORIZED");
+      err.code = 401;
+      throw err;
+    }
+    if (!res.ok) {
+      const err = new Error(`加载后台数据失败 (HTTP ${res.status})`);
+      err.code = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    return normalizeCMSData(data);
+  }
   return window.loadCMSDataSync();
 };
+
+window.loadCMSDataAsync = window.loadAdminCMSAsync;
+
+async function _adminFetchJson(url, options = {}) {
+  const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
+  const headers = {
+    ...(options.headers || {}),
+    "X-Admin-Token": token
+  };
+  if (options.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+  const res = await fetch(url, { ...options, headers });
+  let out = null;
+  try {
+    out = await res.json();
+  } catch (_) {}
+  if (res.status === 401) {
+    const err = new Error((out && out.error) || "UNAUTHORIZED");
+    err.code = 401;
+    throw err;
+  }
+  if (res.status === 409) {
+    const err = new Error((out && out.error) || "版本冲突，请刷新后重试");
+    err.code = 409;
+    err.currentVersion = out && out.currentVersion;
+    throw err;
+  }
+  if (!res.ok) {
+    const err = new Error((out && out.error) || `请求失败 (HTTP ${res.status})`);
+    err.code = res.status;
+    throw err;
+  }
+  return out;
+}
 
 window.saveCMSDataAsync = async function (data) {
   data.updatedAt = new Date().toLocaleString("zh-CN", { hour12: false });
   if (window.CMS_BACKEND_ONLINE && (location.protocol === "http:" || location.protocol === "https:")) {
-    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
-    const res = await fetch("/api/cms", {
+    const ver = data.version || 1;
+    const saved = await _adminFetchJson("/api/cms", {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Admin-Token": token
-      },
+      headers: { "If-Match": String(ver) },
       body: JSON.stringify(data)
     });
-    if (res.status === 401) {
-      const err = new Error("UNAUTHORIZED");
-      err.code = 401;
-      throw err;
-    }
-    if (!res.ok) throw new Error("Backend save failed");
-    const saved = await res.json();
-    try { localStorage.setItem(window.CMS_STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
-    return saved;
+    return normalizeCMSData(saved);
   }
-  localStorage.setItem(window.CMS_STORAGE_KEY, JSON.stringify(data));
-  return data;
+  const next = { ...data, version: (Number(data.version) || 0) + 1 };
+  localStorage.setItem(window.CMS_STORAGE_KEY, JSON.stringify(next));
+  return next;
+};
+
+window.createAdminProductAsync = async function (item) {
+  return _adminFetchJson("/api/admin/products", {
+    method: "POST",
+    body: JSON.stringify(item)
+  });
+};
+
+window.updateAdminProductAsync = async function (origId, item) {
+  return _adminFetchJson(`/api/admin/products/${encodeURIComponent(origId)}`, {
+    method: "PUT",
+    body: JSON.stringify(item)
+  });
+};
+
+window.toggleAdminProductPublishedAsync = async function (id, published) {
+  return _adminFetchJson(`/api/admin/products/${encodeURIComponent(id)}/published`, {
+    method: "PATCH",
+    body: JSON.stringify({ published: !!published })
+  });
+};
+
+window.deleteAdminProductAsync = async function (id) {
+  return _adminFetchJson(`/api/admin/products/${encodeURIComponent(id)}`, {
+    method: "DELETE"
+  });
 };
 
 window.uploadImageAsync = async function (file) {
-  // If real Python backend is online, upload directly to /api/upload -> saves physical file to assets/uploads/
   if (window.CMS_BACKEND_ONLINE && (location.protocol === "http:" || location.protocol === "https:")) {
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
+      reader.onerror = () => reject(new Error("读取图片文件失败"));
       reader.readAsDataURL(file);
     });
-    const token = sessionStorage.getItem(window.CMS_TOKEN_KEY) || "";
-    const res = await fetch("/api/upload", {
+    const out = await _adminFetchJson("/api/upload", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Admin-Token": token
-      },
       body: JSON.stringify({ filename: file.name, dataUrl })
     });
-    if (res.status === 401) {
-      const err = new Error("UNAUTHORIZED");
-      err.code = 401;
-      throw err;
-    }
-    if (res.ok) {
-      const out = await res.json();
-      return out.url;
-    }
+    return out.url;
   }
-  // Offline fallback: compress into base64 dataUrl for localStorage preview
-  return new Promise((resolve) => {
+  // Offline file:// preview fallback only
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onerror = () => reject(new Error("读取图片失败"));
     reader.onload = () => {
       const img = new Image();
+      img.onerror = () => reject(new Error("无法解码图片"));
       img.onload = () => {
         const maxDim = 1100;
         let { width, height } = img;

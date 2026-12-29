@@ -24,15 +24,56 @@
       </a>
 
       <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
-        <a href="index.html" data-i18n="nav_home">HOME</a>
-        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
-        <a href="products.html" class="nav-active" data-i18n="nav_products">PRODUCTS</a>
-        <a href="racing.html" data-i18n="nav_racing">RACING</a>
-        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
-        <a href="support.html#stores" data-i18n="nav_stores">STORES</a>
+        <div class="nav-item-dd">
+          <a href="index.html" class="nav-dd-trigger" data-nav-page="home" data-nav-key="nav_home">HOME</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="index.html#categories" data-nav-key="nav_home_cats">Product Categories</a>
+            <a href="index.html#catalog" data-nav-key="nav_home_featured">Featured Parts</a>
+            <a href="index.html#craftsmanship" data-nav-key="nav_home_craft">CNC Quality</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="products.html" class="nav-dd-trigger nav-active" data-nav-page="products" data-nav-key="nav_products">PRODUCTS</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown" id="navProductsDropdown"></div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="racing.html" class="nav-dd-trigger" data-nav-page="racing" data-nav-key="nav_racing">RACING</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="racing.html#champions" data-nav-key="nav_race_champs">Championship Wall</a>
+            <a href="racing.html#track" data-nav-key="nav_race_track">Track Highlights</a>
+            <a href="racing.html#ambassadors" data-nav-key="nav_race_expo">Moto Shows</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="about.html" class="nav-dd-trigger" data-nav-page="about" data-nav-key="nav_about">ABOUT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="about.html#story" data-nav-key="nav_about_story">Our Story</a>
+            <a href="about.html#philosophy" data-nav-key="nav_about_phil">Brand Philosophy</a>
+            <a href="about.html#standards" data-nav-key="nav_about_std">Quality Standards</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="contact.html" class="nav-dd-trigger" data-nav-page="contact" data-nav-key="nav_contact">CONTACT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="contact.html#contact-form" data-nav-key="nav_contact_form">Send a Message</a>
+            <a href="contact.html#stores" data-nav-key="nav_contact_stores">Official Stores</a>
+            <a href="contact.html#faq" data-nav-key="nav_contact_faq">FAQ</a>
+          </div>
+        </div>
       </nav>
 
       <div class="header-right">
+        <div class="header-search-wrap">
+          <form class="header-search-form" id="headerSearchForm" role="search">
+            <input type="search" class="header-search-input" id="headerSearchInput" placeholder="Search parts..." aria-label="Search parts" />
+            <button type="button" class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
         <div class="lang-switcher" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
@@ -143,35 +184,10 @@
           </div>
         </div>
 
-        <!-- 3. Parts Category Filter -->
+        <!-- 3. Parts Category Filter (Dynamically synced from CMS) -->
         <div class="filter-group">
           <h3 class="fg-title" data-i18n="fg_category">PARTS CATEGORY</h3>
-          <div class="check-list" id="catFilterList">
-            <label class="chk-row">
-              <input type="checkbox" name="category" value="engine" />
-              <span data-i18n="cat_engine">Engine &amp; 4V Heads</span>
-            </label>
-            <label class="chk-row">
-              <input type="checkbox" name="category" value="wheels" />
-              <span data-i18n="cat_wheels">Sport Rims</span>
-            </label>
-            <label class="chk-row">
-              <input type="checkbox" name="category" value="suspension" />
-              <span data-i18n="cat_suspension">Suspension &amp; Forks</span>
-            </label>
-            <label class="chk-row">
-              <input type="checkbox" name="category" value="brakes" />
-              <span data-i18n="cat_brakes">Brakes &amp; Chassis</span>
-            </label>
-            <label class="chk-row">
-              <input type="checkbox" name="category" value="cooling" />
-              <span data-i18n="cat_cooling">Cooling &amp; CDI</span>
-            </label>
-            <label class="chk-row">
-              <input type="checkbox" name="category" value="gear" />
-              <span data-i18n="cat_gear">Touring &amp; Gear</span>
-            </label>
-          </div>
+          <div class="check-list" id="catFilterList"></div>
         </div>
 
         <!-- 4. Price Range Filter -->
@@ -245,11 +261,11 @@
 
   <!-- Mobile Bottom App Bar -->
   <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
-    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
-    <a href="products.html" class="mb-item active"><span class="mb-ico">📦</span><span data-i18n="nav_products">PRODUCTS</span></a>
-    <a href="index.html#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="nav_finder">BIKES</span></a>
-    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-i18n="nav_racing">RACING</span></a>
-    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-nav-key="mb_home">HOME</span></a>
+    <a href="products.html" class="mb-item active"><span class="mb-ico">📦</span><span data-nav-key="mb_products">PARTS</span></a>
+    <a href="racing.html" class="mb-item"><span class="mb-ico">🏆</span><span data-nav-key="mb_racing">RACING</span></a>
+    <a href="about.html" class="mb-item"><span class="mb-ico">🏢</span><span data-nav-key="mb_about">ABOUT</span></a>
+    <a href="contact.html" class="mb-item"><span class="mb-ico">✉️</span><span data-nav-key="mb_contact">CONTACT</span></a>
   </nav>
 
   <!-- Product Detail Modal -->
@@ -278,9 +294,9 @@
           </div>
 
           <div class="modal-actions">
-            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-black-solid" id="modalBuyTk" data-i18n="buy_tk">BUY ON TIKTOK SHOP</a>
-            <a href="https://shopee.com/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-red" id="modalBuySp" data-i18n="buy_sp">SHOPEE OFFICIAL</a>
-            <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn-moto btn-outline-dark" id="modalAskWa" data-i18n="ask_wa">WHATSAPP</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-moto btn-black-solid" id="modalBuyTk" data-i18n="buy_tk" hidden>BUY ON TIKTOK SHOP</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-moto btn-red" id="modalBuySp" data-i18n="buy_sp" hidden>SHOPEE OFFICIAL</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn-moto btn-outline-dark" id="modalAskWa" data-i18n="ask_wa" hidden>WHATSAPP</a>
           </div>
         </div>
       </div>

@@ -22,15 +22,56 @@
       </a>
 
       <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
-        <a href="index.html" data-i18n="nav_home">HOME</a>
-        <a href="index.html#parts-finder" data-i18n="nav_finder">FINDER</a>
-        <a href="products.html" data-i18n="nav_products">PRODUCTS</a>
-        <a href="racing.html" class="nav-active" data-i18n="nav_racing">RACING</a>
-        <a href="support.html" data-i18n="nav_support">SUPPORT</a>
-        <a href="support.html#stores" data-i18n="nav_stores">STORES</a>
+        <div class="nav-item-dd">
+          <a href="index.html" class="nav-dd-trigger" data-nav-page="home" data-nav-key="nav_home">HOME</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="index.html#categories" data-nav-key="nav_home_cats">Product Categories</a>
+            <a href="index.html#catalog" data-nav-key="nav_home_featured">Featured Parts</a>
+            <a href="index.html#craftsmanship" data-nav-key="nav_home_craft">CNC Quality</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="products.html" class="nav-dd-trigger" data-nav-page="products" data-nav-key="nav_products">PRODUCTS</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown" id="navProductsDropdown"></div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="racing.html" class="nav-dd-trigger nav-active" data-nav-page="racing" data-nav-key="nav_racing">RACING</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="racing.html#champions" data-nav-key="nav_race_champs">Championship Wall</a>
+            <a href="racing.html#track" data-nav-key="nav_race_track">Track Highlights</a>
+            <a href="racing.html#ambassadors" data-nav-key="nav_race_expo">Moto Shows</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="about.html" class="nav-dd-trigger" data-nav-page="about" data-nav-key="nav_about">ABOUT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="about.html#story" data-nav-key="nav_about_story">Our Story</a>
+            <a href="about.html#philosophy" data-nav-key="nav_about_phil">Brand Philosophy</a>
+            <a href="about.html#standards" data-nav-key="nav_about_std">Quality Standards</a>
+          </div>
+        </div>
+        <div class="nav-item-dd">
+          <a href="contact.html" class="nav-dd-trigger" data-nav-page="contact" data-nav-key="nav_contact">CONTACT</a><span class="nav-dd-caret" aria-hidden="true">▾</span>
+          <div class="nav-dropdown">
+            <a href="contact.html#contact-form" data-nav-key="nav_contact_form">Send a Message</a>
+            <a href="contact.html#stores" data-nav-key="nav_contact_stores">Official Stores</a>
+            <a href="contact.html#faq" data-nav-key="nav_contact_faq">FAQ</a>
+          </div>
+        </div>
       </nav>
 
       <div class="header-right">
+        <div class="header-search-wrap">
+          <form class="header-search-form" id="headerSearchForm" role="search">
+            <input type="search" class="header-search-input" id="headerSearchInput" placeholder="Search parts..." aria-label="Search parts" />
+            <button type="button" class="icon-search-btn" id="headerSearchBtn" aria-label="Search Products">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
         <div class="lang-switcher" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="zh">中文</button>
@@ -100,11 +141,11 @@
 
   <!-- Mobile Bottom App Bar -->
   <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
-    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-i18n="nav_home">HOME</span></a>
-    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-i18n="nav_products">PARTS</span></a>
-    <a href="index.html#parts-finder" class="mb-item"><span class="mb-ico">🏍️</span><span data-i18n="mb_finder">BIKES</span></a>
-    <a href="racing.html" class="mb-item active"><span class="mb-ico">🏆</span><span data-i18n="mb_racing">RACING</span></a>
-    <a href="support.html#stores" class="mb-item"><span class="mb-ico">🛒</span><span data-i18n="nav_stores">STORES</span></a>
+    <a href="index.html" class="mb-item"><span class="mb-ico">🏠</span><span data-nav-key="mb_home">HOME</span></a>
+    <a href="products.html" class="mb-item"><span class="mb-ico">📦</span><span data-nav-key="mb_products">PARTS</span></a>
+    <a href="racing.html" class="mb-item active"><span class="mb-ico">🏆</span><span data-nav-key="mb_racing">RACING</span></a>
+    <a href="about.html" class="mb-item"><span class="mb-ico">🏢</span><span data-nav-key="mb_about">ABOUT</span></a>
+    <a href="contact.html" class="mb-item"><span class="mb-ico">✉️</span><span data-nav-key="mb_contact">CONTACT</span></a>
   </nav>
 
   <!-- Lightbox -->
