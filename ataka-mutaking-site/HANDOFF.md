@@ -13,7 +13,7 @@
   3. ❌ **前端界面禁止出现「SKU」字样**（统一使用“配件/产品/Parts”或直接展示价格区间）。
   4. ❌ **前台禁止显示国家/货币选择器**，仅保留语言切换（`EN / 中文 / TH / ID / VI / PT`）；国家、币种、默认语言与店铺渠道完全由访客 IP 自动决定。
   5. ❌ **马来西亚 (`MY`) 目前由代理销售**：后台保留完整接口、汇率、渠道与产品定价（方便日后开启），**前台默认隐藏**（`frontendEnabled: false`，不展示 MY 语言按钮、页脚不含 MY 国旗、MY IP 访客自动兜底至英语/USD/速卖通）。
-  6. ❌ **前台页脚禁止放置管理后台跳转链接**（已从全部 5 个前台页面删除，后台仅通过 `/admin.html` 直接访问）。
+  6. ❌ **前台页脚禁止放置管理后台跳转链接**（已从全部 6 个前台页面 `index / products / product / racing / about / contact` 删除，后台仅通过 `/admin.html` 直接访问）。
   7. ✅ **只用官方真实 Logo 图片**（严禁自绘假 Logo）：
      - `assets/official/logos/ataka-logo.png`
      - `assets/official/logos/mutakin-logo.png`
@@ -60,12 +60,12 @@
     - `GET /api/region` — 读取 Cloudflare `CF-IPCountry`（或 `X-Country-Code` / `X-Vercel-IP-Country` / `CloudFront-Viewer-Country` / `?country=`），自动屏蔽 `frontendEnabled: false` 的国家（除非 `?preview_hidden=1`）
     - `GET /api/public/cms` — 单次返回当前地区与已发布且本国可售商品/海报/FAQ（不含草稿与 `MY`）
     - `GET /api/public/product?id=...` — 按 ID 精确查询（不存在或草稿返回 404；地区不可售时 `buyChannels: []`）
+    - `POST /api/public/contact` — 公开客户留言提交（字段校验 + 蜜罐防刷 + 15 分钟 5 次限频）
   - **管理接口（全部强制登录鉴权）**：
     - `GET /api/cms` / `GET /api/admin/cms` — 获取完整未过滤 DB（含 `version`）
     - `PUT /api/cms` — 携带 `If-Match` / `version` 乐观锁保存（冲突返回 409），写前自动快照至 `data/backups/`
     - `POST / PUT / DELETE /api/admin/categories[/:slug]` — 动态配件分类 CRUD（删除使用中分类返 `409`），前台下拉与筛选自动同步
     - `GET / PATCH / DELETE /api/admin/inquiries[/:id]` — 客户留言管理（读取/标已读/标已回复/删除；底层 `data/inquiries.json` 禁止静态访问）
-    - `POST /api/public/contact` — 公开客户留言提交（字段校验 + 蜜罐防刷 + 15 分钟 5 次限频）
     - `POST / PUT /api/admin/products[/:id]`、`PATCH /api/admin/products/:id/published`、`DELETE /api/admin/products/:id` — 单品级原子 CRUD（避免双窗口覆盖）
     - `POST /api/upload` — 真实存图至 `assets/uploads/`（6 MB 上限 + 二进制魔数校验）
     - `POST /api/products/import` — 零依赖 `.xlsx` / `.csv` 分国批量导入（解压/行列配额、`Decimal` 国际价格解析、稳定 SHA-1 ID、缺失车型强制草稿、绑定一次性 `previewId`、无损更新合并、杂牌防火墙）
@@ -78,28 +78,33 @@
   - 「批量导入」：新增目标国家下拉框（`ALL` 或指定国家），任一选项变更自动作废旧预览。
 
 ### D. 样式与数据文件清单
-- `styles.css`（418 规则块，全局与首页 + 移动端重构 + 禁用态渠道样式）
+- `styles.css`（460 规则块，全局与首页 + 下拉导航/顶栏直搜 + 移动端重构 + 禁用态渠道样式）
 - `products.css`（84 规则块，产品中心 + 手机 2 列网格）
-- `pages.css`（92 规则块，单品页/赛事页/防伪支持页 + 底部安全区 App 导航）
-- `admin.css`（174 规则块，后台样式 + 多国标签与市场矩阵）
-- `cms-data.js`（共享数据层、8 地区配置、通道渲染器、分国商品过滤与参考价格区间计算、移动端抽屉语言切换增强）
-- `data/cms.json` & `data/cms.seed.json`（28 款自有品牌产品及全部海报/赛事/摩展/FAQ 种子数据）
+- `pages.css`（138 规则块，单品页/赛事页/关于我们/联系我们页 + 底部安全区 App 导航）
+- `admin.css`（191 规则块，后台样式 + 分类管理/客户留言/多国标签与市场矩阵）
+- `cms-data.js`（共享数据层、8 地区配置、通道渲染器、分国商品过滤与参考价格区间计算、动态导航/直搜与移动端抽屉增强）
+- `data/cms.json` & `data/cms.seed.json`（28 款自有品牌测试产品及全部海报/赛事/摩展/FAQ 种子数据）
+- `data/inquiries.json`（运行期客户留言存储，禁止静态访问）
+- `data/backups/`（写前自动历史快照，保留最近 20 份）
+- `tests/test_remediation.py`（10 项零依赖 `unittest` 自动化回归测试）
 - `CHANGELOG.md`（完整版本更新日志）
 
 ---
 
 ## 3. 下一阶段待办与上线收口清单（新窗口按需推进）
-1. **将新代码同步部署到线上预览/生产环境**（注意用户手机截图曾访问 Render 域名 `...onrende...`），确保服务器透传 `CF-IPCountry` 请求头（接入免费 Cloudflare CDN）。
-2. **【高风险建议】产品主图本地化**：`data/cms.json` 中部分产品主图仍外链 TikTok CDN（`p16-oec-va.ibyteimg.com`），长期可能失效或裂图，建议加一键下载并压缩为本地 WebP 存入 `assets/uploads/`。
-3. **后台真实业务数据录入**：
-   - 在后台按 TH / PH / ID / BR / VN / CN / GLOBAL 填入真实官方店铺链接，关闭暂未开通的电商平台开关；
-   - 按各国家实际售卖清单勾选产品 `markets` 与填参考价（未填写则自动折算）；
-   - 后续如从官方后台批量导出真实产品表，可直接用后台「批量导入 Excel / CSV」功能并按需微调列名匹配。
-4. **正式上线加固**（阿里云 SWAS 新加坡节点 + 免费 Cloudflare CDN，或继续用 Render）：
+1. **真实浏览器（桌面 + 手机、6 语种）逐页验收**：
+   - 核验 v5.2 新导航悬停下拉、6 语种顶栏单行不折行、顶栏直搜框、首页 8 款推荐、关于我们/联系我们表单及后台动态分类与留言管理；
+   - 在装有 Node.js 的环境补充执行 `node --check *.js`（当前 Windows 沙盒未装 `node`）。
+2. **【高风险建议】产品主图本地化与译名补齐**：
+   - `data/cms.json` 中 23/28 张产品主图仍外链 TikTok CDN（`p16-oec-va.ibyteimg.com`），长期可能失效或裂图，建议一键下载并压缩为本地 WebP 存入 `assets/uploads/`；
+   - 当前测试数据越语 (`vi`) 与葡语 (`pt`) 商品名为 0/28，正式投放前需补齐多语言商品名。
+3. **后台真实业务数据录入与每国 500+ SKU 分国批量导入**：
+   - 在后台按 TH / PH / ID / BR / VN / CN / GLOBAL 填写真实官方店铺链接后再开启对应电商平台开关（当前占位链接默认关闭）；
+   - 使用后台「批量导入 Excel / CSV」并选择 `targetMarket` 按国家导入真实商品清单（识别不到适配车型会自动存草稿待核实）。
+4. **生产部署与加固**（优先带持久化磁盘的阿里云 SWAS 新加坡节点 + 免费 Cloudflare CDN 透传 `CF-IPCountry`，避免 Render 免费临时盘重启丢失本地数据与快照）：
    - 绑定正式域名与 HTTPS；
-   - 通过环境变量设置后台强密码（`ADMIN_USER` / `ADMIN_PASSWORD`）；
-   - 可选增加登录防爆破限频、`data/cms.json` 自动历史快照备份；
-   - 接入 GA4 / TikTok Pixel / Meta Pixel 埋点追踪各国转化。
+   - 通过环境变量设置 `APP_ENV=production`、`ADMIN_USER` 与强 `ADMIN_PASSWORD`；
+   - 接入 GA4 / TikTok Pixel / Meta Pixel 埋点追踪各国出站点击与转化。
 
 ---
 
@@ -112,6 +117,7 @@
 - `assets/official/models/`：6 张国际摩展模特与展台实拍
 - `assets/brand/`：9 张真实 ATAKA 中置减震实拍与微距图
 - `assets/uploads/`：后台上传图片存储目录
-- `tests/test_remediation.py`（7 项零依赖 `unittest` 自动化回归测试）
+- `tests/test_remediation.py`（10 项零依赖 `unittest` 自动化回归测试）
+- **自动化测试**：`python -m unittest discover -s tests -v`
 - **本地启动**：双击 `start-server.bat` 或运行 `python server.py 8080`
 - **后台地址**：`http://localhost:8080/admin.html`（通过环境变量 `ADMIN_USER` / `ADMIN_PASSWORD` 配置；生产模式未配置强密码将拒绝启动）

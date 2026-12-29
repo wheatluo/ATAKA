@@ -42,7 +42,7 @@ const PDP_I18N = {
     nav_stores: "官方店铺",
     mb_finder: "车型",
     mb_racing: "赛事",
-    price_note: "参考价格区间 · 具体规格与优惠价以本国官方旗舰店为准",
+    price_note: "参考价格区间 · 具体规格与优惠价以官方旗舰店为准",
     buy_tk: "前往 TIKTOK SHOP ↗",
     buy_sp: "SHOPEE 官方店 ↗",
     buy_lz: "LAZADA 官方商城 ↗",
@@ -357,7 +357,7 @@ function renderProduct() {
   document.getElementById("pdpPriceRange").textContent = localBasePrice > 0
     ? window.formatPriceRange(p.price, cfg, p)
     : cfg.symbol + " —";
-  const rName = state.lang === "zh" ? cfg.nameZh : cfg.nameEn;
+  const rName = window.getPublicRegionName(cfg, state.lang);
   document.getElementById("pdpRegionPill").textContent = `${cfg.flag} ${rName} · ${cfg.currency}`;
 
   const buyGrid = document.getElementById("pdpBuyGrid");
@@ -457,21 +457,10 @@ async function initPDP() {
   window.applyDeviceModeClass();
   window.addEventListener("resize", window.applyDeviceModeClass);
 
-  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-  const mainNav = document.getElementById("mainNav");
-  if (mobileMenuBtn && mainNav) {
-    mobileMenuBtn.addEventListener("click", () => {
-      const open = mainNav.classList.toggle("open");
-      mobileMenuBtn.setAttribute("aria-expanded", String(open));
-    });
-  }
-
-  document.querySelectorAll(".lang-btn").forEach((b) =>
-    b.addEventListener("click", () => {
-      window.setManualLang(b.dataset.lang);
-      applyLanguage(b.dataset.lang);
-    })
-  );
+  // Language switcher (delegated across desktop bar & mobile drawer)
+  window.bindLanguageSwitchers(applyLanguage);
+  const savedLang = window.getManualLang();
+  if (savedLang) applyLanguage(savedLang);
 
   document.getElementById("pdpThumbs").addEventListener("click", (e) => {
     const btn = e.target.closest(".pdp-thumb");

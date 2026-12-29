@@ -17,6 +17,9 @@ const SHOP_I18N = {
     nav_stores: "STORES",
     shop_title: "PERFORMANCE PARTS CATALOG",
     shop_sub: "Filter genuine ATAKA RACING & MUTAKIN components by motorcycle model, parts category, and price range.",
+    shop_stores_lbl: "OFFICIAL STORES",
+    store_kicker: "OFFICIAL DIRECT STORES",
+    store_title: "SHOP AUTHENTIC PARTS IN YOUR REGION",
     btn_filters: "Filters & Bike Model",
     sidebar_title: "FILTER PARTS",
     clear_all: "Reset All",
@@ -63,6 +66,9 @@ const SHOP_I18N = {
     nav_stores: "官方店铺",
     shop_title: "全系性能改装产品中心",
     shop_sub: "支持按摩托车型号、配件大类、品牌及价格区间快速筛选 ATAKA RACING 与 MUTAKIN 正品改件。",
+    shop_stores_lbl: "官方直营平台",
+    store_kicker: "官方认证直营店",
+    store_title: "前往官方旗舰店选购正品",
     btn_filters: "筛选车型与配件",
     sidebar_title: "筛选条件",
     clear_all: "重置全部",
@@ -109,6 +115,9 @@ const SHOP_I18N = {
     nav_stores: "TOKO",
     shop_title: "KATALOG SUKU CADANG PERFORMA",
     shop_sub: "Saring suku cadang asli ATAKA RACING & MUTAKIN berdasarkan model motor, kategori & harga.",
+    shop_stores_lbl: "TOKO RESMI",
+    store_kicker: "TOKO RESMI LANGSUNG",
+    store_title: "BELI PRODUK ASLI DI WILAYAH ANDA",
     btn_filters: "Filter & Model Motor",
     sidebar_title: "FILTER PRODUK",
     clear_all: "Reset Semua",
@@ -155,6 +164,9 @@ const SHOP_I18N = {
     nav_stores: "KEDAI",
     shop_title: "KATALOG ALAT GANTI PRESTASI",
     shop_sub: "Tapis alat ganti tulen ATAKA RACING & MUTAKIN mengikut model motosikal, kategori & harga.",
+    shop_stores_lbl: "KEDAI RASMI",
+    store_kicker: "KEDAI RASMI LANGSUNG",
+    store_title: "BELI ALAT GANTI TULEN DI WILAYAH ANDA",
     btn_filters: "Penapis & Model",
     sidebar_title: "PENAPIS PRODUK",
     clear_all: "Tetap Semula",
@@ -201,6 +213,9 @@ const SHOP_I18N = {
     nav_stores: "ร้านค้า",
     shop_title: "แคตตาล็อกอะไหล่แต่งสมรรถนะสูง",
     shop_sub: "กรองสินค้าแท้ ATAKA RACING & MUTAKIN ตามรุ่นรถจักรยานยนต์ หมวดหมู่อะไหล่ และช่วงราคา",
+    shop_stores_lbl: "ร้านค้าทางการ",
+    store_kicker: "ร้านค้าทางการออนไลน์",
+    store_title: "สั่งซื้ออะไหล่แท้จากร้านค้าทางการในพื้นที่ของคุณ",
     btn_filters: "ตัวกรอง & รุ่นรถ",
     sidebar_title: "ตัวกรองสินค้า",
     clear_all: "ล้างทั้งหมด",
@@ -247,6 +262,9 @@ const SHOP_I18N = {
     nav_stores: "CỬA HÀNG",
     shop_title: "DANH MỤC PHỤ TÙNG HIỆU NĂNG CAO",
     shop_sub: "Lọc phụ tùng chính hãng ATAKA RACING & MUTAKIN theo dòng xe, danh mục và khoảng giá.",
+    shop_stores_lbl: "CỬA HÀNG CHÍNH HÃNG",
+    store_kicker: "CỬA HÀNG CHÍNH HÃNG",
+    store_title: "MUA PHỤ TÙNG CHÍNH HÃNG TẠI KHU VỰC CỦA BẠN",
     btn_filters: "Bộ lọc & Dòng xe",
     sidebar_title: "BỘ LỌC SẢN PHẨM",
     clear_all: "Đặt lại",
@@ -293,6 +311,9 @@ const SHOP_I18N = {
     nav_stores: "LOJAS",
     shop_title: "CATÁLOGO DE PEÇAS DE PERFORMANCE",
     shop_sub: "Filtre peças originais ATAKA RACING & MUTAKIN por modelo de moto, categoria e faixa de preço.",
+    shop_stores_lbl: "LOJAS OFICIAIS",
+    store_kicker: "LOJAS OFICIAIS",
+    store_title: "COMPRE PEÇAS ORIGINAIS NA SUA REGIÃO",
     btn_filters: "Filtros & Moto",
     sidebar_title: "FILTRAR PEÇAS",
     clear_all: "Limpar Tudo",
@@ -650,6 +671,28 @@ function resetAll() {
   renderCatalog();
 }
 
+function renderShopStoreChannels() {
+  const cfg = getCurrentRegionCfg();
+  const rName = window.getPublicRegionName(cfg, state.lang);
+
+  const pillEl = document.getElementById("shopStoresRegionPill");
+  if (pillEl) {
+    pillEl.textContent = `${cfg.flag} ${rName} · ${cfg.currency}`;
+  }
+  const pillsWrap = document.getElementById("shopStorePills");
+  if (pillsWrap && typeof window.renderStoreQuickPillsHtml === "function") {
+    pillsWrap.innerHTML = window.renderStoreQuickPillsHtml(CMS, state.region, state.lang);
+  }
+  const badge = document.getElementById("storesRegionBadge");
+  if (badge) {
+    badge.textContent = `${cfg.flag} ${rName} · ${cfg.currency} (${cfg.symbol.trim()})`;
+  }
+  const storesGrid = document.getElementById("storesGrid");
+  if (storesGrid && typeof window.renderStoreCardsHtml === "function") {
+    storesGrid.innerHTML = window.renderStoreCardsHtml(CMS, state.region, state.lang);
+  }
+}
+
 function applyLanguage(lang) {
   state.lang = SHOP_I18N[lang] ? lang : "en";
   document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
@@ -665,6 +708,7 @@ function applyLanguage(lang) {
   }
   renderCategoryCheckboxes();
   updatePriceFilterLabels();
+  renderShopStoreChannels();
   renderCatalog();
 }
 
@@ -743,22 +787,14 @@ async function initShop() {
     if (hInp) hInp.value = state.search;
   }
 
-  // Mobile nav & sidebar
-  el.mobileMenuBtn.addEventListener("click", () => {
-    const open = el.mainNav.classList.toggle("open");
-    el.mobileMenuBtn.setAttribute("aria-expanded", String(open));
-  });
   el.mobileFilterToggle.addEventListener("click", () => {
     el.shopSidebar.classList.toggle("open");
   });
 
-  // Language switcher
-  document.querySelectorAll(".lang-btn").forEach((b) =>
-    b.addEventListener("click", () => {
-      window.setManualLang(b.dataset.lang);
-      applyLanguage(b.dataset.lang);
-    })
-  );
+  // Language switcher (delegated across desktop bar & mobile drawer)
+  window.bindLanguageSwitchers(applyLanguage);
+  const savedLang = window.getManualLang();
+  if (savedLang) applyLanguage(savedLang);
 
   // Brand filter
   el.brandOpts.forEach((btn) => {
@@ -870,6 +906,7 @@ async function initShop() {
     if (e.key === window.CMS_STORAGE_KEY) {
       CMS = window.loadCMSDataSync();
       updateBrandCounts();
+      renderShopStoreChannels();
       renderCatalog();
     }
   });

@@ -52,13 +52,27 @@ button, input, select { font-family: inherit; }
   margin-inline: auto;
 }
 
+html.mobile-nav-open,
+body.mobile-nav-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.mobile-nav-backdrop {
+  display: none;
+}
+
+.nav-dd-mob-toggle {
+  display: none;
+}
+
 /* ==========================================================================
    Header (Apple-Style Frosted Glassmorphism + REAL PNG Brand Logos)
    ========================================================================== */
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 150;
   background: rgba(10, 13, 20, 0.78);
   backdrop-filter: saturate(180%) blur(18px);
   -webkit-backdrop-filter: saturate(180%) blur(18px);
@@ -2104,6 +2118,20 @@ html[lang="zh-CN"] .why-title {
     max-width: 96px;
   }
 
+  .mobile-nav-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 145;
+    background: rgba(10, 13, 20, 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    touch-action: none;
+  }
+  .mobile-nav-backdrop.open {
+    display: block;
+  }
+
   .main-nav {
     position: fixed;
     top: 60px;
@@ -2117,7 +2145,7 @@ html[lang="zh-CN"] .why-title {
     -webkit-backdrop-filter: saturate(180%) blur(22px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 16px;
-    padding: 14px 16px 16px;
+    padding: 14px 16px 20px;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
@@ -2129,12 +2157,48 @@ html[lang="zh-CN"] .why-title {
     border-color: rgba(15, 23, 42, 0.12);
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
   }
-  .main-nav.open { display: flex; max-height: calc(100vh - 78px); overflow-y: auto; }
+  .main-nav.open {
+    display: flex;
+    max-height: calc(100vh - 146px);
+    max-height: calc(100dvh - 146px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
   .nav-item-dd {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-radius: 10px;
   }
   .nav-dd-caret { display: none; }
+  .nav-dd-mob-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.16s ease, color 0.16s ease;
+  }
+  .site-header.scrolled .nav-dd-mob-toggle {
+    color: rgba(15, 23, 42, 0.65);
+  }
+  .nav-item-dd.is-open .nav-dd-mob-toggle {
+    transform: rotate(180deg);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .site-header.scrolled .nav-item-dd.is-open .nav-dd-mob-toggle {
+    color: var(--blue);
+    background: rgba(11, 40, 184, 0.08);
+  }
   .main-nav .nav-dd-trigger,
   .main-nav a {
     padding: 9px 12px;
@@ -2154,6 +2218,7 @@ html[lang="zh-CN"] .why-title {
     color: var(--blue);
   }
   .nav-dropdown {
+    grid-column: 1 / -1;
     position: static;
     transform: none;
     opacity: 1;
@@ -2161,9 +2226,10 @@ html[lang="zh-CN"] .why-title {
     pointer-events: auto;
     box-shadow: none;
     border: 0;
-    background: rgba(255, 255, 255, 0.05);
-    margin: 2px 0 6px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 2px 0 6px 8px;
     padding: 4px 6px;
+    display: none;
   }
   .nav-dropdown::before { display: none; }
   .site-header.scrolled .nav-dropdown {
@@ -2177,7 +2243,13 @@ html[lang="zh-CN"] .why-title {
   }
   .nav-item-dd:hover .nav-dropdown,
   .nav-item-dd:focus-within .nav-dropdown {
+    display: none;
     transform: none;
+  }
+  .nav-item-dd.is-open > .nav-dropdown,
+  .nav-item-dd.is-open:hover > .nav-dropdown,
+  .nav-item-dd.is-open:focus-within > .nav-dropdown {
+    display: flex;
   }
   .mobile-menu-btn {
     display: flex;
@@ -2186,8 +2258,9 @@ html[lang="zh-CN"] .why-title {
   }
 
   .mobile-drawer-lang {
-    margin-top: 10px;
-    padding-top: 12px;
+    flex-shrink: 0;
+    margin-top: 8px;
+    padding: 12px 0 6px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
   .site-header.scrolled .mobile-drawer-lang {

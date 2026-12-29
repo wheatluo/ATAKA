@@ -158,7 +158,7 @@ const I18N = {
     mutakin_desc: "聚焦凌厉过弯操控与街头高辨识度姿态。涵盖 511 / X5 / 525 / 801 / 303 CNC 运动轮毂、3D 全切削前避震、+2 寸铝合金平叉、浮动碟盘与钛尺稳定器。",
     mutakin_btn: "浏览 MUTAKIN 正品配件（239+ 型号）→",
     catalog_kicker: "官方主推产品库 · 实时同步后台",
-    catalog_title: "ATAKA 与 MUTAKIN 旗舰产品目录",
+    catalog_title: "ATAKA 与 MUTAKIN 旗舰产品",
     search_ph: "搜索 CDI、大缸头、双排水箱、511轮毂、NMAX...",
     tab_all: "全部品牌",
     cat_all: "全部",
@@ -863,9 +863,6 @@ const el = {
   heroNext: document.getElementById("heroNext"),
   brandTabs: document.querySelectorAll(".bf-tab"),
   catFilterGroup: document.getElementById("homeCatFilterGroup"),
-  activeFilterBar: document.getElementById("activeFilterBar"),
-  activeFilterSummary: document.getElementById("activeFilterSummary"),
-  resetFiltersBtn: document.getElementById("resetFiltersBtn"),
   productGrid: document.getElementById("productGrid"),
   emptyCatalog: document.getElementById("emptyCatalog"),
   emptyResetBtn: document.getElementById("emptyResetBtn"),
@@ -1074,7 +1071,7 @@ function applyGlobalSettings() {
     el.footerFlags.textContent = window.getActiveRegionFlagsText(CMS);
   }
   if (el.storesRegionBadge) {
-    const rName = state.lang === "zh" ? cfg.nameZh : cfg.nameEn;
+    const rName = window.getPublicRegionName(cfg, state.lang);
     el.storesRegionBadge.textContent = `${cfg.flag} ${rName} · ${cfg.currency} (${cfg.symbol.trim()})`;
   }
 
@@ -1099,14 +1096,6 @@ function getFilteredProducts() {
 
 function renderProducts() {
   const items = getFilteredProducts();
-  const hasFilter = state.brand !== "ALL" || state.category !== "all";
-
-  if (hasFilter) {
-    el.activeFilterBar.hidden = false;
-    el.activeFilterSummary.textContent = `${t("showing_prefix")} ${Math.min(items.length, 8)} / ${items.length} ${t("showing_suffix")}`;
-  } else {
-    el.activeFilterBar.hidden = true;
-  }
 
   if (items.length === 0) {
     el.productGrid.innerHTML = "";
@@ -1300,19 +1289,10 @@ async function init() {
   window.addEventListener("scroll", syncHeaderGlass, { passive: true });
   syncHeaderGlass();
 
-  // Mobile Nav
-  el.mobileMenuBtn.addEventListener("click", () => {
-    const open = el.mainNav.classList.toggle("open");
-    el.mobileMenuBtn.setAttribute("aria-expanded", String(open));
-  });
-
-  // Language switcher
-  document.querySelectorAll(".lang-btn").forEach((b) =>
-    b.addEventListener("click", () => {
-      window.setManualLang(b.dataset.lang);
-      applyLanguage(b.dataset.lang);
-    })
-  );
+  // Language switcher (delegated across desktop bar & mobile drawer)
+  window.bindLanguageSwitchers(applyLanguage);
+  const savedLang = window.getManualLang();
+  if (savedLang) applyLanguage(savedLang);
 
   // Hero controls
   el.heroDots.addEventListener("click", (e) => {
@@ -1355,7 +1335,6 @@ async function init() {
       renderProducts();
     });
   }
-  el.resetFiltersBtn.addEventListener("click", resetFilters);
   el.emptyResetBtn.addEventListener("click", resetFilters);
 
   // Product card click -> Dedicated Product Detail Page (product.html?id=...)

@@ -326,8 +326,8 @@ DEFAULT_REGIONS = {
     },
     "GLOBAL": {
         "code": "GLOBAL",
-        "nameZh": "国际 / 其他地区",
-        "nameEn": "International (USD)",
+        "nameZh": "国际",
+        "nameEn": "International",
         "flag": "🌐",
         "defaultLang": "en",
         "frontendEnabled": True,
@@ -463,6 +463,10 @@ def ensure_regions_in_db(db: dict) -> dict:
 
         if code == "GLOBAL":
             cfg["frontendEnabled"] = True
+            if str(cfg.get("nameZh") or "").strip() in ("国际 / 其他地区", "国际/其他地区", "其他地区", ""):
+                cfg["nameZh"] = "国际"
+            if str(cfg.get("nameEn") or "").strip() in ("International (USD)", ""):
+                cfg["nameEn"] = "International"
         elif "frontendEnabled" not in saved_cfg:
             cfg["frontendEnabled"] = bool(default_cfg.get("frontendEnabled", True))
 

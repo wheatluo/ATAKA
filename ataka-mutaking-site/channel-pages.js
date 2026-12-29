@@ -139,7 +139,7 @@ const CH_I18N = {
     auth_2_t: "2. 炫彩防伪贴标与清晰规格印字",
     auth_2_d: "认准产品本体上的炫彩防伪贴标及清晰弹簧磅数/规格印字（如 1200 LBS/IN）。",
     auth_3_t: "3. 专属彩盒包装与官方直营渠道",
-    auth_3_d: "配备 ATAKA / MUTAKIN 专属彩盒及配套调节扳手、轴承或衬套；请认准下方本国官方认证旗舰店下单。",
+    auth_3_d: "配备 ATAKA / MUTAKIN 专属彩盒及配套调节扳手、轴承或衬套；请认准下方官方认证旗舰店下单。",
     size_kicker: "动力改装速查表",
     size_title: "ATAKA 四气门大缸头缸径与气门匹配参考",
     sz_col1: "改装缸体缸径",
@@ -219,7 +219,7 @@ const CH_I18N = {
     ci_2_t: "🏍 建议备注车辆信息",
     ci_2_d: "提供具体车型与配件名称，便于我们更快为您确认适配细节。",
     ci_3_t: "🛡 认准官方直营渠道",
-    ci_3_d: "请通过下方公布的本国官方店铺购买正品。",
+    ci_3_d: "请通过下方公布的官方店铺购买正品。",
     ci_btn_stores: "查看官方直营店",
     footer_rights: "保留所有权利。"
   },
@@ -803,7 +803,7 @@ function renderChannelContent() {
 
   const badge = document.getElementById("storesRegionBadge");
   if (badge) {
-    const rName = isZh ? cfg.nameZh : cfg.nameEn;
+    const rName = window.getPublicRegionName(cfg, state.lang);
     badge.textContent = `${cfg.flag} ${rName} · ${cfg.currency} (${cfg.symbol.trim()})`;
   }
 
@@ -900,21 +900,10 @@ async function initChannel() {
   window.applyDeviceModeClass();
   window.addEventListener("resize", window.applyDeviceModeClass);
 
-  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-  const mainNav = document.getElementById("mainNav");
-  if (mobileMenuBtn && mainNav) {
-    mobileMenuBtn.addEventListener("click", () => {
-      const open = mainNav.classList.toggle("open");
-      mobileMenuBtn.setAttribute("aria-expanded", String(open));
-    });
-  }
-
-  document.querySelectorAll(".lang-btn").forEach((b) =>
-    b.addEventListener("click", () => {
-      window.setManualLang(b.dataset.lang);
-      applyLanguage(b.dataset.lang);
-    })
-  );
+  // Language switcher (delegated across desktop bar & mobile drawer)
+  window.bindLanguageSwitchers(applyLanguage);
+  const savedLang = window.getManualLang();
+  if (savedLang) applyLanguage(savedLang);
 
   const faqList = document.getElementById("faqList");
   if (faqList) {

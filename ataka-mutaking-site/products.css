@@ -57,6 +57,122 @@ html[lang="zh-CN"] .shop-h1 { font-weight: 900; }
   max-width: 460px;
 }
 
+/* Regional Official E-Commerce Channels Quick Strip */
+.shop-stores-strip {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+
+.shop-stores-strip-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.shop-stores-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shop-stores-lbl {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.shop-stores-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 40, 184, 0.08);
+  border: 1px solid rgba(11, 40, 184, 0.16);
+  color: var(--blue);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shop-store-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shop-store-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.shop-store-pill:not(.is-channel-disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(10, 13, 20, 0.14);
+}
+
+.shop-store-pill .sp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.shop-store-pill .sp-arrow {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.shop-store-pill .sp-off {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(71, 85, 105, 0.12);
+  color: #475569;
+}
+
+.shop-store-pill.is-channel-disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.shop-store-pill.is-channel-disabled .sp-badge {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.shop-stores-section {
+  border-top: 1px solid var(--border);
+  background: #ffffff;
+}
+
 /* 2-Column Layout */
 .shop-shell {
   padding: 28px 0 64px;
@@ -424,6 +540,12 @@ html[lang="zh-CN"] .shop-h1 { font-weight: 900; }
 }
 
 @media (max-width: 960px) {
+  .shop-stores-strip-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .shop-store-pills { width: 100%; }
   .shop-layout { grid-template-columns: 1fr; }
   .mobile-filter-toggle { display: flex; }
   .shop-sidebar {
@@ -436,6 +558,28 @@ html[lang="zh-CN"] .shop-h1 { font-weight: 900; }
 
 @media (max-width: 540px) {
   .shop-banner { padding: 20px 0; }
+  .shop-stores-strip { padding: 12px 0; }
+  .shop-store-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .shop-store-pill {
+    min-width: 0;
+    justify-content: flex-start;
+    padding: 7px 9px;
+    font-size: 0.72rem;
+    overflow: hidden;
+  }
+  .shop-store-pill .sp-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shop-store-pill .sp-off {
+    display: none;
+  }
   .shop-shell { padding: 18px 0 48px; }
   .shop-toolbar { padding: 10px 12px; gap: 10px; }
   .shop-search-wrap { min-width: 0; width: 100%; }
