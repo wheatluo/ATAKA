@@ -133,7 +133,7 @@ class RemediationTestSuite(unittest.TestCase):
 
     # 1. Static whitelist & security headers
     def test_static_whitelist_and_headers(self):
-        for blocked in ("/server.py", "/data/cms.json", "/HANDOFF.md", "/CHANGELOG.md", "/start-server.bat", "/tests/test_remediation.py", "/assets/../server.py"):
+        for blocked in ("/server.py", "/data/cms.json", "/HANDOFF.md", "/CHANGELOG.md", "/start-server.bat", "/tests/test_remediation.py", "/assets/../server.py", "/backups/v5.2.2-20261230-1108/MANIFEST.txt"):
             st, _, hdrs = self._request("GET", blocked)
             self.assertEqual(st, 404, f"Expected 404 for {blocked}, got {st}")
             self.assertEqual(hdrs.get("X-Content-Type-Options"), "nosniff")
@@ -142,6 +142,11 @@ class RemediationTestSuite(unittest.TestCase):
             st, _, hdrs = self._request("GET", allowed)
             self.assertEqual(st, 200, f"Expected 200 for {allowed}, got {st}")
             self.assertEqual(hdrs.get("X-Frame-Options"), "SAMEORIGIN")
+
+        for reval in ("/index.html", "/styles.css?v=5.2.3", "/cms-data.js?v=5.2.3"):
+            st, _, hdrs = self._request("GET", reval)
+            self.assertEqual(st, 200, f"Expected 200 for {reval}, got {st}")
+            self.assertEqual(hdrs.get("Cache-Control"), "no-cache, must-revalidate")
 
     # 2. Auth, expiration, logout, rate limit, no hardcoded password leak
     def test_auth_lifecycle_and_rate_limit(self):
@@ -519,6 +524,17 @@ class RemediationTestSuite(unittest.TestCase):
         dd_mob = re.search(r"\.nav-dropdown\s*\{([^}]*)\}", media_920)
         self.assertIsNotNone(dd_mob, "Missing mobile .nav-dropdown rule")
         self.assertRegex(dd_mob.group(1), r"display:\s*none", "Mobile .nav-dropdown must be collapsed by default")
+
+        accent_match = re.search(r"\.header-accent-bar\s*\{([^}]*)\}", styles_css)
+        self.assertIsNotNone(accent_match, "Missing .header-accent-bar rule")
+        self.assertNotIn("2.5px", accent_match.group(1), ".header-accent-bar must use integer pixel height to avoid subpixel white line")
+        self.assertRegex(hdr_match.group(1), r"border-bottom:\s*0\b", ".site-header must not use border-bottom (use inset box-shadow to avoid white seam)")
+        self.assertIn("document.body.appendChild(nav)", cms_js, "cms-data.js must portal #mainNav directly into document.body on mobile")
+
+        for page in ("index.html", "products.html", "product.html", "racing.html", "about.html", "contact.html"):
+            ptxt = (ROOT_DIR / page).read_text(encoding="utf-8")
+            self.assertIn("styles.css?v=", ptxt, f"{page} missing cache-busting query on styles.css")
+            self.assertIn("cms-data.js?v=", ptxt, f"{page} missing cache-busting query on cms-data.js")
 
 
 if __name__ == "__main__":

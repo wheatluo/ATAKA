@@ -18,6 +18,7 @@
      - `assets/official/logos/ataka-logo.png`
      - `assets/official/logos/mutakin-logo.png`
      - `assets/official/bike-logos/yamaha-logo.png` / `honda-logo.png`
+  8. ✅ **每次更新修改前必须先备份上一版本**代码与数据到 `backups/v<ver>-<timestamp>/`（含 `MANIFEST.txt`；该目录已被 `server.py` 静态白名单自动拦截，禁止外网访问）。
 
 ---
 

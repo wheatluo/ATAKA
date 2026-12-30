@@ -2161,6 +2161,38 @@ window.initMobileNavExtras = function () {
   let isNavOpen = false;
   let navTouchStartY = 0;
 
+  // Save desktop mount slot so mobile drawer can portal directly into document.body
+  const navPlaceholder = document.createComment("main-nav-slot");
+  if (nav.parentNode) {
+    nav.parentNode.insertBefore(navPlaceholder, nav);
+  }
+
+  function syncMobileNavTheme() {
+    const hdr = document.getElementById("siteHeader");
+    if (hdr) nav.classList.toggle("is-scrolled", hdr.classList.contains("scrolled"));
+  }
+
+  function syncMobileNavPortal() {
+    if (window.innerWidth <= 920) {
+      if (nav.parentNode !== document.body) {
+        document.body.appendChild(nav);
+      }
+      syncMobileNavTheme();
+    } else if (navPlaceholder.parentNode && nav.parentNode !== navPlaceholder.parentNode) {
+      navPlaceholder.parentNode.insertBefore(nav, navPlaceholder.nextSibling);
+      nav.classList.remove("is-scrolled");
+    }
+  }
+
+  const hdrForObserver = document.getElementById("siteHeader");
+  if (hdrForObserver && typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(() => {
+      if (window.innerWidth <= 920) syncMobileNavTheme();
+    });
+    obs.observe(hdrForObserver, { attributes: true, attributeFilter: ["class"] });
+  }
+  syncMobileNavPortal();
+
   function collapseAllDropdowns() {
     nav.querySelectorAll(".nav-item-dd").forEach((item) => {
       item.classList.remove("is-open");
@@ -2195,6 +2227,8 @@ window.initMobileNavExtras = function () {
     if (menuBtn) menuBtn.setAttribute("aria-expanded", String(next));
 
     if (next && window.innerWidth <= 920) {
+      syncMobileNavPortal();
+      syncMobileNavTheme();
       document.documentElement.classList.add("mobile-nav-open");
       document.body.classList.add("mobile-nav-open");
       const hdr = document.getElementById("siteHeader");
@@ -2339,6 +2373,7 @@ window.initMobileNavExtras = function () {
   });
 
   window.addEventListener("resize", () => {
+    syncMobileNavPortal();
     if (window.innerWidth > 920 && nav.classList.contains("open")) {
       window.setMobileNavOpen(false);
     }
