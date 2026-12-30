@@ -2158,7 +2158,6 @@ window.initMobileNavExtras = function () {
     document.body.appendChild(backdrop);
   }
 
-  let savedScrollY = 0;
   let isNavOpen = false;
   let navTouchStartY = 0;
 
@@ -2196,29 +2195,16 @@ window.initMobileNavExtras = function () {
     if (menuBtn) menuBtn.setAttribute("aria-expanded", String(next));
 
     if (next && window.innerWidth <= 920) {
-      savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       document.documentElement.classList.add("mobile-nav-open");
       document.body.classList.add("mobile-nav-open");
-      document.body.style.position = "fixed";
-      document.body.style.top = `-${savedScrollY}px`;
-      document.body.style.left = "0";
-      document.body.style.right = "0";
-      document.body.style.width = "100%";
+      const hdr = document.getElementById("siteHeader");
+      const hdrBottom = hdr ? Math.round(hdr.getBoundingClientRect().bottom) : 56;
+      nav.style.top = `${Math.max(54, Math.min(hdrBottom + 6, 84))}px`;
       nav.scrollTop = 0;
     } else if (!next) {
-      const wasLocked = document.body.classList.contains("mobile-nav-open");
       document.documentElement.classList.remove("mobile-nav-open");
       document.body.classList.remove("mobile-nav-open");
-      document.body.style.position = "";
-      document.body.style.top = "";
-      document.body.style.left = "";
-      document.body.style.right = "";
-      document.body.style.width = "";
-      if (wasLocked) {
-        document.documentElement.style.scrollBehavior = "auto";
-        window.scrollTo(0, savedScrollY);
-        document.documentElement.style.scrollBehavior = "";
-      }
+      nav.style.top = "";
     }
   };
 
@@ -2231,23 +2217,41 @@ window.initMobileNavExtras = function () {
   }
 
   backdrop.addEventListener("click", () => window.setMobileNavOpen(false));
-  backdrop.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
 
-  // Prevent scroll-chaining at top/bottom bounds inside mobile drawer
-  nav.addEventListener("touchstart", (e) => {
-    if (e.touches && e.touches.length) {
+  // Unified document-level scroll guard while mobile drawer is open (blocks background scroll & chaining)
+  document.addEventListener("touchstart", (e) => {
+    if (isNavOpen && e.touches && e.touches.length) {
       navTouchStartY = e.touches[0].clientY;
     }
   }, { passive: true });
 
-  nav.addEventListener("touchmove", (e) => {
-    if (!nav.classList.contains("open") || !e.touches || !e.touches.length) return;
+  document.addEventListener("touchmove", (e) => {
+    if (!isNavOpen || !nav.classList.contains("open")) return;
+    if (!nav.contains(e.target)) {
+      e.preventDefault();
+      return;
+    }
+    if (!e.touches || !e.touches.length) return;
     const currY = e.touches[0].clientY;
     const deltaY = currY - navTouchStartY;
     const canScroll = nav.scrollHeight > nav.clientHeight + 1;
     const atTop = nav.scrollTop <= 0;
     const atBottom = nav.scrollTop + nav.clientHeight >= nav.scrollHeight - 1;
     if (!canScroll || (atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener("wheel", (e) => {
+    if (!isNavOpen || !nav.classList.contains("open")) return;
+    if (!nav.contains(e.target)) {
+      e.preventDefault();
+      return;
+    }
+    const canScroll = nav.scrollHeight > nav.clientHeight + 1;
+    const atTop = nav.scrollTop <= 0;
+    const atBottom = nav.scrollTop + nav.clientHeight >= nav.scrollHeight - 1;
+    if (!canScroll || (atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
       e.preventDefault();
     }
   }, { passive: false });

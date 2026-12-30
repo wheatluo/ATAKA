@@ -482,5 +482,44 @@ class RemediationTestSuite(unittest.TestCase):
             self.assertEqual(err.headers.get("Location"), "/contact.html")
 
 
+    # 11. Mobile drawer architecture guards (prevent off-screen sticky/fixed bug regression)
+    def test_mobile_drawer_architecture_guards(self):
+        import re
+        cms_js = (ROOT_DIR / "cms-data.js").read_text(encoding="utf-8")
+        self.assertNotIn('body.style.position = "fixed"', cms_js)
+        self.assertNotIn("body.style.position = 'fixed'", cms_js)
+
+        styles_css = (ROOT_DIR / "styles.css").read_text(encoding="utf-8")
+        lock_match = re.search(r"html\.mobile-nav-open,\s*body\.mobile-nav-open\s*\{([^}]*)\}", styles_css)
+        self.assertIsNotNone(lock_match, "Missing mobile-nav-open rule in styles.css")
+        self.assertNotIn("overflow: hidden", lock_match.group(1), "mobile-nav-open must not set overflow:hidden (breaks position:sticky header)")
+
+        hdr_match = re.search(r"(?:^|\n)\.site-header\s*\{([^}]*)\}", styles_css)
+        self.assertIsNotNone(hdr_match, "Missing .site-header rule in styles.css")
+        self.assertNotIn("backdrop-filter", hdr_match.group(1), ".site-header must not have backdrop-filter (traps position:fixed descendants)")
+
+        hdr_scrolled_match = re.search(r"(?:^|\n)\.site-header\.scrolled\s*\{([^}]*)\}", styles_css)
+        self.assertIsNotNone(hdr_scrolled_match, "Missing .site-header.scrolled rule in styles.css")
+        self.assertNotIn("backdrop-filter", hdr_scrolled_match.group(1), ".site-header.scrolled must not have backdrop-filter")
+
+        hdr_before_match = re.search(r"(?:^|\n)\.site-header::before\s*\{([^}]*)\}", styles_css)
+        self.assertIsNotNone(hdr_before_match, "Missing .site-header::before rule in styles.css")
+        self.assertIn("backdrop-filter", hdr_before_match.group(1), ".site-header::before must carry the backdrop-filter")
+
+        pages_css = (ROOT_DIR / "pages.css").read_text(encoding="utf-8")
+        hdr_z = re.search(r"z-index:\s*(\d+)", hdr_match.group(1))
+        media_820 = pages_css.split("@media (max-width: 820px)", 1)[1]
+        mb_match = re.search(r"\.mobile-bottom-bar\s*\{([^}]*)\}", media_820)
+        mb_z = re.search(r"z-index:\s*(\d+)", mb_match.group(1)) if mb_match else None
+        self.assertIsNotNone(hdr_z)
+        self.assertIsNotNone(mb_z)
+        self.assertGreater(int(hdr_z.group(1)), int(mb_z.group(1)), ".site-header z-index must exceed .mobile-bottom-bar")
+
+        media_920 = styles_css.split("@media (max-width: 920px)", 1)[1]
+        dd_mob = re.search(r"\.nav-dropdown\s*\{([^}]*)\}", media_920)
+        self.assertIsNotNone(dd_mob, "Missing mobile .nav-dropdown rule")
+        self.assertRegex(dd_mob.group(1), r"display:\s*none", "Mobile .nav-dropdown must be collapsed by default")
+
+
 if __name__ == "__main__":
     unittest.main()

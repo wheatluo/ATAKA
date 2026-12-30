@@ -54,7 +54,6 @@ button, input, select { font-family: inherit; }
 
 html.mobile-nav-open,
 body.mobile-nav-open {
-  overflow: hidden !important;
   overscroll-behavior: none !important;
 }
 
@@ -73,25 +72,38 @@ body.mobile-nav-open {
   position: sticky;
   top: 0;
   z-index: 150;
-  background: rgba(10, 13, 20, 0.78);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  background: transparent;
   color: var(--white);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16);
-  transition: background 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              color 0.3s ease,
+  transition: color 0.3s ease,
               border-color 0.3s ease,
               box-shadow 0.35s ease;
 }
 
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(10, 13, 20, 0.78);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  transition: background 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .site-header.scrolled {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: saturate(190%) blur(24px);
-  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  background: transparent;
   color: var(--text);
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: 0 6px 28px rgba(15, 23, 42, 0.07);
+}
+
+.site-header.scrolled::before {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
 }
 
 .header-accent-bar {
@@ -2273,9 +2285,14 @@ html[lang="zh-CN"] .why-title {
     width: 100%;
   }
   .mobile-drawer-lang .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
     text-align: center;
-    padding: 7px 4px;
+    padding: 0 4px;
     font-size: 0.74rem;
+    line-height: 1;
   }
 
   /* Prevent wide CTA buttons from overflowing mobile viewports */
